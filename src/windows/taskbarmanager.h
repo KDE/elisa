@@ -8,9 +8,10 @@
 #define TASKBAR_H
 
 #include <QAbstractNativeEventFilter>
-#include <QMediaPlayer>
 #include <QQmlEngine>
 #include <QQuickItem>
+
+#include "elisa.h"
 
 #include <memory>
 
@@ -28,7 +29,7 @@ class TaskBarManager : public QQuickItem, public QAbstractNativeEventFilter
     /**
      * Whether the media is playing, paused, or stopped
      */
-    Q_PROPERTY(QMediaPlayer::PlaybackState playbackState READ playbackState WRITE setPlaybackState NOTIFY playbackStateChanged)
+    Q_PROPERTY(Elisa::PlaybackState playbackState READ playbackState WRITE setPlaybackState NOTIFY playbackStateChanged)
 
     /**
      * Whether to show track progress on the taskbar
@@ -68,7 +69,7 @@ public:
 
     bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override;
 
-    [[nodiscard]] QMediaPlayer::PlaybackState playbackState() const;
+    [[nodiscard]] Elisa::PlaybackState playbackState() const;
 
     [[nodiscard]] bool showProgress() const;
 
@@ -106,7 +107,7 @@ Q_SIGNALS:
 
 public Q_SLOTS:
 
-    void setPlaybackState(QMediaPlayer::PlaybackState newPlaybackState);
+    void setPlaybackState(Elisa::PlaybackState newPlaybackState);
 
     void setShowProgress(bool showProgress);
 

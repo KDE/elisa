@@ -14,7 +14,6 @@
 
 #include <KLocalizedString>
 
-#include <QMediaPlayer>
 #include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QStandardPaths>
@@ -40,7 +39,7 @@ void seekToAndVerify(AudioWrapper &wrapper, qint64 target)
 bool hasReloadedSince(const QSignalSpy &statusChangedSpy, int sinceCount)
 {
     for (int i = sinceCount; i < statusChangedSpy.count(); ++i) {
-        if (statusChangedSpy.at(i).at(0).value<QMediaPlayer::MediaStatus>() == QMediaPlayer::LoadedMedia) {
+        if (statusChangedSpy.at(i).at(0).value<Elisa::MediaStatus>() == Elisa::MediaStatus::LoadedMedia) {
             return true;
         }
     }
@@ -66,9 +65,9 @@ private Q_SLOTS:
 
         QVERIFY(!wrapper.muted());
         QVERIFY(wrapper.source().isEmpty());
-        QCOMPARE(wrapper.status(), QMediaPlayer::NoMedia);
-        QCOMPARE(wrapper.playbackState(), QMediaPlayer::StoppedState);
-        QCOMPARE(wrapper.error(), QMediaPlayer::NoError);
+        QCOMPARE(wrapper.status(), Elisa::MediaStatus::NoMedia);
+        QCOMPARE(wrapper.playbackState(), Elisa::PlaybackState::StoppedState);
+        QCOMPARE(wrapper.error(), Elisa::Error::NoError);
         QVERIFY(!wrapper.seekable());
 
         // No source loaded: playback controls must be safe no-ops
@@ -89,18 +88,18 @@ private Q_SLOTS:
         wrapper.setSource(sTestTrackUrl);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
         QTRY_COMPARE_EQ_WITH_TIMEOUT(playingSpy.count(), 1, kTimeout);
 
         wrapper.pause();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PausedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PausedState, kTimeout);
         QTRY_COMPARE_EQ_WITH_TIMEOUT(pausedSpy.count(), 1, kTimeout);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         wrapper.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
         QTRY_COMPARE_EQ_WITH_TIMEOUT(stoppedSpy.count(), 1, kTimeout);
 
         QCOMPARE(playbackStateChangedSpy.count(), 4);
@@ -126,7 +125,7 @@ private Q_SLOTS:
         wrapper.setSource(sTestTrackUrl);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
         QTRY_COMPARE_GT_WITH_TIMEOUT(wrapper.duration(), 0, kTimeout);
 
         const qint64 target = wrapper.duration() / 3;
@@ -145,7 +144,7 @@ private Q_SLOTS:
 
         wrapper.setSource(sTestTrackUrl);
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         QTRY_COMPARE_GE_WITH_TIMEOUT(durationChangedSpy.count(), 1, kTimeout);
         QVERIFY(wrapper.duration() > 0);
@@ -164,7 +163,7 @@ private Q_SLOTS:
         wrapper.setSource(sTestTrackUrl);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
         QTRY_COMPARE_GE_WITH_TIMEOUT(positionChangedSpy.count(), 2, kTimeout);
 
         wrapper.stop();
@@ -176,11 +175,11 @@ private Q_SLOTS:
         wrapper.setSource(sTestTrackUrl);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.status(), QMediaPlayer::EndOfMedia, kEndOfMediaTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.status(), Elisa::MediaStatus::EndOfMedia, kEndOfMediaTimeout);
 
         wrapper.setSource(sTestTrackUrl);
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         wrapper.stop();
     }
@@ -194,9 +193,7 @@ private Q_SLOTS:
         wrapper.setSource(QUrl::fromLocalFile(sFixtureDir + u"/does-not-exist.ogg"_s));
         wrapper.play();
 
-        // Backends differ: libvlc reports both an error and InvalidMedia,
-        // QtMultimedia may only report one of them. Accept either outcome.
-        QTRY_VERIFY_WITH_TIMEOUT(wrapper.error() != QMediaPlayer::NoError || wrapper.status() == QMediaPlayer::InvalidMedia, kTimeout);
+        QTRY_VERIFY_WITH_TIMEOUT(wrapper.error() != Elisa::Error::NoError || wrapper.status() == Elisa::MediaStatus::InvalidMedia, kTimeout);
         QVERIFY(errorChangedSpy.count() >= 1 || statusChangedSpy.count() >= 1);
     }
 
@@ -217,9 +214,9 @@ private Q_SLOTS:
         wrapper.setSource(QUrl::fromLocalFile(sFixtureDir + u"/"_s + fileName));
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
         QTRY_COMPARE_GT_WITH_TIMEOUT(wrapper.duration(), 0, kTimeout);
-        QCOMPARE(wrapper.error(), QMediaPlayer::NoError);
+        QCOMPARE(wrapper.error(), Elisa::Error::NoError);
         QTRY_COMPARE_GT_WITH_TIMEOUT(wrapper.position(), 0, kTimeout);
 
         wrapper.stop();
@@ -231,7 +228,7 @@ private Q_SLOTS:
 
         wrapper.setSource(sTestTrackUrl);
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         wrapper.setVolume(50);
         QTRY_COMPARE_LE_WITH_TIMEOUT(qAbs(wrapper.volume() - 50.0), 10.0, kTimeout);
@@ -250,7 +247,7 @@ private Q_SLOTS:
         AudioWrapper wrapper;
         wrapper.setSource(sTestTrackUrl);
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         wrapper.setVolume(0);
         QTRY_COMPARE_LE_WITH_TIMEOUT(wrapper.volume(), 1.0, kTimeout);
@@ -275,11 +272,11 @@ private Q_SLOTS:
         const qint64 savedPosition = wrapper.position();
         wrapper.saveUndoPosition(savedPosition);
         wrapper.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
 
         wrapper.restoreUndoPosition();
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
         QTRY_COMPARE_LE_WITH_TIMEOUT(std::chrono::milliseconds(qAbs(wrapper.position() - savedPosition)), kUndoRestoreTolerance, kTimeout);
 
         wrapper.stop();
@@ -291,11 +288,11 @@ private Q_SLOTS:
         wrapper.setSource(sTestTrackUrl);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         // Clearing the source must at minimum stop playback.
         wrapper.setSource(QUrl());
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
     }
 
     void repeatedControls()
@@ -306,17 +303,17 @@ private Q_SLOTS:
         wrapper.setSource(sTestTrackUrl);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         // Repeated play while playing must be a no-op.
         wrapper.play();
         QTest::qWait(kSettleWait);
         QCOMPARE(playingSpy.count(), 1);
-        QCOMPARE(wrapper.playbackState(), QMediaPlayer::PlayingState);
+        QCOMPARE(wrapper.playbackState(), Elisa::PlaybackState::PlayingState);
 
         wrapper.stop();
         wrapper.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
         QTest::qWait(kSettleWait);
         QCOMPARE(stoppedSpy.count(), 1);
     }
@@ -330,10 +327,10 @@ private Q_SLOTS:
         // settle on StoppedState no matter how quickly the stop follows.
         wrapper.play();
         wrapper.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
 
         QTest::qWait(kSettleWait);
-        QCOMPARE(wrapper.playbackState(), QMediaPlayer::StoppedState);
+        QCOMPARE(wrapper.playbackState(), Elisa::PlaybackState::StoppedState);
     }
 
     void reselectSameTrackAfterStop()
@@ -343,21 +340,21 @@ private Q_SLOTS:
         // First click of a double click
         wrapper.setSource(sTestTrackUrl);
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         // Second click
         wrapper.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
 
         wrapper.setSource(sTestTrackUrl);
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.status(), QMediaPlayer::LoadedMedia, kTimeout);
-        QCOMPARE(wrapper.error(), QMediaPlayer::NoError);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.status(), Elisa::MediaStatus::LoadedMedia, kTimeout);
+        QCOMPARE(wrapper.error(), Elisa::Error::NoError);
 
         wrapper.play();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         wrapper.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(wrapper.playbackState(), Elisa::PlaybackState::StoppedState, kTimeout);
     }
 
     void doubleClickReselectRestartsPlayback()
@@ -390,10 +387,10 @@ private Q_SLOTS:
 
         // First click of a double-click: select the track and start playback.
         playerControl.setCurrentTrack(trackIndex);
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerStatus(), QMediaPlayer::LoadedMedia, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerStatus(), Elisa::MediaStatus::LoadedMedia, kTimeout);
 
         playerControl.ensurePlay();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         while (statusChangedSpy.wait(150)) { }
 
@@ -402,10 +399,10 @@ private Q_SLOTS:
         playerControl.setCurrentTrack(QPersistentModelIndex(trackIndex));
 
         QTRY_VERIFY_WITH_TIMEOUT(hasReloadedSince(statusChangedSpy, statusCountBeforeReselect), kTimeout);
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         playerControl.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), Elisa::PlaybackState::StoppedState, kTimeout);
     }
 
     void gaplessHandoffAdvancesPlaylist()
@@ -460,10 +457,10 @@ private Q_SLOTS:
         QSignalSpy finishedPlayingTrackSpy(&playerControl, &ManageAudioPlayer::finishedPlayingTrack);
 
         playerControl.setCurrentTrack(playList.index(0, 0));
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerStatus(), QMediaPlayer::LoadedMedia, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerStatus(), Elisa::MediaStatus::LoadedMedia, kTimeout);
 
         playerControl.ensurePlay();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), QMediaPlayer::PlayingState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), Elisa::PlaybackState::PlayingState, kTimeout);
 
         // Wait for the real backend to emit aboutToFinish, consume the queued
         // nextSource (clearing wrapper.nextSource() before emitting
@@ -474,10 +471,10 @@ private Q_SLOTS:
         QCOMPARE(finishedPlayingTrackSpy.at(0).at(0).toUrl(), sTestTrackUrl);
         QCOMPARE(startedPlayingTrackSpy.count(), 2);
         QCOMPARE(startedPlayingTrackSpy.at(1).at(0).toUrl(), secondTrackUrl);
-        QCOMPARE(playerControl.playerPlaybackState(), QMediaPlayer::PlayingState);
+        QCOMPARE(playerControl.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
         playerControl.stop();
-        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), QMediaPlayer::StoppedState, kTimeout);
+        QTRY_COMPARE_EQ_WITH_TIMEOUT(playerControl.playerPlaybackState(), Elisa::PlaybackState::StoppedState, kTimeout);
     }
 
 private:

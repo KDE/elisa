@@ -41,7 +41,7 @@ public:
      */
     bool addedThumbButtons = false;
 
-    QMediaPlayer::PlaybackState playbackState = QMediaPlayer::StoppedState;
+    Elisa::PlaybackState playbackState = Elisa::PlaybackState::StoppedState;
 
     bool showProgress = false;
     qlonglong progressMaximum = 0;
@@ -131,7 +131,7 @@ public:
      */
     void updateProgressValue()
     {
-        if (taskBar && hwnd && showProgress && playbackState != QMediaPlayer::StoppedState) {
+        if (taskBar && hwnd && showProgress && playbackState != Elisa::PlaybackState::StoppedState) {
             taskBar->SetProgressValue(hwnd, progressValue, progressMaximum);
         }
     }
@@ -160,11 +160,11 @@ private:
         }
 
         switch (playbackState) {
-        case QMediaPlayer::StoppedState:
+        case Elisa::PlaybackState::StoppedState:
             return TBPF_NOPROGRESS;
-        case QMediaPlayer::PlayingState:
+        case Elisa::PlaybackState::PlayingState:
             return TBPF_NORMAL;
-        case QMediaPlayer::PausedState:
+        case Elisa::PlaybackState::PausedState:
             return TBPF_PAUSED;
         default:
             return TBPF_NOPROGRESS;
@@ -244,7 +244,7 @@ bool TaskBarManager::nativeEventFilter(const QByteArray &eventType, void *messag
     return false;
 }
 
-QMediaPlayer::PlaybackState TaskBarManager::playbackState() const
+Elisa::PlaybackState TaskBarManager::playbackState() const
 {
     return d->playbackState;
 }
@@ -279,7 +279,7 @@ bool TaskBarManager::canTogglePlayback() const
     return d->buttonData.at(TaskBarManagerPrivate::TogglePlayback).enabled;
 }
 
-void TaskBarManager::setPlaybackState(const QMediaPlayer::PlaybackState newPlaybackState)
+void TaskBarManager::setPlaybackState(const Elisa::PlaybackState newPlaybackState)
 {
     if (d->playbackState == newPlaybackState) {
         return;
@@ -288,7 +288,7 @@ void TaskBarManager::setPlaybackState(const QMediaPlayer::PlaybackState newPlayb
     d->playbackState = newPlaybackState;
     Q_EMIT playbackStateChanged();
 
-    d->buttonData.at(TaskBarManagerPrivate::TogglePlayback).icon = d->playbackState == QMediaPlayer::PlayingState ? d->pauseIcon : d->playIcon;
+    d->buttonData.at(TaskBarManagerPrivate::TogglePlayback).icon = d->playbackState == Elisa::PlaybackState::PlayingState ? d->pauseIcon : d->playIcon;
     d->updateButton(TaskBarManagerPrivate::TogglePlayback);
     d->updateProgressFlags();
 }

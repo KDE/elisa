@@ -224,11 +224,11 @@ void MusicListenersManager::setElisaApplication(ElisaApplication *elisaApplicati
     Q_EMIT elisaApplicationChanged();
 }
 
-void MusicListenersManager::playBackError(const QUrl &sourceInError, QMediaPlayer::Error playerError)
+void MusicListenersManager::playBackError(const QUrl &sourceInError, Elisa::Error playerError)
 {
     qCDebug(orgKdeElisaIndexersManager) << "MusicListenersManager::playBackError" << sourceInError;
 
-    if (playerError == QMediaPlayer::ResourceError) {
+    if (playerError == Elisa::Error::ResourceError) {
         Q_EMIT removeTracksInError({sourceInError});
 
         if (sourceInError.isLocalFile()) {

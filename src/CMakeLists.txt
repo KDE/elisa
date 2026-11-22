@@ -5,7 +5,7 @@
 include_directories(${elisa_BINARY_DIR})
 
 set(elisaLib_SOURCES
-    audiowrapper_dragon.cpp
+    audiowrapper.cpp
     colorschemepreviewimageprovider.cpp
     mediaplaylist.cpp
     mediaplaylistproxymodel.cpp
@@ -21,6 +21,7 @@ set(elisaLib_SOURCES
     elisaapplication.cpp
     elisafiledialog.cpp
     modeldataloader.cpp
+    elisa.h
     elisautils.cpp
     kiofusehelper.cpp
     abstractfile/abstractfilelistener.cpp
@@ -218,7 +219,7 @@ set(elisaLib_SOURCES
 add_library(elisaLib ${elisaLib_SOURCES})
 target_link_libraries(elisaLib
     LINK_PUBLIC
-    Qt::Multimedia Qt::Qml KF6::ConfigGui
+    DragonMediaBackend::DragonMediaBackend Qt::Qml KF6::ConfigGui
     LINK_PRIVATE
     Qt::Core Qt::Quick Qt::Sql Qt::Widgets Qt::Concurrent
     KF6::I18n KF6::CoreAddons
@@ -261,12 +262,7 @@ if (Qt6DBus_FOUND)
     endif()
 endif()
 
-target_link_libraries(elisaLib
-    LINK_PRIVATE
-    DragonMediaBackend::DragonMediaBackend
-    )
-
-set_source_files_properties(audiowrapper_dragon.cpp PROPERTIES
+set_source_files_properties(audiowrapper.cpp PROPERTIES
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED ON
 )

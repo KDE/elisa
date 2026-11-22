@@ -10,10 +10,10 @@
 #include "elisaLib_export.h"
 
 #include "datatypes.h"
+#include "elisa.h"
 #include "elisautils.h"
 
 #include <QAbstractListModel>
-#include <QMediaPlayer>
 #include <QQmlEngine>
 
 #include <memory>
@@ -139,7 +139,7 @@ public Q_SLOTS:
 
     void trackRemoved(qulonglong trackId);
 
-    void trackInError(const QUrl &sourceInError, QMediaPlayer::Error playerError);
+    void trackInError(const QUrl &sourceInError, Elisa::Error playerError);
 
     void enqueueOneEntry(const DataTypes::EntryData &entryData, int insertAt = -1);
 

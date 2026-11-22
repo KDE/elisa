@@ -82,7 +82,7 @@ void AndroidPlayer::playerStatusChanged()
 void AndroidPlayer::pushMetadata()
 {
     const auto status = m_manageAudioPlayer->playerStatus();
-    if (status != QMediaPlayer::LoadedMedia && status != QMediaPlayer::BufferedMedia) {
+    if (status != Elisa::MediaStatus::LoadedMedia && status != Elisa::MediaStatus::BufferedMedia) {
         return;
     }
 
@@ -101,7 +101,7 @@ void AndroidPlayer::pushMetadata()
 
 void AndroidPlayer::playerPlaybackStateChanged()
 {
-    AndroidPlayerJni::propertyChanged(playbackStateProperty, m_manageAudioPlayer->playerPlaybackState());
+    AndroidPlayerJni::propertyChanged(playbackStateProperty, static_cast<int>(m_manageAudioPlayer->playerPlaybackState()));
 }
 
 void AndroidPlayer::playerPositionChanged(qint64 position)

@@ -13,7 +13,6 @@ Elisa has the following dependencies:
  * Qt6Core
  * Qt6Test (required version >= 6.5.0)
  * Qt6Sql (required version >= 6.5.0)
- * Qt6Multimedia (required version >= 6.5.0)
  * Qt6Network (required version >= 6.5.0)
  * Qt6Svg (required version >= 6.5.0)
  * Qt6QuickTest (required version >= 6.5.0)
@@ -30,6 +29,7 @@ Elisa has the following dependencies:
  * KF6ColorScheme (required version >= 6.9), Allows changing the app's color scheme.
  * KF6CoreAddons (required version >= 6.9), Qt addon library with a collection of non-GUI utilities.
  * KF6KIO (required version >= 6.9), File management libraries used for file browsing.
+ * DragonMediaBackend, Elisa's audio engine.
 
 Android-only:
 
@@ -40,7 +40,6 @@ Android-only:
  * KFileMetaData (required version >= 6.9), Provides a simple library for extracting metadata.
  * KXmlGui (required version >= 6.9), Framework for managing menu and toolbar actions.
  * KPackage (required version >= 6.9), Package management library needed to get the configuration dialogs.
- * LIBVLC, libvlc allows to play music in Elisa, <https://www.videolan.org/vlc/libvlc.html>
 
 -- OPTIONAL:
 

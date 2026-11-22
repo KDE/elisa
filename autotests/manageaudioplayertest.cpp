@@ -160,7 +160,7 @@ void ManageAudioPlayerTest::simpleInitialCase()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -180,29 +180,9 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -222,7 +202,27 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -242,9 +242,9 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -264,7 +264,7 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -306,7 +306,7 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -326,9 +326,9 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -348,9 +348,9 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -370,9 +370,9 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -392,7 +392,7 @@ void ManageAudioPlayerTest::simpleInitialCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(), true);
 
@@ -534,7 +534,7 @@ void ManageAudioPlayerTest::noPlayCase()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -551,26 +551,9 @@ void ManageAudioPlayerTest::noPlayCase()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -587,7 +570,24 @@ void ManageAudioPlayerTest::noPlayCase()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -604,7 +604,7 @@ void ManageAudioPlayerTest::noPlayCase()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -621,7 +621,7 @@ void ManageAudioPlayerTest::noPlayCase()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -638,7 +638,7 @@ void ManageAudioPlayerTest::noPlayCase()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), false);
 
@@ -792,7 +792,7 @@ void ManageAudioPlayerTest::skipNextTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -812,9 +812,9 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -834,7 +834,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -854,7 +854,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -874,9 +874,9 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -896,7 +896,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -938,7 +938,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -958,9 +958,9 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -980,7 +980,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(1, 0));
 
@@ -1024,7 +1024,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1044,11 +1044,11 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1068,9 +1068,9 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1090,7 +1090,7 @@ void ManageAudioPlayerTest::skipNextTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -1247,7 +1247,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1267,9 +1267,9 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1289,7 +1289,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1309,7 +1309,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1329,9 +1329,9 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1351,7 +1351,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -1393,7 +1393,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1413,9 +1413,9 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1435,7 +1435,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(0, 0));
 
@@ -1479,7 +1479,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1499,11 +1499,11 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1523,9 +1523,9 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1545,7 +1545,7 @@ void ManageAudioPlayerTest::skipNextTrackWithRandomPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -1688,7 +1688,7 @@ void ManageAudioPlayerTest::skipPreviousTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1705,26 +1705,9 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1741,7 +1724,24 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1758,9 +1758,9 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1777,7 +1777,7 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -1813,7 +1813,7 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1830,9 +1830,9 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1849,7 +1849,7 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(0, 0));
 
@@ -1887,7 +1887,7 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1904,11 +1904,11 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1925,9 +1925,9 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -1944,7 +1944,7 @@ void ManageAudioPlayerTest::skipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -2083,7 +2083,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2100,26 +2100,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2136,7 +2119,24 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2153,9 +2153,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2172,7 +2172,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -2208,7 +2208,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2225,9 +2225,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2244,9 +2244,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2263,9 +2263,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2282,7 +2282,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(100), true);
 
@@ -2321,7 +2321,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(1, 0)));
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///2.mp3")));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2338,9 +2338,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2357,7 +2357,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -2376,7 +2376,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2393,9 +2393,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2412,7 +2412,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(2, 0));
 
@@ -2450,7 +2450,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2468,11 +2468,11 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(seekSpy.count(), 0);
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///3.mp3")));
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2489,9 +2489,9 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2508,7 +2508,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -2527,7 +2527,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2544,7 +2544,7 @@ void ManageAudioPlayerTest::playTrackAndskipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 }
 
 void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
@@ -2666,7 +2666,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2683,26 +2683,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2719,7 +2702,24 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2736,9 +2736,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2755,7 +2755,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -2791,7 +2791,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2808,9 +2808,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2827,9 +2827,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2846,9 +2846,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2865,7 +2865,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(100), true);
 
@@ -2904,7 +2904,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(2, 0)));
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///3.mp3")));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2921,9 +2921,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2940,7 +2940,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -2959,7 +2959,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2976,9 +2976,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -2995,7 +2995,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(1, 0));
 
@@ -3033,7 +3033,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3051,11 +3051,11 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(seekSpy.count(), 0);
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///2.mp3")));
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3072,9 +3072,9 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3091,7 +3091,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -3110,7 +3110,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3127,7 +3127,7 @@ void ManageAudioPlayerTest::playTrackAndskipPreviousTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 }
 
 void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
@@ -3249,7 +3249,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3266,26 +3266,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3302,7 +3285,24 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3319,9 +3319,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3338,7 +3338,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -3374,7 +3374,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3391,9 +3391,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3410,7 +3410,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(1, 0));
 
@@ -3448,7 +3448,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3466,11 +3466,11 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(seekSpy.count(), 0);
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///2.mp3")));
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3487,9 +3487,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3506,7 +3506,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -3525,7 +3525,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3542,9 +3542,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3561,9 +3561,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3580,9 +3580,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3599,7 +3599,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(100), true);
 
@@ -3638,7 +3638,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(2, 0)));
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///3.mp3")));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3655,9 +3655,9 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3674,7 +3674,7 @@ void ManageAudioPlayerTest::skipNextTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -3813,7 +3813,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3830,26 +3830,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3866,7 +3849,24 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3883,9 +3883,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3902,7 +3902,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -3938,7 +3938,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3955,9 +3955,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -3974,7 +3974,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack(myPlayList.index(0, 0));
 
@@ -4012,7 +4012,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4030,11 +4030,11 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(seekSpy.count(), 0);
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///1.mp3")));
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4051,9 +4051,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4070,7 +4070,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -4089,7 +4089,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4106,9 +4106,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4125,9 +4125,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4144,9 +4144,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4163,7 +4163,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(100), true);
 
@@ -4202,7 +4202,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(1, 0)));
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///2.mp3")));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4219,9 +4219,9 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4238,7 +4238,7 @@ void ManageAudioPlayerTest::skipPreviousTrackAndPlayTrack()
     QCOMPARE(skipNextTrackSpy.count(), 1);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), true);
 
@@ -4389,7 +4389,7 @@ void ManageAudioPlayerTest::playLastCase()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4409,29 +4409,9 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4451,7 +4431,27 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4471,9 +4471,9 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4493,7 +4493,7 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -4535,7 +4535,7 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4555,9 +4555,9 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4577,9 +4577,9 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4599,9 +4599,9 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4621,7 +4621,7 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(100), true);
 
@@ -4685,7 +4685,7 @@ void ManageAudioPlayerTest::playLastCase()
 
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(0, 0)));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4705,7 +4705,7 @@ void ManageAudioPlayerTest::playLastCase()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), false);
 
@@ -4847,7 +4847,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4865,27 +4865,9 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4903,7 +4885,25 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4921,9 +4921,9 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4941,7 +4941,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -4979,7 +4979,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -4997,9 +4997,9 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5017,7 +5017,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.setCurrentTrack({});
 
@@ -5057,7 +5057,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5075,7 +5075,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     myPlayer.setCurrentTrack(myPlayList.index(0, 0));
 
@@ -5097,7 +5097,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
 
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(0, 0)));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5115,9 +5115,9 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 3);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5135,7 +5135,7 @@ void ManageAudioPlayerTest::playSingleAndClearPlayListTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(playerPlaySpy.wait(300), false);
 
@@ -5275,7 +5275,7 @@ void ManageAudioPlayerTest::playSingleTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5293,27 +5293,9 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5331,7 +5313,25 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5349,9 +5349,9 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5369,7 +5369,7 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -5407,7 +5407,7 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5425,9 +5425,9 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5445,9 +5445,9 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5465,9 +5465,9 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5485,7 +5485,7 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(100), true);
 
@@ -5543,7 +5543,7 @@ void ManageAudioPlayerTest::playSingleTrack()
 
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex(myPlayList.index(0, 0)));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5561,7 +5561,7 @@ void ManageAudioPlayerTest::playSingleTrack()
     QCOMPARE(seekSpy.count(), 0);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(playerPlaySpy.wait(100), false);
 
@@ -5735,7 +5735,7 @@ void ManageAudioPlayerTest::playRestoredTrack()
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///1.mp3")));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5755,29 +5755,9 @@ void ManageAudioPlayerTest::playRestoredTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5797,7 +5777,27 @@ void ManageAudioPlayerTest::playRestoredTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5817,9 +5817,9 @@ void ManageAudioPlayerTest::playRestoredTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -5839,7 +5839,7 @@ void ManageAudioPlayerTest::playRestoredTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -6186,7 +6186,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6209,32 +6209,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(titleRoleChangedSpy.count(), 1);
-    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
-    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 1);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6257,7 +6234,30 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(titleRoleChangedSpy.count(), 1);
+    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
+    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 1);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6280,11 +6280,11 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(playerPlaySpy.wait(), true);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6307,7 +6307,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6330,7 +6330,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6353,9 +6353,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6378,9 +6378,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6403,7 +6403,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(), true);
 
@@ -6428,7 +6428,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::InvalidMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::InvalidMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(150), true);
 
@@ -6453,7 +6453,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::InvalidMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::InvalidMedia);
 }
 
 void ManageAudioPlayerTest::testRestoreSettingsNoAutomaticPlay()
@@ -6715,7 +6715,7 @@ void ManageAudioPlayerTest::testRestoreSettingsNoAutomaticPlay()
 
     QCOMPARE(myPlayer.albumNameRole(), static_cast<int>(ManageAudioPlayerTest::ManageAudioPlayerTest::AlbumRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6738,32 +6738,9 @@ void ManageAudioPlayerTest::testRestoreSettingsNoAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(titleRoleChangedSpy.count(), 1);
-    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
-    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 1);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6786,7 +6763,30 @@ void ManageAudioPlayerTest::testRestoreSettingsNoAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(titleRoleChangedSpy.count(), 1);
+    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
+    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 1);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6809,9 +6809,9 @@ void ManageAudioPlayerTest::testRestoreSettingsNoAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -6834,7 +6834,7 @@ void ManageAudioPlayerTest::testRestoreSettingsNoAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(1000), false);
 
@@ -7122,7 +7122,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(seekSpy.at(0).at(0).toInt(), 10000);
     QCOMPARE(myPlayer.albumNameRole(), static_cast<int>(ManageAudioPlayerTest::ManageAudioPlayerTest::AlbumRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7145,32 +7145,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(titleRoleChangedSpy.count(), 1);
-    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
-    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 1);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 1);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7193,7 +7170,30 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(titleRoleChangedSpy.count(), 1);
+    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
+    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 1);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 1);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7216,9 +7216,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7241,7 +7241,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(), true);
 
@@ -7266,7 +7266,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7289,9 +7289,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7314,9 +7314,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7339,9 +7339,9 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::NoMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7364,7 +7364,7 @@ void ManageAudioPlayerTest::testRestoreSettingsAutomaticPlayAndPosition()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::NoMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::NoMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(), true);
 
@@ -7509,7 +7509,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7526,26 +7526,9 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 0);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7562,7 +7545,24 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 0);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7579,9 +7579,9 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7598,7 +7598,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -7634,7 +7634,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7651,9 +7651,9 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7670,7 +7670,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
     myPlayer.playPause();
 
@@ -7706,7 +7706,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PausedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PausedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7723,7 +7723,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PausedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PausedState);
 
     myPlayer.setCurrentTrack(myPlayList.index(1, 0));
 
@@ -7761,7 +7761,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7779,11 +7779,11 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(seekSpy.count(), 0);
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///2.mp3")));
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(100), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7800,9 +7800,9 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7819,7 +7819,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     myPlayer.playPause();
 
@@ -7855,7 +7855,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7872,9 +7872,9 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 2);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -7891,7 +7891,7 @@ void ManageAudioPlayerTest::playTrackPauseAndSkipNextTrack()
     QCOMPARE(skipNextTrackSpy.count(), 0);
     QCOMPARE(seekSpy.count(), 0);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 }
 
 void ManageAudioPlayerTest::testRestoreSettingsNoPlayWrongTrack()
@@ -8200,7 +8200,7 @@ void ManageAudioPlayerTest::testRestoreSettingsNoPlayWrongTrack()
 
     QCOMPARE(myPlayer.isPlayingRole(), static_cast<int>(ManageAudioPlayerTest::IsPlayingRole));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8223,32 +8223,9 @@ void ManageAudioPlayerTest::testRestoreSettingsNoPlayWrongTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(titleRoleChangedSpy.count(), 1);
-    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
-    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 1);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8271,7 +8248,30 @@ void ManageAudioPlayerTest::testRestoreSettingsNoPlayWrongTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(titleRoleChangedSpy.count(), 1);
+    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
+    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 1);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8294,9 +8294,9 @@ void ManageAudioPlayerTest::testRestoreSettingsNoPlayWrongTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8319,7 +8319,7 @@ void ManageAudioPlayerTest::testRestoreSettingsNoPlayWrongTrack()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(500), false);
 
@@ -8678,7 +8678,7 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
 
     QCOMPARE(myPlayer.playerSource(), QUrl::fromUserInput(QStringLiteral("file:///1.mp3")));
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8701,32 +8701,9 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadingMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
-
-    QCOMPARE(currentTrackChangedSpy.count(), 1);
-    QCOMPARE(playListModelChangedSpy.count(), 1);
-    QCOMPARE(playerSourceChangedSpy.count(), 2);
-    QCOMPARE(urlRoleChangedSpy.count(), 1);
-    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
-    QCOMPARE(titleRoleChangedSpy.count(), 1);
-    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
-    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
-    QCOMPARE(playerStatusChangedSpy.count(), 1);
-    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
-    QCOMPARE(playerErrorChangedSpy.count(), 0);
-    QCOMPARE(persistentStateChangedSpy.count(), 1);
-    QCOMPARE(playerPlaySpy.count(), 0);
-    QCOMPARE(playerPauseSpy.count(), 0);
-    QCOMPARE(playerStopSpy.count(), 0);
-    QCOMPARE(skipNextTrackSpy.count(), 0);
-    QCOMPARE(seekSpy.count(), 0);
-    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
-
-    myPlayer.setPlayerError(QMediaPlayer::NoError);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8749,7 +8726,30 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+
+    QCOMPARE(currentTrackChangedSpy.count(), 1);
+    QCOMPARE(playListModelChangedSpy.count(), 1);
+    QCOMPARE(playerSourceChangedSpy.count(), 2);
+    QCOMPARE(urlRoleChangedSpy.count(), 1);
+    QCOMPARE(isPlayingRoleChangedSpy.count(), 1);
+    QCOMPARE(titleRoleChangedSpy.count(), 1);
+    QCOMPARE(artistNameRoleChangedSpy.count(), 1);
+    QCOMPARE(albumNameRoleChangedSpy.count(), 1);
+    QCOMPARE(playerStatusChangedSpy.count(), 1);
+    QCOMPARE(playerPlaybackStateChangedSpy.count(), 0);
+    QCOMPARE(playerErrorChangedSpy.count(), 0);
+    QCOMPARE(persistentStateChangedSpy.count(), 1);
+    QCOMPARE(playerPlaySpy.count(), 0);
+    QCOMPARE(playerPauseSpy.count(), 0);
+    QCOMPARE(playerStopSpy.count(), 0);
+    QCOMPARE(skipNextTrackSpy.count(), 0);
+    QCOMPARE(seekSpy.count(), 0);
+    QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+    QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
+
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8772,9 +8772,9 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::LoadedMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::LoadedMedia);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8797,7 +8797,7 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::BufferingMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::BufferingMedia);
 
     QCOMPARE(playerPlaySpy.wait(), true);
 
@@ -8822,7 +8822,7 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8845,9 +8845,9 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::PlayingState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::PlayingState);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::EndOfMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8870,9 +8870,9 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::EndOfMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::EndOfMedia);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8895,7 +8895,7 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerPlaybackState(), static_cast<int>(QMediaPlayer::StoppedState));
+    QCOMPARE(myPlayer.playerPlaybackState(), Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(skipNextTrackSpy.wait(), true);
 
@@ -8920,7 +8920,7 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::InvalidMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::InvalidMedia);
 
     QCOMPARE(currentTrackChangedSpy.count(), 1);
     QCOMPARE(playListModelChangedSpy.count(), 1);
@@ -8943,7 +8943,7 @@ void ManageAudioPlayerTest::testRestorePlayListAndSettingsAutomaticPlay()
     QCOMPARE(myPlayList.data(myPlayList.index(1, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
     QCOMPARE(myPlayList.data(myPlayList.index(2, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), false);
 
-    QCOMPARE(myPlayer.playerStatus(), QMediaPlayer::InvalidMedia);
+    QCOMPARE(myPlayer.playerStatus(), Elisa::MediaStatus::InvalidMedia);
 
     QCOMPARE(skipNextTrackSpy.wait(300), true);
 }
@@ -8973,17 +8973,17 @@ void ManageAudioPlayerTest::switchTrackWhilePaused()
     myPlayer.setCurrentTrack(myPlayList.index(0, 0));
     QCOMPARE(playerSourceChangedSpy.count(), 1);
     QCOMPARE(playerSourceChangedSpy.last().at(0).toUrl(), QUrl::fromUserInput(QStringLiteral("file:///1.mp3")));
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
     myPlayer.ensurePlay();
     QTRY_COMPARE(playerPlaySpy.count(), 1);
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
-    myPlayer.setPlayerStatus(QMediaPlayer::BufferedMedia);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::BufferedMedia);
 
     // pause it
     myPlayer.playPause();
     QTRY_COMPARE(playerPauseSpy.count(), 1);
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PausedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PausedState);
 
     // select the second track in the playlist, like a click on a playlist entry
     // does
@@ -8999,14 +8999,14 @@ void ManageAudioPlayerTest::switchTrackWhilePaused()
     QCOMPARE(playerSourceChangedSpy.count(), 1);
 
     // the player reports it has stopped, the second track gets loaded
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
     QCOMPARE(playerSourceChangedSpy.count(), 2);
     QCOMPARE(playerSourceChangedSpy.last().at(0).toUrl(), QUrl::fromUserInput(QStringLiteral("file:///2.mp3")));
 
     // and is played once it is loaded
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
     QTRY_VERIFY(playerPlaySpy.count() > 1);
 }
 
@@ -9036,14 +9036,14 @@ void ManageAudioPlayerTest::doubleClickReselectOfCurrentTrack()
     QCOMPARE(playerPlaySpy.count(), 0);
     QCOMPARE(playerStopSpy.count(), 0);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     myPlayer.ensurePlay();
     QCOMPARE(playerPlaySpy.wait(300), true);
     QCOMPARE(playerPlaySpy.count(), 1);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 
     // Second click
@@ -9051,17 +9051,17 @@ void ManageAudioPlayerTest::doubleClickReselectOfCurrentTrack()
     QCOMPARE(playerStopSpy.wait(300), true);
     QCOMPARE(playerStopSpy.count(), 1);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 
     QCOMPARE(playerSourceChangedSpy.count(), 2);
 
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadingMedia);
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadingMedia);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
 
     QCOMPARE(playerPlaySpy.wait(300), true);
     QCOMPARE(playerPlaySpy.count(), 2);
 
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
     QCOMPARE(myPlayList.data(myPlayList.index(0, 0), ManageAudioPlayerTest::IsPlayingRole).toBool(), true);
 }
 
@@ -9120,14 +9120,14 @@ void setupGaplessFixture(ManageAudioPlayer &player, QStandardItemModel &playList
 void startGaplessPlayback(ManageAudioPlayer &player)
 {
     player.requestPlay();
-    player.setPlayerStatus(QMediaPlayer::LoadedMedia);
-    player.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    player.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
+    player.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
 }
 
 void endGaplessPlayback(ManageAudioPlayer &player)
 {
-    player.setPlayerStatus(QMediaPlayer::EndOfMedia);
-    player.setPlayerPlaybackState(QMediaPlayer::StoppedState);
+    player.setPlayerStatus(Elisa::MediaStatus::EndOfMedia);
+    player.setPlayerPlaybackState(Elisa::PlaybackState::StoppedState);
 }
 } // namespace
 
@@ -9277,8 +9277,8 @@ void ManageAudioPlayerTest::gaplessDisarmWhenNextTrackUrlChangedCase()
 
     // Also verify wrap-around (Repeat::Playlist) where the next track is at row 0
     // rather than currentTrack.row() + 1.
-    myPlayer.setPlayerStatus(QMediaPlayer::LoadedMedia);
-    myPlayer.setPlayerPlaybackState(QMediaPlayer::PlayingState);
+    myPlayer.setPlayerStatus(Elisa::MediaStatus::LoadedMedia);
+    myPlayer.setPlayerPlaybackState(Elisa::PlaybackState::PlayingState);
     myPlayer.gaplessNextTrackChanged(myPlayList.index(0, 0));
     myPlayer.setPendingNextSource(gaplessTrackUrl(1));
     QCOMPARE(setNextSourceSpy.count(), 3);

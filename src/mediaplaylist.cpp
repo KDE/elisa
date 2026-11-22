@@ -662,7 +662,7 @@ void MediaPlayList::trackRemoved(qulonglong trackId)
     }
 }
 
-void MediaPlayList::trackInError(const QUrl &sourceInError, QMediaPlayer::Error playerError)
+void MediaPlayList::trackInError(const QUrl &sourceInError, Elisa::Error playerError)
 {
     Q_UNUSED(playerError)
 

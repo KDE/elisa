@@ -91,9 +91,9 @@ QString MediaPlayer2Player::PlaybackStatus() const
         return result;
     }
 
-    if (m_manageAudioPlayer->playerPlaybackState() == QMediaPlayer::StoppedState) {
+    if (m_manageAudioPlayer->playerPlaybackState() == Elisa::PlaybackState::StoppedState) {
         result = QStringLiteral("Stopped");
-    } else if (m_manageAudioPlayer->playerPlaybackState() == QMediaPlayer::PlayingState) {
+    } else if (m_manageAudioPlayer->playerPlaybackState() == Elisa::PlaybackState::PlayingState) {
         result = QStringLiteral("Playing");
     } else {
         result = QStringLiteral("Paused");
@@ -102,7 +102,7 @@ QString MediaPlayer2Player::PlaybackStatus() const
     if (mShowProgressOnTaskBar) {
         QVariantMap parameters;
 
-        if (m_manageAudioPlayer->playerPlaybackState() == QMediaPlayer::StoppedState || m_audioPlayer->duration() == 0) {
+        if (m_manageAudioPlayer->playerPlaybackState() == Elisa::PlaybackState::StoppedState || m_audioPlayer->duration() == 0) {
             parameters.insert(QStringLiteral("progress-visible"), false);
             parameters.insert(QStringLiteral("progress"), 0);
         } else {
@@ -472,7 +472,7 @@ void MediaPlayer2Player::setShowProgressOnTaskBar(bool value)
 
     QVariantMap parameters;
 
-    if (!mShowProgressOnTaskBar || m_manageAudioPlayer->playerPlaybackState() == QMediaPlayer::StoppedState || m_audioPlayer->duration() == 0) {
+    if (!mShowProgressOnTaskBar || m_manageAudioPlayer->playerPlaybackState() == Elisa::PlaybackState::StoppedState || m_audioPlayer->duration() == 0) {
         parameters.insert(QStringLiteral("progress-visible"), false);
         parameters.insert(QStringLiteral("progress"), 0);
     } else {

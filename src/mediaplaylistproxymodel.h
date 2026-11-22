@@ -10,13 +10,13 @@
 #define MEDIAPLAYLISTPROXYMODEL_H
 
 #include "datatypes.h"
+#include "elisa.h"
 #include "elisaLib_export.h"
 #include "elisautils.h"
 
 #include "playlistparser.h"
 #include <QAbstractProxyModel>
 #include <QFileInfo>
-#include <QMediaPlayer>
 #include <QMimeType>
 #include <QQmlEngine>
 
@@ -181,7 +181,7 @@ public Q_SLOTS:
 
     void setShuffleMode(Shuffle value);
 
-    void trackInError(const QUrl &sourceInError, QMediaPlayer::Error playerError);
+    void trackInError(const QUrl &sourceInError, Elisa::Error playerError);
 
     void skipNextTrack(ElisaUtils::SkipReason reason = ElisaUtils::SkipReason::Automatic);
 

@@ -770,7 +770,7 @@ void MediaPlayListProxyModel::enqueue(const DataTypes::EntryDataList &newEntries
     d->mPlayListModel->enqueueMultipleEntries(newEntries, enqueueIndex);
 }
 
-void MediaPlayListProxyModel::trackInError(const QUrl &sourceInError, QMediaPlayer::Error playerError)
+void MediaPlayListProxyModel::trackInError(const QUrl &sourceInError, Elisa::Error playerError)
 {
     d->mPlayListModel->trackInError(sourceInError, playerError);
 }

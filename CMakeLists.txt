@@ -36,7 +36,6 @@ find_package(Qt6 ${REQUIRED_QT_VERSION} CONFIG REQUIRED COMPONENTS
     Concurrent
     Core
     Gui
-    Multimedia
     Network
     Qml
     Quick

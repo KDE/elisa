@@ -7,11 +7,11 @@
 #ifndef MANAGEAUDIOPLAYER_H
 #define MANAGEAUDIOPLAYER_H
 
+#include "elisa.h"
 #include "elisaLib_export.h"
 #include "elisautils.h"
 
 #include <QAbstractItemModel>
-#include <QMediaPlayer>
 #include <QObject>
 #include <QPersistentModelIndex>
 #include <QQmlEngine>
@@ -41,11 +41,11 @@ class ELISALIB_EXPORT ManageAudioPlayer : public QObject
 
     Q_PROPERTY(int isPlayingRole READ isPlayingRole WRITE setIsPlayingRole NOTIFY isPlayingRoleChanged)
 
-    Q_PROPERTY(QMediaPlayer::MediaStatus playerStatus READ playerStatus WRITE setPlayerStatus NOTIFY playerStatusChanged)
+    Q_PROPERTY(Elisa::MediaStatus playerStatus READ playerStatus WRITE setPlayerStatus NOTIFY playerStatusChanged)
 
-    Q_PROPERTY(QMediaPlayer::PlaybackState playerPlaybackState READ playerPlaybackState WRITE setPlayerPlaybackState NOTIFY playerPlaybackStateChanged)
+    Q_PROPERTY(Elisa::PlaybackState playerPlaybackState READ playerPlaybackState WRITE setPlayerPlaybackState NOTIFY playerPlaybackStateChanged)
 
-    Q_PROPERTY(QMediaPlayer::Error playerError READ playerError WRITE setPlayerError NOTIFY playerErrorChanged)
+    Q_PROPERTY(Elisa::Error playerError READ playerError WRITE setPlayerError NOTIFY playerErrorChanged)
 
     Q_PROPERTY(qint64 audioDuration READ audioDuration WRITE setAudioDuration NOTIFY audioDurationChanged)
 
@@ -70,11 +70,11 @@ public:
 
     [[nodiscard]] QUrl playerSource() const;
 
-    [[nodiscard]] QMediaPlayer::MediaStatus playerStatus() const;
+    [[nodiscard]] Elisa::MediaStatus playerStatus() const;
 
-    [[nodiscard]] QMediaPlayer::PlaybackState playerPlaybackState() const;
+    [[nodiscard]] Elisa::PlaybackState playerPlaybackState() const;
 
-    [[nodiscard]] QMediaPlayer::Error playerError() const;
+    [[nodiscard]] Elisa::Error playerError() const;
 
     [[nodiscard]] qint64 audioDuration() const;
 
@@ -148,7 +148,7 @@ Q_SIGNALS:
 
     void albumNameRoleChanged();
 
-    void sourceInError(const QUrl &source, QMediaPlayer::Error playerError);
+    void sourceInError(const QUrl &source, Elisa::Error playerError);
 
     void displayTrackError(const QString &fileName);
 
@@ -180,11 +180,11 @@ public Q_SLOTS:
 
     void setIsPlayingRole(int value);
 
-    void setPlayerStatus(QMediaPlayer::MediaStatus playerStatus);
+    void setPlayerStatus(Elisa::MediaStatus playerStatus);
 
-    void setPlayerPlaybackState(QMediaPlayer::PlaybackState playerPlaybackState);
+    void setPlayerPlaybackState(Elisa::PlaybackState playerPlaybackState);
 
-    void setPlayerError(QMediaPlayer::Error playerError);
+    void setPlayerError(Elisa::Error playerError);
 
     void ensurePause();
 
@@ -255,11 +255,11 @@ private:
 
     QVariant mOldPlayerSource;
 
-    QMediaPlayer::MediaStatus mPlayerStatus = QMediaPlayer::NoMedia;
+    Elisa::MediaStatus mPlayerStatus = Elisa::MediaStatus::NoMedia;
 
-    QMediaPlayer::PlaybackState mPlayerPlaybackState = QMediaPlayer::StoppedState;
+    Elisa::PlaybackState mPlayerPlaybackState = Elisa::PlaybackState::StoppedState;
 
-    QMediaPlayer::Error mPlayerError = QMediaPlayer::NoError;
+    Elisa::Error mPlayerError = Elisa::Error::NoError;
 
     bool mPlayingState = false;
 

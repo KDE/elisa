@@ -7,9 +7,9 @@
 #ifndef AUDIOWRAPPER_H
 #define AUDIOWRAPPER_H
 
+#include "elisa.h"
 #include "elisaLib_export.h"
 
-#include <QMediaPlayer>
 #include <QObject>
 #include <QQmlEngine>
 #include <QString>
@@ -33,11 +33,11 @@ class ELISALIB_EXPORT AudioWrapper : public QObject
 
     Q_PROPERTY(QUrl nextSource READ nextSource WRITE setNextSource NOTIFY nextSourceChanged FINAL)
 
-    Q_PROPERTY(QMediaPlayer::MediaStatus status READ status NOTIFY statusChanged)
+    Q_PROPERTY(Elisa::MediaStatus status READ status NOTIFY statusChanged)
 
-    Q_PROPERTY(QMediaPlayer::PlaybackState playbackState READ playbackState NOTIFY playbackStateChanged)
+    Q_PROPERTY(Elisa::PlaybackState playbackState READ playbackState NOTIFY playbackStateChanged)
 
-    Q_PROPERTY(QMediaPlayer::Error error READ error NOTIFY errorChanged)
+    Q_PROPERTY(Elisa::Error error READ error NOTIFY errorChanged)
 
     Q_PROPERTY(qint64 duration READ duration NOTIFY durationChanged)
 
@@ -58,11 +58,11 @@ public:
 
     [[nodiscard]] QUrl nextSource() const;
 
-    [[nodiscard]] QMediaPlayer::MediaStatus status() const;
+    [[nodiscard]] Elisa::MediaStatus status() const;
 
-    [[nodiscard]] QMediaPlayer::PlaybackState playbackState() const;
+    [[nodiscard]] Elisa::PlaybackState playbackState() const;
 
-    [[nodiscard]] QMediaPlayer::Error error() const;
+    [[nodiscard]] Elisa::Error error() const;
 
     [[nodiscard]] qint64 duration() const;
 
@@ -80,11 +80,11 @@ Q_SIGNALS:
 
     void nextSourceChanged();
 
-    void statusChanged(QMediaPlayer::MediaStatus status);
+    void statusChanged(Elisa::MediaStatus status);
 
-    void playbackStateChanged(QMediaPlayer::PlaybackState state);
+    void playbackStateChanged(Elisa::PlaybackState state);
 
-    void errorChanged(QMediaPlayer::Error error);
+    void errorChanged(Elisa::Error error);
 
     void durationChanged(qint64 duration);
 
@@ -141,11 +141,11 @@ private Q_SLOTS:
 private:
     void savePosition(qint64 position);
 
-    void playerStateSignalChanges(QMediaPlayer::PlaybackState newState);
+    void playerStateSignalChanges(Elisa::PlaybackState newState);
 
-    void mediaStatusSignalChanges(QMediaPlayer::MediaStatus newStatus);
+    void mediaStatusSignalChanges(Elisa::MediaStatus newStatus);
 
-    void playerErrorSignalChanges(QMediaPlayer::Error error);
+    void playerErrorSignalChanges(Elisa::Error error);
 
     void playerDurationSignalChanges(qint64 newDuration);
 

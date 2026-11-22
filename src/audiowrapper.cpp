@@ -21,6 +21,45 @@
 
 using namespace std::chrono_literals;
 
+namespace
+{
+
+static_assert(static_cast<int>(DragonPlayer::PlaybackState::StoppedState) == static_cast<int>(Elisa::PlaybackState::StoppedState));
+static_assert(static_cast<int>(DragonPlayer::PlaybackState::PlayingState) == static_cast<int>(Elisa::PlaybackState::PlayingState));
+static_assert(static_cast<int>(DragonPlayer::PlaybackState::PausedState) == static_cast<int>(Elisa::PlaybackState::PausedState));
+
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::NoMedia) == static_cast<int>(Elisa::MediaStatus::NoMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::LoadingMedia) == static_cast<int>(Elisa::MediaStatus::LoadingMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::LoadedMedia) == static_cast<int>(Elisa::MediaStatus::LoadedMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::BufferingMedia) == static_cast<int>(Elisa::MediaStatus::BufferingMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::StalledMedia) == static_cast<int>(Elisa::MediaStatus::StalledMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::BufferedMedia) == static_cast<int>(Elisa::MediaStatus::BufferedMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::EndOfMedia) == static_cast<int>(Elisa::MediaStatus::EndOfMedia));
+static_assert(static_cast<int>(DragonPlayer::MediaStatus::InvalidMedia) == static_cast<int>(Elisa::MediaStatus::InvalidMedia));
+
+static_assert(static_cast<int>(DragonPlayer::Error::NoError) == static_cast<int>(Elisa::Error::NoError));
+static_assert(static_cast<int>(DragonPlayer::Error::ResourceError) == static_cast<int>(Elisa::Error::ResourceError));
+static_assert(static_cast<int>(DragonPlayer::Error::FormatError) == static_cast<int>(Elisa::Error::FormatError));
+static_assert(static_cast<int>(DragonPlayer::Error::NetworkError) == static_cast<int>(Elisa::Error::NetworkError));
+static_assert(static_cast<int>(DragonPlayer::Error::AccessDenied) == static_cast<int>(Elisa::Error::AccessDenied));
+
+constexpr Elisa::PlaybackState toElisaPlaybackState(DragonPlayer::PlaybackState state)
+{
+    return static_cast<Elisa::PlaybackState>(static_cast<int>(state));
+}
+
+constexpr Elisa::MediaStatus toElisaMediaStatus(DragonPlayer::MediaStatus status)
+{
+    return static_cast<Elisa::MediaStatus>(static_cast<int>(status));
+}
+
+constexpr Elisa::Error toElisaError(DragonPlayer::Error error)
+{
+    return static_cast<Elisa::Error>(static_cast<int>(error));
+}
+
+} // namespace
+
 class AudioWrapperPrivate
 {
 public:
@@ -32,65 +71,12 @@ public:
 
     qint64 mUndoSavedPosition = 0.0;
 
-    QMediaPlayer::PlaybackState mCurrentPlaybackState = QMediaPlayer::StoppedState;
+    Elisa::PlaybackState mCurrentPlaybackState = Elisa::PlaybackState::StoppedState;
 
-    QMediaPlayer::MediaStatus mCurrentMediaStatus = QMediaPlayer::NoMedia;
+    Elisa::MediaStatus mCurrentMediaStatus = Elisa::MediaStatus::NoMedia;
 
     bool mQueuedStatusUpdate = false;
 };
-
-static constexpr QMediaPlayer::PlaybackState mapPlaybackState(DragonPlayer::PlaybackState state)
-{
-    switch (state) {
-    case DragonPlayer::PlaybackState::StoppedState:
-        return QMediaPlayer::StoppedState;
-    case DragonPlayer::PlaybackState::PlayingState:
-        return QMediaPlayer::PlayingState;
-    case DragonPlayer::PlaybackState::PausedState:
-        return QMediaPlayer::PausedState;
-    }
-    return QMediaPlayer::StoppedState;
-}
-
-static constexpr QMediaPlayer::MediaStatus mapMediaStatus(DragonPlayer::MediaStatus status)
-{
-    switch (status) {
-    case DragonPlayer::MediaStatus::NoMedia:
-        return QMediaPlayer::NoMedia;
-    case DragonPlayer::MediaStatus::LoadingMedia:
-        return QMediaPlayer::LoadingMedia;
-    case DragonPlayer::MediaStatus::LoadedMedia:
-        return QMediaPlayer::LoadedMedia;
-    case DragonPlayer::MediaStatus::BufferingMedia:
-        return QMediaPlayer::BufferingMedia;
-    case DragonPlayer::MediaStatus::StalledMedia:
-        return QMediaPlayer::StalledMedia;
-    case DragonPlayer::MediaStatus::BufferedMedia:
-        return QMediaPlayer::BufferedMedia;
-    case DragonPlayer::MediaStatus::EndOfMedia:
-        return QMediaPlayer::EndOfMedia;
-    case DragonPlayer::MediaStatus::InvalidMedia:
-        return QMediaPlayer::InvalidMedia;
-    }
-    return QMediaPlayer::NoMedia;
-}
-
-static constexpr QMediaPlayer::Error mapError(DragonPlayer::Error error)
-{
-    switch (error) {
-    case DragonPlayer::Error::NoError:
-        return QMediaPlayer::NoError;
-    case DragonPlayer::Error::ResourceError:
-        return QMediaPlayer::ResourceError;
-    case DragonPlayer::Error::FormatError:
-        return QMediaPlayer::FormatError;
-    case DragonPlayer::Error::NetworkError:
-        return QMediaPlayer::NetworkError;
-    case DragonPlayer::Error::AccessDenied:
-        return QMediaPlayer::AccessDeniedError;
-    }
-    return QMediaPlayer::NoError;
-}
 
 static constexpr auto gaplessPrefinishMark = 2000ms;
 
@@ -105,7 +91,7 @@ AudioWrapper::AudioWrapper(QObject *parent)
         queueStatusChanged();
     });
     connect(&d->mPlayer, &DragonPlayer::errorChanged, this, [this](DragonPlayer::Error error) {
-        Q_EMIT errorChanged(mapError(error));
+        Q_EMIT errorChanged(toElisaError(error));
     });
     connect(&d->mPlayer, &DragonPlayer::durationChanged, this, [this](std::optional<std::chrono::milliseconds> duration) {
         Q_EMIT durationChanged(duration ? duration->count() : 0);
@@ -155,23 +141,23 @@ QUrl AudioWrapper::nextSource() const
     return d->mPlayer.nextSource();
 }
 
-QMediaPlayer::MediaStatus AudioWrapper::status() const
+Elisa::MediaStatus AudioWrapper::status() const
 {
     return d->mCurrentMediaStatus;
 }
 
-QMediaPlayer::PlaybackState AudioWrapper::playbackState() const
+Elisa::PlaybackState AudioWrapper::playbackState() const
 {
     return d->mCurrentPlaybackState;
 }
 
-QMediaPlayer::Error AudioWrapper::error() const
+Elisa::Error AudioWrapper::error() const
 {
     if (d->mPlayer.error() != DragonPlayer::Error::NoError) {
         qCWarning(orgKdeElisaPlayerDragon) << "AudioWrapper::error" << static_cast<int>(d->mPlayer.error()) << d->mPlayer.errorString();
     }
 
-    return mapError(d->mPlayer.error());
+    return toElisaError(d->mPlayer.error());
 }
 
 qint64 AudioWrapper::duration() const
@@ -278,8 +264,8 @@ void AudioWrapper::notifyStatusChanges()
 {
     d->mQueuedStatusUpdate = false;
 
-    const auto currentState = mapPlaybackState(d->mPlayer.playbackState());
-    const auto currentStatus = mapMediaStatus(d->mPlayer.status());
+    const auto currentState = toElisaPlaybackState(d->mPlayer.playbackState());
+    const auto currentStatus = toElisaMediaStatus(d->mPlayer.status());
 
     if (currentStatus != d->mCurrentMediaStatus) {
         d->mCurrentMediaStatus = currentStatus;
@@ -301,7 +287,7 @@ void AudioWrapper::queueStatusChanged()
     }
 }
 
-void AudioWrapper::playerStateSignalChanges(QMediaPlayer::PlaybackState currentState)
+void AudioWrapper::playerStateSignalChanges(Elisa::PlaybackState currentState)
 {
     if (currentState != d->mCurrentPlaybackState) {
         d->mCurrentPlaybackState = currentState;
@@ -310,7 +296,7 @@ void AudioWrapper::playerStateSignalChanges(QMediaPlayer::PlaybackState currentS
     }
 }
 
-void AudioWrapper::mediaStatusSignalChanges(QMediaPlayer::MediaStatus currentStatus)
+void AudioWrapper::mediaStatusSignalChanges(Elisa::MediaStatus currentStatus)
 {
     if (currentStatus != d->mCurrentMediaStatus) {
         d->mCurrentMediaStatus = currentStatus;

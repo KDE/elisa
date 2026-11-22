@@ -78,13 +78,13 @@ MenuBar {
         title: KI18n.i18nc("@title:menu", "Controls")
 
         MenuItem {
-            text: ElisaApplication.audioControl.playerPlaybackState === 1 ? KI18n.i18nc("@action:inmenu", "Pause") : KI18n.i18nc("@action:inmenu", "Play")
-            icon.name: ElisaApplication.audioControl.playerPlaybackState === 1 ? "media-playback-pause" : "media-playback-start"
+            text: ElisaApplication.audioControl.playerPlaybackState === Elisa.PlayingState ? KI18n.i18nc("@action:inmenu", "Pause") : KI18n.i18nc("@action:inmenu", "Play")
+            icon.name: ElisaApplication.audioControl.playerPlaybackState === Elisa.PlayingState ? "media-playback-pause" : "media-playback-start"
             onTriggered: ElisaApplication.audioControl.playPause()
         }
 
         MenuItem {
-            enabled: ElisaApplication.audioControl.playerPlaybackState !== 0
+            enabled: ElisaApplication.audioControl.playerPlaybackState !== Elisa.StoppedState
             text: KI18n.i18nc("@action:inmenu", "Stop")
             icon.name: "media-playback-stop"
             onTriggered: ElisaApplication.audioControl.stop()

@@ -10,9 +10,9 @@
 #include "elisaLib_export.h"
 
 #include "datatypes.h"
+#include "elisa.h"
 #include "elisautils.h"
 
-#include <QMediaPlayer>
 #include <QObject>
 #include <QQmlEngine>
 
@@ -114,7 +114,7 @@ public Q_SLOTS:
 
     void setElisaApplication(ElisaApplication *elisaApplication);
 
-    void playBackError(const QUrl &sourceInError, QMediaPlayer::Error playerError);
+    void playBackError(const QUrl &sourceInError, Elisa::Error playerError);
 
     void deleteElementById(ElisaUtils::PlayListEntryType entryType, qulonglong databaseId);
 

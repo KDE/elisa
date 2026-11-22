@@ -50,17 +50,17 @@ QUrl ManageAudioPlayer::playerSource() const
     return mCurrentTrack.data(mUrlRole).toUrl();
 }
 
-QMediaPlayer::MediaStatus ManageAudioPlayer::playerStatus() const
+Elisa::MediaStatus ManageAudioPlayer::playerStatus() const
 {
     return mPlayerStatus;
 }
 
-QMediaPlayer::PlaybackState ManageAudioPlayer::playerPlaybackState() const
+Elisa::PlaybackState ManageAudioPlayer::playerPlaybackState() const
 {
     return mPlayerPlaybackState;
 }
 
-QMediaPlayer::Error ManageAudioPlayer::playerError() const
+Elisa::Error ManageAudioPlayer::playerError() const
 {
     return mPlayerError;
 }
@@ -141,7 +141,7 @@ void ManageAudioPlayer::setCurrentTrack(const QPersistentModelIndex &currentTrac
         restorePreviousState();
     }
 
-    mPlayerError = QMediaPlayer::NoError;
+    mPlayerError = Elisa::Error::NoError;
 
     if (mOldCurrentTrack != mCurrentTrack && !mGaplessHandoffInProgress) {
         disarmPendingNextSource();
@@ -167,12 +167,12 @@ void ManageAudioPlayer::setCurrentTrack(const QPersistentModelIndex &currentTrac
     }
 
     switch (mPlayerPlaybackState) {
-    case QMediaPlayer::StoppedState:
+    case Elisa::PlaybackState::StoppedState:
         mOldPlayerSource = mCurrentTrack.data(mUrlRole);
         Q_EMIT playerSourceChanged(mCurrentTrack.data(mUrlRole).toUrl());
         break;
-    case QMediaPlayer::PlayingState:
-    case QMediaPlayer::PausedState:
+    case Elisa::PlaybackState::PlayingState:
+    case Elisa::PlaybackState::PausedState:
         triggerStop();
         if (mPlayingState && !mCurrentTrack.isValid()) {
             mPlayingState = false;
@@ -184,7 +184,7 @@ void ManageAudioPlayer::setCurrentTrack(const QPersistentModelIndex &currentTrac
 
 void ManageAudioPlayer::gaplessAboutToFinish()
 {
-    if (mPlayerPlaybackState != QMediaPlayer::PlayingState || !mCurrentTrack.isValid()) {
+    if (mPlayerPlaybackState != Elisa::PlaybackState::PlayingState || !mCurrentTrack.isValid()) {
         return;
     }
 
@@ -301,7 +301,7 @@ void ManageAudioPlayer::setIsPlayingRole(int value)
     Q_EMIT isPlayingRoleChanged();
 }
 
-void ManageAudioPlayer::setPlayerStatus(QMediaPlayer::MediaStatus playerStatus)
+void ManageAudioPlayer::setPlayerStatus(Elisa::MediaStatus playerStatus)
 {
     if (mPlayerStatus == playerStatus) {
         return;
@@ -311,30 +311,30 @@ void ManageAudioPlayer::setPlayerStatus(QMediaPlayer::MediaStatus playerStatus)
     Q_EMIT playerStatusChanged();
 
     switch (mPlayerStatus) {
-    case QMediaPlayer::NoMedia:
+    case Elisa::MediaStatus::NoMedia:
         break;
-    case QMediaPlayer::LoadingMedia:
+    case Elisa::MediaStatus::LoadingMedia:
         break;
-    case QMediaPlayer::LoadedMedia:
+    case Elisa::MediaStatus::LoadedMedia:
         if (mPlayingState) {
             triggerPlay();
         }
         break;
-    case QMediaPlayer::BufferingMedia:
+    case Elisa::MediaStatus::BufferingMedia:
         break;
-    case QMediaPlayer::StalledMedia:
+    case Elisa::MediaStatus::StalledMedia:
         break;
-    case QMediaPlayer::BufferedMedia:
+    case Elisa::MediaStatus::BufferedMedia:
         break;
-    case QMediaPlayer::EndOfMedia:
+    case Elisa::MediaStatus::EndOfMedia:
         break;
-    case QMediaPlayer::InvalidMedia:
+    case Elisa::MediaStatus::InvalidMedia:
         triggerSkipNextTrack();
         break;
     }
 }
 
-void ManageAudioPlayer::setPlayerPlaybackState(QMediaPlayer::PlaybackState playerPlaybackState)
+void ManageAudioPlayer::setPlayerPlaybackState(Elisa::PlaybackState playerPlaybackState)
 {
     if (mPlayerPlaybackState == playerPlaybackState) {
         return;
@@ -345,24 +345,24 @@ void ManageAudioPlayer::setPlayerPlaybackState(QMediaPlayer::PlaybackState playe
 
     if (!mSkippingCurrentTrack) {
         switch (mPlayerPlaybackState) {
-        case QMediaPlayer::StoppedState:
-            if (mPlayerStatus == QMediaPlayer::EndOfMedia) {
+        case Elisa::PlaybackState::StoppedState:
+            if (mPlayerStatus == Elisa::MediaStatus::EndOfMedia) {
                 Q_EMIT finishedPlayingTrack(mCurrentTrack.data(mUrlRole).toUrl(), QDateTime::currentDateTime());
             }
-            if (mPlayerStatus == QMediaPlayer::EndOfMedia || mPlayerStatus == QMediaPlayer::InvalidMedia) {
+            if (mPlayerStatus == Elisa::MediaStatus::EndOfMedia || mPlayerStatus == Elisa::MediaStatus::InvalidMedia) {
                 triggerSkipNextTrack();
             }
             if (mPlayListModel && mCurrentTrack.isValid()) {
                 mPlayListModel->setData(mCurrentTrack, MediaPlayList::NotPlaying, mIsPlayingRole);
             }
             break;
-        case QMediaPlayer::PlayingState:
+        case Elisa::PlaybackState::PlayingState:
             if (mPlayListModel && mCurrentTrack.isValid()) {
                 mPlayListModel->setData(mCurrentTrack, MediaPlayList::IsPlaying, mIsPlayingRole);
                 Q_EMIT startedPlayingTrack(mCurrentTrack.data(mUrlRole).toUrl(), QDateTime::currentDateTime());
             }
             break;
-        case QMediaPlayer::PausedState:
+        case Elisa::PlaybackState::PausedState:
             if (mPlayListModel && mCurrentTrack.isValid()) {
                 mPlayListModel->setData(mCurrentTrack, MediaPlayList::IsPaused, mIsPlayingRole);
             }
@@ -370,20 +370,20 @@ void ManageAudioPlayer::setPlayerPlaybackState(QMediaPlayer::PlaybackState playe
         }
     } else {
         switch (mPlayerPlaybackState) {
-        case QMediaPlayer::StoppedState:
+        case Elisa::PlaybackState::StoppedState:
             notifyPlayerSourceProperty();
             mSkippingCurrentTrack = false;
             if (mPlayListModel && mOldCurrentTrack.isValid()) {
                 mPlayListModel->setData(mOldCurrentTrack, MediaPlayList::NotPlaying, mIsPlayingRole);
             }
             break;
-        case QMediaPlayer::PlayingState:
+        case Elisa::PlaybackState::PlayingState:
             if (mPlayListModel && mCurrentTrack.isValid()) {
                 mPlayListModel->setData(mCurrentTrack, MediaPlayList::IsPlaying, mIsPlayingRole);
                 Q_EMIT startedPlayingTrack(mCurrentTrack.data(mUrlRole).toUrl(), QDateTime::currentDateTime());
             }
             break;
-        case QMediaPlayer::PausedState:
+        case Elisa::PlaybackState::PausedState:
             if (mPlayListModel && mCurrentTrack.isValid()) {
                 mPlayListModel->setData(mCurrentTrack, MediaPlayList::IsPaused, mIsPlayingRole);
             }
@@ -392,7 +392,7 @@ void ManageAudioPlayer::setPlayerPlaybackState(QMediaPlayer::PlaybackState playe
     }
 }
 
-void ManageAudioPlayer::setPlayerError(QMediaPlayer::Error playerError)
+void ManageAudioPlayer::setPlayerError(Elisa::Error playerError)
 {
     if (mPlayerError == playerError) {
         return;
@@ -401,7 +401,7 @@ void ManageAudioPlayer::setPlayerError(QMediaPlayer::Error playerError)
     mPlayerError = playerError;
     Q_EMIT playerErrorChanged();
 
-    if (mPlayerError != QMediaPlayer::NoError) {
+    if (mPlayerError != Elisa::Error::NoError) {
         auto currentSource = playerSource();
 
         Q_EMIT sourceInError(currentSource, mPlayerError);
@@ -446,26 +446,26 @@ void ManageAudioPlayer::playPause()
     mPlayingState = !mPlayingState;
 
     switch (mPlayerStatus) {
-    case QMediaPlayer::LoadedMedia:
-    case QMediaPlayer::BufferingMedia:
-    case QMediaPlayer::BufferedMedia:
-    case QMediaPlayer::LoadingMedia:
+    case Elisa::MediaStatus::LoadedMedia:
+    case Elisa::MediaStatus::BufferingMedia:
+    case Elisa::MediaStatus::BufferedMedia:
+    case Elisa::MediaStatus::LoadingMedia:
         if (mPlayingState) {
             triggerPlay();
         } else {
             triggerPause();
         }
         break;
-    case QMediaPlayer::EndOfMedia:
-        if (mPlayerPlaybackState == QMediaPlayer::PlayingState && !mPlayingState) {
+    case Elisa::MediaStatus::EndOfMedia:
+        if (mPlayerPlaybackState == Elisa::PlaybackState::PlayingState && !mPlayingState) {
             triggerPause();
-        } else if (mPlayerPlaybackState == QMediaPlayer::PausedState && mPlayingState) {
+        } else if (mPlayerPlaybackState == Elisa::PlaybackState::PausedState && mPlayingState) {
             triggerPlay();
         }
         break;
-    case QMediaPlayer::NoMedia:
-    case QMediaPlayer::StalledMedia:
-    case QMediaPlayer::InvalidMedia:
+    case Elisa::MediaStatus::NoMedia:
+    case Elisa::MediaStatus::StalledMedia:
+    case Elisa::MediaStatus::InvalidMedia:
         break;
     }
 }

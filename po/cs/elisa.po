@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-28 01:08+0000\n"
-"PO-Revision-Date: 2026-09-30 23:43+0200\n"
-"Last-Translator: Libor Filipek <libor.filipek@gmail.com>\n"
+"PO-Revision-Date: 2026-11-26 01:17+0100\n"
+"Last-Translator: Libor Filípek <libor.filipek@gmail.com>\n"
 "Language-Team: Czech <kde-i18n-doc@kde.org>\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
@@ -484,12 +484,10 @@ msgid "Color Scheme"
 msgstr "Barevné schéma"
 
 #: qml/BasicPlayListAlbumHeader.qml:135
-#, fuzzy, kde-format
-#| msgctxt "@action:button Remove current track from play list"
-#| msgid "Remove"
+#, kde-format
 msgctxt "@action:button Remove album from play list"
 msgid "Remove Album"
-msgstr "Odstranit"
+msgstr "Odstranit album"
 
 #: qml/ConfigurationDialog.qml:22
 #, kde-format

@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-28 01:08+0000\n"
-"PO-Revision-Date: 2026-10-01 13:26+0200\n"
+"PO-Revision-Date: 2026-11-27 11:03+0100\n"
 "Last-Translator: Xavier Besnard <xavier.besnard@kde.org>\n"
 "Language-Team: fr\n"
 "Language: fr\n"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Lokalize 26.08.1\n"
+"X-Generator: Lokalize 26.08.3\n"
 
 #, kde-format
 msgctxt "NAME OF TRANSLATORS"
@@ -491,12 +491,10 @@ msgid "Color Scheme"
 msgstr "Thème de couleurs"
 
 #: qml/BasicPlayListAlbumHeader.qml:135
-#, fuzzy, kde-format
-#| msgctxt "@action:button Remove current track from play list"
-#| msgid "Remove"
+#, kde-format
 msgctxt "@action:button Remove album from play list"
 msgid "Remove Album"
-msgstr "Supprimer"
+msgstr "Supprimer l'album"
 
 #: qml/ConfigurationDialog.qml:22
 #, kde-format

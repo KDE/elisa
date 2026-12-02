@@ -72,12 +72,6 @@ void ManageHeaderBar::setImageRole(int value)
     Q_EMIT imageRoleChanged();
 }
 
-void ManageHeaderBar::setDatabaseIdRole(int databaseIdRole)
-{
-    mDatabaseIdRole = databaseIdRole;
-    Q_EMIT databaseIdRoleChanged();
-}
-
 void ManageHeaderBar::setTrackTypeRole(int trackTypeRole)
 {
     mTrackTypeIdRole = trackTypeRole;
@@ -87,11 +81,6 @@ void ManageHeaderBar::setTrackTypeRole(int trackTypeRole)
 int ManageHeaderBar::imageRole() const
 {
     return mImageRole;
-}
-
-int ManageHeaderBar::databaseIdRole() const
-{
-    return mDatabaseIdRole;
 }
 
 int ManageHeaderBar::trackTypeRole() const
@@ -176,15 +165,6 @@ QUrl ManageHeaderBar::image() const
     }
 
     return mCurrentTrack.data(mImageRole).toUrl();
-}
-
-qulonglong ManageHeaderBar::databaseId() const
-{
-    if (!mCurrentTrack.isValid()) {
-        return 0;
-    }
-
-    return mCurrentTrack.data(mDatabaseIdRole).toULongLong();
 }
 
 ElisaUtils::PlayListEntryType ManageHeaderBar::trackType() const
@@ -284,21 +264,6 @@ void ManageHeaderBar::notifyImageProperty()
     }
 }
 
-void ManageHeaderBar::notifyDatabaseIdProperty()
-{
-    bool conversionOk;
-    auto newDatabaseIdValue = mCurrentTrack.data(mDatabaseIdRole).toULongLong(&conversionOk);
-    if (conversionOk && mOldDatabaseId != newDatabaseIdValue) {
-        Q_EMIT databaseIdChanged();
-
-        mOldDatabaseId = newDatabaseIdValue;
-    } else if (!conversionOk && mOldDatabaseId != 0) {
-        Q_EMIT databaseIdChanged();
-
-        mOldDatabaseId = 0;
-    }
-}
-
 void ManageHeaderBar::notifyTrackTypeProperty()
 {
     auto newTrackTypeValue = mCurrentTrack.data(mTrackTypeIdRole).value<ElisaUtils::PlayListEntryType>();
@@ -354,7 +319,6 @@ void ManageHeaderBar::updateCurrentTrackData()
     notifyAlbumProperty();
     notifyAlbumArtistProperty();
     notifyImageProperty();
-    notifyDatabaseIdProperty();
     notifyFileNameProperty();
     notifyTrackTypeProperty();
     notifyAlbumIdProperty();

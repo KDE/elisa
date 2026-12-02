@@ -36,8 +36,6 @@ class ELISALIB_EXPORT ManageHeaderBar : public QObject
 
     Q_PROPERTY(int imageRole READ imageRole WRITE setImageRole NOTIFY imageRoleChanged)
 
-    Q_PROPERTY(int databaseIdRole READ databaseIdRole WRITE setDatabaseIdRole NOTIFY databaseIdRoleChanged)
-
     Q_PROPERTY(int trackTypeRole READ trackTypeRole WRITE setTrackTypeRole NOTIFY trackTypeRoleChanged)
 
     Q_PROPERTY(int albumIdRole READ albumIdRole WRITE setAlbumIdRole NOTIFY albumIdRoleChanged)
@@ -55,8 +53,6 @@ class ELISALIB_EXPORT ManageHeaderBar : public QObject
     Q_PROPERTY(QUrl fileUrl READ fileUrl NOTIFY fileUrlChanged)
 
     Q_PROPERTY(QUrl image READ image NOTIFY imageChanged)
-
-    Q_PROPERTY(qulonglong databaseId READ databaseId NOTIFY databaseIdChanged)
 
     Q_PROPERTY(ElisaUtils::PlayListEntryType trackType READ trackType NOTIFY trackTypeChanged)
 
@@ -81,8 +77,6 @@ public:
 
     [[nodiscard]] int imageRole() const;
 
-    [[nodiscard]] int databaseIdRole() const;
-
     [[nodiscard]] int trackTypeRole() const;
 
     [[nodiscard]] int albumIdRole() const;
@@ -100,8 +94,6 @@ public:
     [[nodiscard]] QUrl fileUrl() const;
 
     [[nodiscard]] QUrl image() const;
-
-    [[nodiscard]] qulonglong databaseId() const;
 
     [[nodiscard]] ElisaUtils::PlayListEntryType trackType() const;
 
@@ -125,8 +117,6 @@ Q_SIGNALS:
 
     void imageRoleChanged();
 
-    void databaseIdRoleChanged();
-
     void trackTypeRoleChanged();
 
     void albumIdRoleChanged();
@@ -144,8 +134,6 @@ Q_SIGNALS:
     void fileUrlChanged();
 
     void imageChanged();
-
-    void databaseIdChanged();
 
     void albumIdChanged();
 
@@ -171,8 +159,6 @@ public Q_SLOTS:
 
     void setImageRole(int value);
 
-    void setDatabaseIdRole(int databaseIdRole);
-
     void setTrackTypeRole(int trackTypeRole);
 
     void setAlbumIdRole(int albumIdRole);
@@ -191,8 +177,6 @@ private:
     void notifyFileNameProperty();
 
     void notifyImageProperty();
-
-    void notifyDatabaseIdProperty();
 
     void notifyTrackTypeProperty();
 
@@ -214,8 +198,6 @@ private:
 
     int mImageRole = Qt::DisplayRole;
 
-    int mDatabaseIdRole = Qt::DisplayRole;
-
     int mTrackTypeIdRole = Qt::DisplayRole;
 
     int mAlbumIdRole = Qt::DisplayRole;
@@ -233,8 +215,6 @@ private:
     QVariant mOldFileName;
 
     QVariant mOldImage;
-
-    qulonglong mOldDatabaseId = 0;
 
     ElisaUtils::PlayListEntryType mOldTrackType = ElisaUtils::Unknown;
 

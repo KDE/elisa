@@ -151,6 +151,51 @@ private Q_SLOTS:
         proxyModel.setShowTagsWithNoData(true);
         QCOMPARE(proxyModel.rowCount(), trackRowCount);
     }
+
+    void initializeByUrlResetsModelAndClearsDatabaseId()
+    {
+        TrackMetadataModel myModel;
+        TrackMetadataProxyModel proxyModel;
+        proxyModel.setSourceModel(&myModel);
+        QAbstractItemModelTester testModel(&myModel);
+        QAbstractItemModelTester testProxyModel(&proxyModel);
+
+        QSignalSpy beginResetSpy(&myModel, &TrackMetadataModel::modelAboutToBeReset);
+        QSignalSpy endResetSpy(&myModel, &TrackMetadataModel::modelReset);
+        QSignalSpy databaseIdChangedSpy(&myModel, &TrackMetadataModel::databaseIdChanged);
+        QSignalSpy needDataByUrlSpy(&myModel, &TrackMetadataModel::needDataByUrl);
+
+        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::DatabaseIdRole, 42},
+                                                           {DataTypes::TitleRole, QStringLiteral("title")},
+                                                           {DataTypes::AlbumRole, QStringLiteral("album")}};
+        myModel.trackData(trackData);
+
+        QCOMPARE(myModel.databaseId(), 42);
+        QCOMPARE(beginResetSpy.count(), 1);
+        QCOMPARE(endResetSpy.count(), 1);
+        QCOMPARE(databaseIdChangedSpy.count(), 1);
+        QCOMPARE(proxyModel.rowCount(), 2);
+
+        const auto nextUrl = QUrl::fromLocalFile(QStringLiteral("/next.mp3"));
+        myModel.initializeByUrl(ElisaUtils::Track, nextUrl);
+
+        QCOMPARE(myModel.databaseId(), 0);
+        QCOMPARE(beginResetSpy.count(), 2);
+        QCOMPARE(endResetSpy.count(), 2);
+        QCOMPARE(databaseIdChangedSpy.count(), 2);
+        QCOMPARE(proxyModel.rowCount(), 0);
+        QCOMPARE(needDataByUrlSpy.count(), 1);
+
+        // Calling initializeByUrl again while empty must not emit another reset or databaseIdChanged
+        const auto thirdUrl = QUrl::fromLocalFile(QStringLiteral("/third.mp3"));
+        myModel.initializeByUrl(ElisaUtils::Track, thirdUrl);
+
+        QCOMPARE(myModel.databaseId(), 0);
+        QCOMPARE(beginResetSpy.count(), 2);
+        QCOMPARE(endResetSpy.count(), 2);
+        QCOMPARE(databaseIdChangedSpy.count(), 2);
+        QCOMPARE(needDataByUrlSpy.count(), 2);
+    }
 };
 
 QTEST_GUILESS_MAIN(TrackMetadataModelTests)

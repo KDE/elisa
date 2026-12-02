@@ -704,12 +704,21 @@ void TrackMetadataModel::fillDataForNewRadio()
 
 void TrackMetadataModel::initializeByUrl(ElisaUtils::PlayListEntryType type, const QUrl &url)
 {
-    mFullData.clear();
-    mDisplayData.clear();
-    mCoverImage.clear();
-    mFileUrl.clear();
+    if (!mFullData.isEmpty()) {
+        beginResetModel();
+        mFullData.clear();
+        mDisplayData.clear();
+        mCoverImage.clear();
+        mFileUrl.clear();
+        endResetModel();
 
-    Q_EMIT lyricsChanged();
+        Q_EMIT lyricsChanged();
+    }
+
+    if (mDatabaseId != 0) {
+        mDatabaseId = 0;
+        Q_EMIT databaseIdChanged();
+    }
 
     mFileUrl = url;
 

@@ -45,7 +45,6 @@ FocusScope {
     signal openNowPlaying()
 
     readonly property int trackType: ElisaApplication.manageHeaderBar.trackType
-    readonly property int databaseId: ElisaApplication.manageHeaderBar.databaseId
     readonly property url fileUrl: ElisaApplication.manageHeaderBar.fileUrl
 
     TrackContextMetaDataModel {
@@ -55,34 +54,21 @@ FocusScope {
     }
 
     //Required for TrackContextMetaDataModel to work properly
-
-    onFileUrlChanged: {
+    function initializeMetaDataModel() {
         if (ElisaApplication.musicManager && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
-            if (databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(trackType, databaseId, fileUrl);
-            } else {
-                metaDataModel.initializeByUrl(trackType, fileUrl);
-            }
+            metaDataModel.initializeByUrl(trackType, fileUrl);
         }
     }
 
-    onTrackTypeChanged: {
-        if (ElisaApplication.musicManager && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
-            if (databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(trackType, databaseId, fileUrl);
-            } else {
-                metaDataModel.initializeByUrl(trackType, fileUrl);
-            }
-        }
-    }
+    onFileUrlChanged: initializeMetaDataModel()
+
+    onTrackTypeChanged: initializeMetaDataModel()
 
     Connections {
         target: ElisaApplication
 
         function onMusicManagerChanged() {
-            if (ElisaApplication.musicManager && headerBar.trackType !== undefined && headerBar.databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(headerBar.trackType, headerBar.databaseId, headerBar.fileUrl);
-            }
+            headerBar.initializeMetaDataModel();
         }
     }
 
@@ -623,13 +609,6 @@ FocusScope {
 
     Component.onCompleted: {
         loadImage();
-
-        if (ElisaApplication.musicManager && trackType !== undefined) {
-            if (ElisaApplication.manageHeaderBar.databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(trackType, databaseId, fileUrl);
-            } else {
-                metaDataModel.initializeByUrl(trackType, fileUrl);
-            }
-        }
+        initializeMetaDataModel();
     }
 }

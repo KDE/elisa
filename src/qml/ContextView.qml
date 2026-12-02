@@ -19,7 +19,6 @@ import org.kde.elisa
 Kirigami.Page {
     id: topItem
 
-    property int databaseId: 0
     property var trackType
     property string songTitle: ""
     property string albumName: ""
@@ -398,43 +397,23 @@ Kirigami.Page {
         }
     }
 
-    onFileUrlChanged: {
-        if (ElisaApplication.musicManager && trackType !== undefined && fileUrl.toString().length !== 0) {
-            if (databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(trackType, databaseId, fileUrl)
-            } else {
-                metaDataModel.initializeByUrl(trackType, fileUrl)
-            }
+    function initializeMetaDataModel() {
+        if (ElisaApplication.musicManager && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
+            metaDataModel.initializeByUrl(trackType, fileUrl)
         }
     }
 
-    onTrackTypeChanged: {
-        if (ElisaApplication.musicManager && trackType !== undefined && fileUrl.toString().length !== 0) {
-            if (databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(trackType, databaseId, fileUrl)
-            } else {
-                metaDataModel.initializeByUrl(trackType, fileUrl)
-            }
-        }
-    }
+    onFileUrlChanged: initializeMetaDataModel()
+
+    onTrackTypeChanged: initializeMetaDataModel()
 
     Connections {
         target: ElisaApplication
 
         function onMusicManagerChanged() {
-            if (ElisaApplication.musicManager && topItem.trackType !== undefined && topItem.databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(topItem.trackType, topItem.databaseId, topItem.fileUrl)
-            }
+            topItem.initializeMetaDataModel()
         }
     }
 
-    Component.onCompleted: {
-        if (ElisaApplication.musicManager && trackType !== undefined) {
-            if (databaseId !== 0) {
-                metaDataModel.initializeByIdAndUrl(trackType, databaseId, fileUrl)
-            } else {
-                metaDataModel.initializeByUrl(trackType, fileUrl)
-            }
-        }
-    }
+    Component.onCompleted: initializeMetaDataModel()
 }

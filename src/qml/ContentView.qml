@@ -325,7 +325,6 @@ SplitView {
         id: albumContext
 
         ContextView {
-            databaseId: ElisaApplication.manageHeaderBar.databaseId
             trackType: ElisaApplication.manageHeaderBar.trackType
             songTitle: ElisaApplication.manageHeaderBar.title
             artistName: ElisaApplication.manageHeaderBar.artist !== undefined ? ElisaApplication.manageHeaderBar.artist : ''

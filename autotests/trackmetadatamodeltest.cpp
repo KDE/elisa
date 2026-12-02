@@ -11,6 +11,8 @@
 
 #include <QAbstractItemModelTester>
 #include <QDebug>
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 
 #include <QSignalSpy>
@@ -195,6 +197,35 @@ private Q_SLOTS:
         QCOMPARE(endResetSpy.count(), 2);
         QCOMPARE(databaseIdChangedSpy.count(), 2);
         QCOMPARE(needDataByUrlSpy.count(), 2);
+    }
+
+    void fetchesSidecarLyricsForNonIndexedLocalFile()
+    {
+        auto lyrics = "[00:01.00]Hello from sidecar\n";
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+
+        const QString lrcPath = tempDir.filePath(QStringLiteral("sample.lrc"));
+        QFile lrcFile(lrcPath);
+        QVERIFY(lrcFile.open(QIODevice::WriteOnly | QIODevice::Text));
+        lrcFile.write(lyrics);
+        lrcFile.close();
+
+        const QUrl localAudioUrl = QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sample.mp3")));
+
+        TrackMetadataModel myModel;
+        QAbstractItemModelTester testModel(&myModel);
+        QSignalSpy lyricsChangedSpy(&myModel, &TrackMetadataModel::lyricsChanged);
+
+        const auto trackData = TrackMetadataModel::TrackDataType{
+            {DataTypes::ResourceRole, localAudioUrl},
+            {DataTypes::TitleRole, QStringLiteral("Sample")},
+        };
+        myModel.trackData(trackData);
+
+        QTRY_COMPARE(lyricsChangedSpy.count(), 1);
+        QCOMPARE(myModel.lyrics(), QString::fromLocal8Bit(lyrics));
+        QCOMPARE(myModel.lyricsLocation(), QStringLiteral("sample.lrc"));
     }
 };
 

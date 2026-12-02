@@ -332,7 +332,9 @@ void TrackMetadataModel::fillDataFromTrackData(const TrackMetadataModel::TrackDa
     }
     resetDisplayData();
 
-    if (trackData.hasDatabaseId()) {
+    const auto rawFileUrl = trackData[DataTypes::ResourceRole].toUrl();
+
+    if (trackData.hasDatabaseId() || rawFileUrl.isLocalFile()) {
         fetchLyrics();
     } else {
         Q_EMIT lyricsChanged();
@@ -343,8 +345,6 @@ void TrackMetadataModel::fillDataFromTrackData(const TrackMetadataModel::TrackDa
 
     mCoverImage = trackData[DataTypes::ImageUrlRole].toUrl();
     Q_EMIT coverUrlChanged();
-
-    auto rawFileUrl = trackData[DataTypes::ResourceRole].toUrl();
 
     mFileUrl = rawFileUrl;
     Q_EMIT fileUrlChanged();

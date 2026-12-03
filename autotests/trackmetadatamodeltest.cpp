@@ -167,12 +167,12 @@ private Q_SLOTS:
         QSignalSpy databaseIdChangedSpy(&myModel, &TrackMetadataModel::databaseIdChanged);
         QSignalSpy needDataByUrlSpy(&myModel, &TrackMetadataModel::needDataByUrl);
 
-        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::DatabaseIdRole, 42},
-                                                           {DataTypes::TitleRole, QStringLiteral("title")},
-                                                           {DataTypes::AlbumRole, QStringLiteral("album")}};
+        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::DatabaseIdRole, 84},
+                                                           {DataTypes::TitleRole, QStringLiteral("Duvet")},
+                                                           {DataTypes::AlbumRole, QStringLiteral("The Race of a Thousand Camels")}};
         myModel.trackData(trackData);
 
-        QCOMPARE(myModel.databaseId(), 42);
+        QCOMPARE(myModel.databaseId(), 84);
         QCOMPARE(beginResetSpy.count(), 1);
         QCOMPARE(endResetSpy.count(), 1);
         QCOMPARE(databaseIdChangedSpy.count(), 1);

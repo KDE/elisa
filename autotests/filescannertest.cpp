@@ -7,8 +7,10 @@
 #include "filescanner.h"
 #include "config-upnp-qt.h"
 
+#include <QFile>
 #include <QList>
 #include <QObject>
+#include <QTemporaryDir>
 #include <QUrl>
 
 #include <QTest>
@@ -99,6 +101,38 @@ private Q_SLOTS:
         QVERIFY(!fileScanner.searchForCoverFile(mTestTracksForDirectory.at(6)).isEmpty());
         QVERIFY(!fileScanner.searchForCoverFile(mTestTracksForDirectory.at(7)).isEmpty());
         QVERIFY(!fileScanner.searchForCoverFile(mTestTracksForDirectory.at(8)).isEmpty());
+    }
+
+    void testCoverCacheBoundedTo128Entries()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+
+        auto dirTrack = [&root](int i) -> QString {
+            const QString subDir = root.filePath(QStringLiteral("dir_%1").arg(i));
+            QDir().mkpath(subDir);
+            return subDir + QStringLiteral("/not_existing.ogg");
+        };
+
+        FileScanner scanner;
+        for (int i = 0; i < 128; ++i) {
+            QVERIFY(scanner.searchForCoverFile(dirTrack(i)).isEmpty());
+        }
+
+        // Re-touch dir_0 so it becomes MRU and dir_1 becomes LRU
+        QVERIFY(scanner.searchForCoverFile(dirTrack(0)).isEmpty());
+
+        // Plant covers in dir_0 (now MRU) and dir_1 (now LRU) while both are still cached
+        for (int i : {0, 1}) {
+            QFile cover(root.filePath(QStringLiteral("dir_%1/cover.jpg").arg(i)));
+            QVERIFY(cover.open(QIODevice::WriteOnly));
+            cover.close();
+        }
+
+        // Scanning a 129th directory evicts dir_1 (LRU) while keeping dir_0 cached
+        QVERIFY(scanner.searchForCoverFile(dirTrack(128)).isEmpty());
+        QVERIFY(scanner.searchForCoverFile(dirTrack(0)).isEmpty());
+        QCOMPARE(scanner.searchForCoverFile(dirTrack(1)).fileName(), QStringLiteral("cover.jpg"));
     }
 
     void testConcurrentCoverSearch()

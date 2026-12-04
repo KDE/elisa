@@ -177,13 +177,19 @@ private:
 
     MusicListenersManager *mManager = nullptr;
 
-    FileScanner mFileScanner;
+    // Bumped whenever the model is re-initialized or a new lyrics lookup starts;
+    // a lookup result is only applied if it was started at the current generation.
+    quint64 mLyricsGeneration = 0;
 
-    QMutex mFileScannerMutex;
+    struct LyricsLookupResult {
+        quint64 generation = 0;
 
-    // std::pair<LyricsContent, LyricsLocation>, LyricsLocation should be empty if
-    // lyrics is embedded
-    QFutureWatcher<std::pair<QString, QString>> mLyricsValueWatcher;
+        QString content;
+
+        QString location; // should be empty if is embedded
+    };
+
+    QFutureWatcher<LyricsLookupResult> mLyricsValueWatcher;
 };
 
 #endif // TRACKMETADATAMODEL_H

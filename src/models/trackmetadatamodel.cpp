@@ -45,15 +45,10 @@ QList<DataTypes::ColumnsRoles> displayFields(const ElisaUtils::PlayListEntryType
 TrackMetadataModel::TrackMetadataModel(QObject *parent)
     : QAbstractListModel(parent)
 {
-    connect(&mLyricsValueWatcher, &QFutureWatcher<std::pair<QString, QString>>::finished, this, &TrackMetadataModel::lyricsValueIsReady);
+    connect(&mLyricsValueWatcher, &QFutureWatcher<LyricsLookupResult>::finished, this, &TrackMetadataModel::lyricsValueIsReady);
 }
 
-TrackMetadataModel::~TrackMetadataModel()
-{
-    if (mLyricsValueWatcher.isRunning() && !mLyricsValueWatcher.isFinished()) {
-        mLyricsValueWatcher.waitForFinished();
-    }
-}
+TrackMetadataModel::~TrackMetadataModel() = default;
 
 int TrackMetadataModel::rowCount(const QModelIndex &parent) const
 {
@@ -388,8 +383,8 @@ TrackMetadataModel::TrackDataType::mapped_type TrackMetadataModel::dataFromType(
 void TrackMetadataModel::fillLyricsDataFromTrack()
 {
     const auto result = mLyricsValueWatcher.result();
-    mDisplayData[DataTypes::LyricsRole] = result.first;
-    mDisplayData[DataTypes::LyricsLocationRole] = result.second;
+    mDisplayData[DataTypes::LyricsRole] = result.content;
+    mDisplayData[DataTypes::LyricsLocationRole] = result.location;
     // This is safe as long as we keep the lyrics as the final tag
     const auto lyricsIndex = index(mDisplayKeys.size() - 1);
     Q_EMIT dataChanged(lyricsIndex, lyricsIndex);
@@ -402,12 +397,20 @@ const TrackMetadataModel::TrackDataType &TrackMetadataModel::allTrackData() cons
 
 void TrackMetadataModel::lyricsValueIsReady()
 {
-    auto result = mLyricsValueWatcher.result();
-    if (!result.first.isEmpty()) {
+    if (!mLyricsValueWatcher.isFinished()) {
+        return; // there's an overlapping job
+    }
+
+    const auto result = mLyricsValueWatcher.result();
+    if (result.generation != mLyricsGeneration) {
+        return; // not the job result we care about
+    }
+
+    if (!result.content.isEmpty()) {
         fillLyricsDataFromTrack();
 
-        mFullData[DataTypes::LyricsRole] = result.first;
-        mFullData[DataTypes::LyricsLocationRole] = result.second;
+        mFullData[DataTypes::LyricsRole] = result.content;
+        mFullData[DataTypes::LyricsLocationRole] = result.location;
 
         Q_EMIT lyricsChanged();
     }
@@ -415,6 +418,8 @@ void TrackMetadataModel::lyricsValueIsReady()
 
 void TrackMetadataModel::initializeByIdAndUrl(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url)
 {
+    ++mLyricsGeneration;
+
     if (!mFullData.isEmpty()) {
         beginResetModel();
         mFullData.clear();
@@ -607,8 +612,10 @@ bool TrackMetadataModel::metadataExists(DataTypes::ColumnsRoles metadataRole) co
 void TrackMetadataModel::fetchLyrics()
 {
     auto fileUrl = mFullData[DataTypes::ResourceRole].toUrl();
-    auto lyricsValue = QtConcurrent::run(QThreadPool::globalInstance(), [fileUrl, this]() {
-        auto locker = QMutexLocker(&mFileScannerMutex);
+    const quint64 generation = ++mLyricsGeneration;
+
+    // cannot access members of TrackMetadataModel; might be destroyed during operation
+    auto lyricsValue = QtConcurrent::run(QThreadPool::globalInstance(), [fileUrl, generation]() -> LyricsLookupResult {
         if (fileUrl.isLocalFile()) {
             QFileInfo fileInfo(fileUrl.toLocalFile());
             QDir lyricsDir(fileInfo.dir());
@@ -658,14 +665,15 @@ void TrackMetadataModel::fetchLyrics()
                                                << ", Available codecs are:" << QStringConverter::availableCodecs();
                     decodedContent = QString::fromLocal8Bit(fileContent);
                 }
-                return std::make_pair(decodedContent, lyricsFileName);
+                return LyricsLookupResult{generation, decodedContent, lyricsFileName};
             }
         }
-        auto trackData = mFileScanner.scanOneFile(fileUrl);
+        FileScanner fileScanner;
+        auto trackData = fileScanner.scanOneFile(fileUrl);
         if (!trackData.lyrics().isEmpty()) {
-            return std::make_pair(trackData.lyrics(), QString{});
+            return LyricsLookupResult{generation, trackData.lyrics(), QString{}};
         }
-        return std::make_pair(QString{}, QString{});
+        return LyricsLookupResult{generation, QString{}, QString{}};
     });
 
     mLyricsValueWatcher.setFuture(lyricsValue);
@@ -673,6 +681,8 @@ void TrackMetadataModel::fetchLyrics()
 
 void TrackMetadataModel::initializeForNewRadio()
 {
+    ++mLyricsGeneration;
+
     mFullData.clear();
     mDisplayData.clear();
 
@@ -704,6 +714,8 @@ void TrackMetadataModel::fillDataForNewRadio()
 
 void TrackMetadataModel::initializeByUrl(ElisaUtils::PlayListEntryType type, const QUrl &url)
 {
+    ++mLyricsGeneration;
+
     if (!mFullData.isEmpty()) {
         beginResetModel();
         mFullData.clear();

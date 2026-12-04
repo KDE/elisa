@@ -11,9 +11,21 @@
 
 #include <QAbstractItemModelTester>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QFile>
+#include <QSemaphore>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
+#include <QThreadPool>
+
+#include <memory>
+#include <thread>
+
+#ifdef Q_OS_UNIX
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include <QSignalSpy>
 #include <QTest>
@@ -226,6 +238,123 @@ private Q_SLOTS:
         QTRY_COMPARE(lyricsChangedSpy.count(), 1);
         QCOMPARE(myModel.lyrics(), QString::fromLocal8Bit(lyrics));
         QCOMPARE(myModel.lyricsLocation(), QStringLiteral("sample.lrc"));
+    }
+
+    void destroyingModelWithLyricsLookupInFlightIsSafe()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        const QString lrcPath = tempDir.filePath(QStringLiteral("sample.lrc"));
+        const QByteArray lrcPathBytes = QFile::encodeName(lrcPath);
+        QCOMPARE(::mkfifo(lrcPathBytes.constData(), 0600), 0);
+
+        // Hold the FIFO open read-write so fetchLyrics() opens sample.lrc without blocking
+        // and then blocks inside readAll() until we close our descriptor.
+        const int fifoFd = ::open(lrcPathBytes.constData(), O_RDWR | O_NONBLOCK);
+        QVERIFY(fifoFd >= 0);
+
+        const QUrl localAudioUrl = QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sample.mp3")));
+        auto myModel = std::make_unique<TrackMetadataModel>();
+        myModel->trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, localAudioUrl}, { DataTypes::TitleRole, QStringLiteral("Sample") }});
+
+        // Give the pool worker a moment to enter readAll() so the future is running.
+        QTest::qWait(50);
+
+        // Close the FIFO after 600 ms if ~TrackMetadataModel blocks in waitForFinished(),
+        // or immediately once myModel.reset() returns.
+        QSemaphore release;
+        std::thread releaser([&release, fifoFd]() {
+            release.tryAcquire(1, 600);
+            ::close(fifoFd);
+        });
+
+        QElapsedTimer timer;
+        timer.start();
+        myModel.reset();
+        const qint64 destroyElapsedMs = timer.elapsed();
+
+        release.release();
+        releaser.join();
+
+        // Let the in-flight lyrics worker finish; it must not touch the destroyed model.
+        QThreadPool::globalInstance()->waitForDone();
+
+        // Destruction must not wait for the worker (previously blocked in waitForFinished).
+        QVERIFY2(destroyElapsedMs < 200, qPrintable(QStringLiteral("destructor blocked for %1 ms").arg(destroyElapsedMs)));
+#else
+        QSKIP("Requires POSIX FIFO");
+#endif
+    }
+
+    void staleLyricsResultIsIgnoredAfterReinitialization()
+    {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+
+        QFile lrcFile(tempDir.filePath(QStringLiteral("sample.lrc")));
+        QVERIFY(lrcFile.open(QIODevice::WriteOnly | QIODevice::Text));
+        lrcFile.write("[00:01.00]Stale\n");
+        lrcFile.close();
+
+        TrackMetadataModel myModel;
+        myModel.trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sample.mp3")))},
+                                                            {DataTypes::TitleRole, QStringLiteral("Sample")}});
+        // switch to another track before the lookup result is delivered
+        myModel.initializeByUrl(ElisaUtils::Track, QUrl::fromLocalFile(QStringLiteral("/other.mp3")));
+
+        QThreadPool::globalInstance()->waitForDone();
+        QTest::qWait(100);
+
+        QVERIFY(myModel.lyrics().isEmpty());
+        QVERIFY(myModel.lyricsLocation().isEmpty());
+    }
+
+    void supersededLyricsLookupResultIsIgnored()
+    {
+#ifdef Q_OS_UNIX
+        // The first lookup blocks inside readAll() on a FIFO held open by this test.
+        QTemporaryDir dirA;
+        QVERIFY(dirA.isValid());
+        const QString fifoPath = dirA.filePath(QStringLiteral("sample.lrc"));
+        const QByteArray fifoPathBytes = QFile::encodeName(fifoPath);
+        QCOMPARE(::mkfifo(fifoPathBytes.constData(), 0600), 0);
+        const int fifoFd = ::open(fifoPathBytes.constData(), O_RDWR | O_NONBLOCK);
+        QVERIFY(fifoFd >= 0);
+
+        TrackMetadataModel myModel;
+        myModel.trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(dirA.filePath(QStringLiteral("sample.mp3")))},
+                                                            { DataTypes::TitleRole,
+                                                              QStringLiteral("A") }});
+
+        // Give the pool worker a moment to enter readAll() so the first lookup is in flight.
+        QTest::qWait(50);
+
+        // A second lookup supersedes the first while it is still in flight.
+        QTemporaryDir dirB;
+        QVERIFY(dirB.isValid());
+        QFile lrcFile(dirB.filePath(QStringLiteral("sample.lrc")));
+        QVERIFY(lrcFile.open(QIODevice::WriteOnly | QIODevice::Text));
+        lrcFile.write("[00:01.00]Second\n");
+        lrcFile.close();
+
+        myModel.initializeByUrl(ElisaUtils::Track, QUrl::fromLocalFile(dirB.filePath(QStringLiteral("sample.mp3"))));
+        myModel.trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(dirB.filePath(QStringLiteral("sample.mp3")))},
+                                                            { DataTypes::TitleRole,
+                                                              QStringLiteral("B") }});
+
+        QTRY_COMPARE(myModel.lyrics(), QStringLiteral("[00:01.00]Second\n"));
+
+        // Let the superseded lookup finish: its result must be ignored.
+        ::close(fifoFd);
+        QThreadPool::globalInstance()->waitForDone();
+        QTest::qWait(100);
+
+        QCOMPARE(myModel.lyrics(), QStringLiteral("[00:01.00]Second\n"));
+        QCOMPARE(myModel.lyricsLocation(), QStringLiteral("sample.lrc"));
+#else
+        QSKIP("Requires POSIX FIFO");
+#endif
     }
 };
 

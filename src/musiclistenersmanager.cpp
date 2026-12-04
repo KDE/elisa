@@ -434,7 +434,20 @@ void MusicListenersManager::createTracksListener()
 
 void MusicListenersManager::updateSingleFileMetaData(const QUrl &url, DataTypes::ColumnsRoles role, const QVariant &data)
 {
-    tracksListener()->updateSingleFileMetaData(url, role, data);
+    auto *listener = tracksListener();
+    if (!listener) {
+        qCWarning(orgKdeElisaIndexersManager) << "cannot update metadata of" << url << "no tracks listener";
+        return;
+    }
+
+    // The listener lives on the database thread and FileWriter does blocking file I/O:
+    // run the write there instead of on the caller's (GUI) thread.
+    QMetaObject::invokeMethod(
+        listener,
+        [listener, url, role, data]() {
+            listener->updateSingleFileMetaData(url, role, data);
+        },
+        Qt::QueuedConnection);
 }
 
 #include "moc_musiclistenersmanager.cpp"

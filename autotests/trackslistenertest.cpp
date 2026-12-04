@@ -8,16 +8,20 @@
 
 #include "databaseinterface.h"
 #include "datatypes.h"
+#include "filescanner.h"
 #include "mediaplaylist.h"
+#include "musiclistenersmanager.h"
 #include "trackslistener.h"
 
 #include "config-upnp-qt.h"
 
+#include <QFile>
 #include <QHash>
 #include <QList>
 #include <QObject>
 #include <QStandardPaths>
 #include <QString>
+#include <QTemporaryDir>
 #include <QThread>
 #include <QUrl>
 
@@ -486,6 +490,26 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+    }
+
+    void testUpdateSingleFileMetaData()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        const QString testFileName = tempDir.filePath(QStringLiteral("writerTest.ogg"));
+        QVERIFY(QFile::copy(QStringLiteral(LOCAL_FILE_TESTS_SAMPLE_FILES_PATH) + QStringLiteral("/music/test.ogg"), testFileName));
+        const auto testFileUrl = QUrl::fromLocalFile(testFileName);
+
+        QCOMPARE(FileScanner{}.scanOneFile(testFileUrl).album(), QStringLiteral("Test"));
+
+        MusicListenersManager manager;
+        MediaPlayList playList;
+        manager.subscribeForTracks(&playList);
+
+        manager.updateSingleFileMetaData(testFileUrl, DataTypes::AlbumRole, QStringLiteral("testAlbum"));
+
+        QTRY_COMPARE(FileScanner{}.scanOneFile(testFileUrl).album(), QStringLiteral("testAlbum"));
     }
 };
 

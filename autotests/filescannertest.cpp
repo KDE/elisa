@@ -13,6 +13,10 @@
 
 #include <QTest>
 
+#include <atomic>
+#include <thread>
+#include <vector>
+
 class FileScannerTest : public QObject
 {
     Q_OBJECT
@@ -95,6 +99,28 @@ private Q_SLOTS:
         QVERIFY(!fileScanner.searchForCoverFile(mTestTracksForDirectory.at(6)).isEmpty());
         QVERIFY(!fileScanner.searchForCoverFile(mTestTracksForDirectory.at(7)).isEmpty());
         QVERIFY(!fileScanner.searchForCoverFile(mTestTracksForDirectory.at(8)).isEmpty());
+    }
+
+    void testConcurrentCoverSearch()
+    {
+        std::vector<std::thread> threads;
+        std::atomic<int> failures{0};
+        for (int i = 0; i < 4; ++i) {
+            threads.emplace_back([this, &failures]() {
+                FileScanner scanner;
+                for (int round = 0; round < 50; ++round) {
+                    for (const auto &track : std::as_const(mTestTracksForDirectory)) {
+                        if (scanner.searchForCoverFile(track).isEmpty()) {
+                            ++failures;
+                        }
+                    }
+                }
+            });
+        }
+        for (auto &thread : threads) {
+            thread.join();
+        }
+        QCOMPARE(failures.load(), 0);
     }
 
     void benchmarkFileScan()

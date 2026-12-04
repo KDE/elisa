@@ -103,6 +103,9 @@ public:
     const QStringList coverFileAllImages = buildCoverFileNames({QStringLiteral("*")}, constCoverExtensions);
     const QStringList coverFileNames = buildCoverFileNames(constCoverNames, constCoverExtensions);
     const QStringList coverFileGlobs = buildCoverFileNames(constCoverGlobs, constCoverExtensions);
+
+    // Per-instance cache of directory -> cover URL.
+    QHash<QString, QUrl> directoryCache;
 };
 
 FileScanner::FileScanner()
@@ -329,9 +332,8 @@ QUrl FileScanner::searchForCoverFile(const QString &localFileName)
     const QFileInfo trackFilePath(localFileName);
     QDir trackFileDir = trackFilePath.absoluteDir();
 
-    static QHash<QString, QUrl> directoryCache;
-    if (directoryCache.contains(trackFileDir.path())) {
-        return directoryCache.value(trackFileDir.path());
+    if (d->directoryCache.contains(trackFileDir.path())) {
+        return d->directoryCache.value(trackFileDir.path());
     }
 
     trackFileDir.setFilter(QDir::Files);
@@ -339,7 +341,7 @@ QUrl FileScanner::searchForCoverFile(const QString &localFileName)
     QFileInfoList coverFiles = trackFileDir.entryInfoList();
 
     if (coverFiles.isEmpty()) {
-        directoryCache.insert(trackFileDir.path(), QUrl());
+        d->directoryCache.insert(trackFileDir.path(), QUrl());
         return QUrl();
     }
 
@@ -367,12 +369,12 @@ QUrl FileScanner::searchForCoverFile(const QString &localFileName)
     }
 
     if (coverFiles.isEmpty()) {
-        directoryCache.insert(trackFileDir.path(), QUrl());
+        d->directoryCache.insert(trackFileDir.path(), QUrl());
         return QUrl();
     }
 
     const QUrl url = QUrl::fromLocalFile(coverFiles.first().absoluteFilePath());
-    directoryCache.insert(trackFileDir.path(), url);
+    d->directoryCache.insert(trackFileDir.path(), url);
 
     return url;
 }

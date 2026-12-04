@@ -6,6 +6,9 @@ package org.kde.elisa;
 
 import android.annotation.SuppressLint;
 import android.util.Log;
+import android.content.Context;
+import android.content.Intent;
+import androidx.core.content.ContextCompat;
 
 import org.qtproject.qt.android.QtSignalListener;
 
@@ -63,6 +66,14 @@ public final class Player
         final QtSignalListener<Boolean> listener = propertyChangedListener;
         if (listener != null) {
             listener.onSignalEmitted(property, shouldUpdate);
+        } else if (PLAYBACK_STATE_PROPERTY.equals(property) && playbackState == PlaybackState.PlayingState) {
+            // this "else if" will only happen if KastsService has been killed
+            // and we are trying to restart playback
+            final Context context = ElisaActivity.getAppContext();
+            if (context != null) {
+                Log.d(TAG, "restarting KastsService upon Player starting playback");
+                ContextCompat.startForegroundService(context, new Intent(context, ElisaService.class));
+            }
         }
     }
 

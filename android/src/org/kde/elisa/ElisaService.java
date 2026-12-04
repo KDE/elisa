@@ -113,11 +113,11 @@ public class ElisaService extends Service implements QtSignalListener<Boolean> {
         super.onCreate();
 
         audioFocusHandler = new ElisaAudioFocusHandler(this);
+        audioFocusHandler.onPlaybackStateChanged(Player.playbackState);
         Player.setPropertyChangedListener(this);
 
         mediaSession = new MediaSessionCompat(this, TAG);
         mediaSession.setCallback(mediaSessionCallback);
-        updateMediaSession();
     }
 
     @Override
@@ -132,6 +132,7 @@ public class ElisaService extends Service implements QtSignalListener<Boolean> {
             ComponentName componentName = intent.getComponent();
             if (componentName != null && componentName.getClassName().equals(this.getClass().getName())) {
                 refreshNotification();
+                updateMediaSession();
             }
             MediaButtonReceiver.handleIntent(mediaSession, intent);
         }

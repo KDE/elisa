@@ -7,6 +7,7 @@ package org.kde.elisa;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -18,6 +19,7 @@ import org.qtproject.qt.android.bindings.QtActivity;
 public class ElisaActivity extends QtActivity
 {
     private static final String TAG = "org.kde.elisa.ElisaActivity";
+    private static Context appContext = null;
 
     private static void initSdlForActivity(ElisaActivity activity)
     {
@@ -47,7 +49,15 @@ public class ElisaActivity extends QtActivity
 
         super.onCreate(savedInstanceState);
 
+        appContext = getApplicationContext();
         ElisaService.createNotificationChannel(this);
+    }
+
+    @Override
+    protected void onStart()
+    {
+        super.onStart();
+
         startService(new Intent(this, ElisaService.class));
     }
 
@@ -57,5 +67,10 @@ public class ElisaActivity extends QtActivity
         stopService(new Intent(this, ElisaService.class));
 
         super.onDestroy();
+    }
+
+    public static Context getAppContext()
+    {
+        return appContext;
     }
 }

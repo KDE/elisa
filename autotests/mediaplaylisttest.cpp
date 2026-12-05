@@ -2546,6 +2546,49 @@ void MediaPlayListTest::testRemoveMultipleRows()
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track4"));
 }
 
+void MediaPlayListTest::testGetEntriesForRestoreRetainsUnavailableRows()
+{
+    const auto trackId =
+        mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album1"), 1, 1);
+    mPlayList->enqueueOneEntry({{{DataTypes::DatabaseIdRole, trackId}, {DataTypes::ElementTypeRole, ElisaUtils::Track}}, {}, {}});
+    QVERIFY(mDataChangedSpy->wait());
+
+    mPlayList->trackRemoved(trackId);
+    QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::IsValidRole).toBool(), false);
+
+    const auto restored = mPlayList->getEntriesForRestore();
+    QEXPECT_FAIL("", "Unavailable rows are dropped by getEntriesForRestore until the track refactor", Abort);
+    QCOMPARE(restored.size(), 1);
+
+    MediaPlayList restoredList;
+    restoredList.enqueueRestoredEntries(restored);
+    QCOMPARE(restoredList.rowCount(), 1);
+    QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
+    QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
+    QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::IsValidRole).toBool(), false);
+}
+
+void MediaPlayListTest::testTrackInErrorRetainsMetadataForIdEnqueuedTrack()
+{
+    const auto trackId =
+        mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album1"), 1, 1);
+    mPlayList->enqueueOneEntry({{{DataTypes::DatabaseIdRole, trackId}, {DataTypes::ElementTypeRole, ElisaUtils::Track}}, {}, {}});
+    QVERIFY(mDataChangedSpy->wait());
+
+    const auto idx = mPlayList->index(0, 0);
+    QCOMPARE(mPlayList->data(idx, MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
+
+    mPlayList->trackInError(QUrl::fromLocalFile(QStringLiteral("/$1")), Elisa::Error::ResourceError);
+    QCOMPARE(mPlayList->data(idx, MediaPlayList::IsValidRole).toBool(), false);
+
+    QEXPECT_FAIL("", "trackInError drops artist metadata for id-enqueued tracks until the track refactor", Continue);
+    QCOMPARE(mPlayList->data(idx, MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
+    QEXPECT_FAIL("", "trackInError drops album metadata for id-enqueued tracks until the track refactor", Continue);
+    QCOMPARE(mPlayList->data(idx, MediaPlayList::AlbumRole).toString(), QStringLiteral("album1"));
+    QEXPECT_FAIL("", "trackInError drops title metadata for id-enqueued tracks until the track refactor", Continue);
+    QCOMPARE(mPlayList->data(idx, MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
+}
+
 CrashEnqueuePlayList::CrashEnqueuePlayList(MediaPlayList *list, QObject *parent)
     : QObject(parent)
     , mList(list)

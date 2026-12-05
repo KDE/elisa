@@ -94,6 +94,10 @@ private Q_SLOTS:
 
     void testRemoveMultipleRows();
 
+    void testGetEntriesForRestoreRetainsUnavailableRows();
+
+    void testTrackInErrorRetainsMetadataForIdEnqueuedTrack();
+
     void crashOnEnqueue();
 
 private:

@@ -98,7 +98,11 @@ QModelIndex MediaPlayListProxyModel::mapFromSource(const QModelIndex &sourceInde
     if (!sourceIndex.isValid()) {
         return QModelIndex();
     }
-    return d->mPlayListModel->index(mapRowFromSource(sourceIndex.row()), sourceIndex.column());
+    const int proxyRow = mapRowFromSource(sourceIndex.row());
+    if (proxyRow < 0) {
+        return QModelIndex();
+    }
+    return createIndex(proxyRow, sourceIndex.column());
 }
 
 QItemSelection MediaPlayListProxyModel::mapSelectionFromSource(const QItemSelection &sourceSelection) const
@@ -692,7 +696,7 @@ int MediaPlayListProxyModel::totalTracksDuration() const
 {
     int time = 0;
     for (int i = 0; i < rowCount(); i++) {
-        time += d->mPlayListModel->data(index(i, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay();
+        time += data(index(i, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay();
     }
     return time;
 }
@@ -719,7 +723,7 @@ int MediaPlayListProxyModel::radioCount() const
 {
     int count = 0;
     for (int i = 0; i < rowCount(); i++) {
-        if (d->mPlayListModel->data(index(i, 0), MediaPlayList::ElementTypeRole) == ElisaUtils::Radio) {
+        if (data(index(i, 0), MediaPlayList::ElementTypeRole) == ElisaUtils::Radio) {
             count++;
         }
     }

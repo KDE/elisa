@@ -212,6 +212,10 @@ private Q_SLOTS:
 
     void testRemainingDurationWithShuffle();
 
+    void testMapFromSource();
+
+    void testTotalDurationAndRadioCountWithShuffle();
+
 private:
     MediaPlayList *mPlayList = nullptr;
     MediaPlayListProxyModel *mPlayListProxyModel = nullptr;

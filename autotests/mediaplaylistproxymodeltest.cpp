@@ -6561,6 +6561,70 @@ void MediaPlayListProxyModelTest::testRemainingDurationWithShuffle()
     QCOMPARE(mPlayListProxyModel->remainingTracksDuration(), expectedRemainingDuration);
 }
 
+void MediaPlayListProxyModelTest::testMapFromSource()
+{
+    for (int trackNumber = 1; trackNumber <= 3; ++trackNumber) {
+        auto trackId = mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track%1").arg(trackNumber),
+                                                                              QStringLiteral("artist1"),
+                                                                              QStringLiteral("album2"),
+                                                                              trackNumber,
+                                                                              1);
+        mPlayListProxyModel->enqueue({{{{DataTypes::ElementTypeRole, ElisaUtils::Track}, {DataTypes::DatabaseIdRole, trackId}}, {}, {}}}, {}, {});
+        QCOMPARE(mDataChangedSpy->wait(), true);
+    }
+
+    QVERIFY(!mPlayListProxyModel->mapFromSource(QModelIndex()).isValid());
+
+    const auto sourceIdx0 = mPlayList->index(0, 0);
+    const auto proxyIdx0 = mPlayListProxyModel->mapFromSource(sourceIdx0);
+    QVERIFY(proxyIdx0.isValid());
+    QCOMPARE(proxyIdx0.model(), mPlayListProxyModel);
+    QCOMPARE(proxyIdx0.row(), 0);
+
+    mPlayListProxyModel->setShuffleMode(MediaPlayListProxyModel::Shuffle::Track);
+    mPlayListProxyModel->moveRowTo(2, 0);
+    QVERIFY(mPlayListProxyModel->mapRowToSource(0) != 0);
+
+    for (int sourceRow = 0; sourceRow < mPlayList->rowCount(); ++sourceRow) {
+        const auto sourceIdx = mPlayList->index(sourceRow, 0);
+        const auto mappedProxyIdx = mPlayListProxyModel->mapFromSource(sourceIdx);
+        QVERIFY(mappedProxyIdx.isValid());
+        QCOMPARE(mappedProxyIdx.model(), mPlayListProxyModel);
+        QCOMPARE(mPlayListProxyModel->mapToSource(mappedProxyIdx), sourceIdx);
+    }
+}
+
+void MediaPlayListProxyModelTest::testTotalDurationAndRadioCountWithShuffle()
+{
+    for (int trackNumber = 1; trackNumber <= 2; ++trackNumber) {
+        auto trackId = mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track%1").arg(trackNumber),
+                                                                              QStringLiteral("artist1"),
+                                                                              QStringLiteral("album2"),
+                                                                              trackNumber,
+                                                                              1);
+        mPlayListProxyModel->enqueue({{{{DataTypes::ElementTypeRole, ElisaUtils::Track}, {DataTypes::DatabaseIdRole, trackId}}, {}, {}}}, {}, {});
+        QCOMPARE(mDataChangedSpy->wait(), true);
+    }
+    mPlayListProxyModel->enqueue(
+        {{{{DataTypes::ElementTypeRole, ElisaUtils::Radio}, {DataTypes::ResourceRole, QUrl(QStringLiteral("https://example.com/stream.ogg"))}},
+          QStringLiteral("Test Radio"),
+          {}}},
+        {},
+        {});
+    QCOMPARE(mDataChangedSpy->wait(), true);
+
+    mPlayListProxyModel->setShuffleMode(MediaPlayListProxyModel::Shuffle::Track);
+    mPlayListProxyModel->moveRowTo(2, 0);
+    QVERIFY(mPlayListProxyModel->mapRowToSource(0) != 0);
+
+    int expectedDuration = 0;
+    for (int row = 0; row < mPlayListProxyModel->rowCount(); ++row) {
+        expectedDuration += mPlayListProxyModel->data(mPlayListProxyModel->index(row, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay();
+    }
+    QCOMPARE(mPlayListProxyModel->totalTracksDuration(), expectedDuration);
+    QCOMPARE(mPlayListProxyModel->radioCount(), 1);
+}
+
 QTEST_GUILESS_MAIN(MediaPlayListProxyModelTest)
 
 #include "moc_mediaplaylistproxymodeltest.cpp"

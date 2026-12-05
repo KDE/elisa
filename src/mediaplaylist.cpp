@@ -183,6 +183,9 @@ QVariant MediaPlayList::data(const QModelIndex &index, int role) const
                 break;
             }
             break;
+        case ColumnsRoles::FullDataRole:
+            result = QVariant::fromValue(d->mTrackData[index.row()]);
+            break;
         default:
             const auto &trackData = d->mTrackData[index.row()];
             auto roleEnum = static_cast<TrackDataType::key_type>(role);

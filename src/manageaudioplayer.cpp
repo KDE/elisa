@@ -519,11 +519,7 @@ void ManageAudioPlayer::setCurrentPlayingForRadios(const QString &title, const Q
 {
     if (mPlayListModel && mCurrentTrack.isValid()) {
         const auto type = mCurrentTrack.data(MediaPlayList::ElementTypeRole).value<ElisaUtils::PlayListEntryType>();
-        // WORKAROUND: Don't update metadata if the title is the last subpath of the
-        // stream URL. This is an unresolved issue with libVLC, see issue 21057
-        // here: https://code.videolan.org/videolan/vlc/-/issues/21057
-        bool suppressMetadataUpdate = type != ElisaUtils::Radio || (!title.isEmpty() && mCurrentTrack.data(mUrlRole).toString().endsWith(title));
-        if (!suppressMetadataUpdate) {
+        if (type == ElisaUtils::Radio) {
             Q_EMIT updateData(mCurrentTrack, title, MediaPlayList::TitleRole);
             Q_EMIT updateData(mCurrentTrack, artistOrStation, MediaPlayList::ArtistRole);
         }

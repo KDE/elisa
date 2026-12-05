@@ -304,12 +304,13 @@ bool MediaPlayList::setData(const QModelIndex &index, const QVariant &value, int
 
 bool MediaPlayList::removeRows(int row, int count, const QModelIndex &parent)
 {
-    beginRemoveRows(parent, row, row + count - 1);
-
-    for (int i = row, cpt = 0; cpt < count; ++i, ++cpt) {
-        d->mData.removeAt(i);
-        d->mTrackData.removeAt(i);
+    if (parent.isValid() || count <= 0 || row < 0 || row + count > d->mData.size()) {
+        return false;
     }
+
+    beginRemoveRows(parent, row, row + count - 1);
+    d->mData.remove(row, count);
+    d->mTrackData.remove(row, count);
     endRemoveRows();
 
     return true;

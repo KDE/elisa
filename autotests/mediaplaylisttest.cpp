@@ -2524,6 +2524,28 @@ void MediaPlayListTest::moveRowsBackwardMultipleRows()
     QCOMPARE(mPlayList->data(mPlayList->index(3, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track2"));
 }
 
+void MediaPlayListTest::testRemoveMultipleRows()
+{
+    for (int trackNumber = 1; trackNumber <= 4; ++trackNumber) {
+        auto trackId = mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track%1").arg(trackNumber),
+                                                                              QStringLiteral("artist1"),
+                                                                              QStringLiteral("album2"),
+                                                                              trackNumber,
+                                                                              1);
+        mPlayList->enqueueOneEntry({{{DataTypes::DatabaseIdRole, trackId}, {DataTypes::ElementTypeRole, ElisaUtils::Track}}, {}, {}});
+        QVERIFY(mDataChangedSpy->wait());
+    }
+
+    QCOMPARE(mPlayList->rowCount(), 4);
+
+    QVERIFY(mPlayList->removeRows(1, 2));
+
+    QCOMPARE(mRowsRemovedSpy->count(), 1);
+    QCOMPARE(mPlayList->rowCount(), 2);
+    QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
+    QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track4"));
+}
+
 CrashEnqueuePlayList::CrashEnqueuePlayList(MediaPlayList *list, QObject *parent)
     : QObject(parent)
     , mList(list)

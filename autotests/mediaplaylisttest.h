@@ -92,6 +92,8 @@ private Q_SLOTS:
 
     void moveRowsBackwardMultipleRows();
 
+    void testRemoveMultipleRows();
+
     void crashOnEnqueue();
 
 private:

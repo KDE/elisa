@@ -69,13 +69,13 @@ public:
         FirstPlayDate,
         LastPlayDate,
         PlayCounter,
-        PlayFrequency,
         ElementTypeRole,
         LyricsRole,
         FullDataRole,
         IsDirectoryRole,
         IsPlayListRole,
         FilePathRole,
+        PlayFrequency,
         IsValidRole,
         CountRole,
         IsPlayingRole,
@@ -224,5 +224,49 @@ public:
 };
 
 QDebug operator<<(const QDebug &stream, const MediaPlayListEntry &data);
+
+static_assert(static_cast<int>(MediaPlayList::TitleRole) == static_cast<int>(DataTypes::TitleRole));
+static_assert(static_cast<int>(MediaPlayList::SecondaryTextRole) == static_cast<int>(DataTypes::SecondaryTextRole));
+static_assert(static_cast<int>(MediaPlayList::ImageUrlRole) == static_cast<int>(DataTypes::ImageUrlRole));
+static_assert(static_cast<int>(MediaPlayList::ShadowForImageRole) == static_cast<int>(DataTypes::ShadowForImageRole));
+static_assert(static_cast<int>(MediaPlayList::ChildModelRole) == static_cast<int>(DataTypes::ChildModelRole));
+static_assert(static_cast<int>(MediaPlayList::DurationRole) == static_cast<int>(DataTypes::DurationRole));
+static_assert(static_cast<int>(MediaPlayList::StringDurationRole) == static_cast<int>(DataTypes::StringDurationRole));
+static_assert(static_cast<int>(MediaPlayList::ArtistRole) == static_cast<int>(DataTypes::ArtistRole));
+static_assert(static_cast<int>(MediaPlayList::AllArtistsRole) == static_cast<int>(DataTypes::AllArtistsRole));
+static_assert(static_cast<int>(MediaPlayList::HighestTrackRating) == static_cast<int>(DataTypes::HighestTrackRating));
+static_assert(static_cast<int>(MediaPlayList::AlbumRole) == static_cast<int>(DataTypes::AlbumRole));
+static_assert(static_cast<int>(MediaPlayList::AlbumArtistRole) == static_cast<int>(DataTypes::AlbumArtistRole));
+static_assert(static_cast<int>(MediaPlayList::IsValidAlbumArtistRole) == static_cast<int>(DataTypes::IsValidAlbumArtistRole));
+static_assert(static_cast<int>(MediaPlayList::TrackNumberRole) == static_cast<int>(DataTypes::TrackNumberRole));
+static_assert(static_cast<int>(MediaPlayList::DiscNumberRole) == static_cast<int>(DataTypes::DiscNumberRole));
+static_assert(static_cast<int>(MediaPlayList::RatingRole) == static_cast<int>(DataTypes::RatingRole));
+static_assert(static_cast<int>(MediaPlayList::GenreRole) == static_cast<int>(DataTypes::GenreRole));
+static_assert(static_cast<int>(MediaPlayList::LyricistRole) == static_cast<int>(DataTypes::LyricistRole));
+static_assert(static_cast<int>(MediaPlayList::ComposerRole) == static_cast<int>(DataTypes::ComposerRole));
+static_assert(static_cast<int>(MediaPlayList::CommentRole) == static_cast<int>(DataTypes::CommentRole));
+static_assert(static_cast<int>(MediaPlayList::YearRole) == static_cast<int>(DataTypes::YearRole));
+static_assert(static_cast<int>(MediaPlayList::ChannelsRole) == static_cast<int>(DataTypes::ChannelsRole));
+static_assert(static_cast<int>(MediaPlayList::BitRateRole) == static_cast<int>(DataTypes::BitRateRole));
+static_assert(static_cast<int>(MediaPlayList::SampleRateRole) == static_cast<int>(DataTypes::SampleRateRole));
+static_assert(static_cast<int>(MediaPlayList::ResourceRole) == static_cast<int>(DataTypes::ResourceRole));
+static_assert(static_cast<int>(MediaPlayList::IdRole) == static_cast<int>(DataTypes::IdRole));
+static_assert(static_cast<int>(MediaPlayList::ParentIdRole) == static_cast<int>(DataTypes::ParentIdRole));
+static_assert(static_cast<int>(MediaPlayList::DatabaseIdRole) == static_cast<int>(DataTypes::DatabaseIdRole));
+static_assert(static_cast<int>(MediaPlayList::IsSingleDiscAlbumRole) == static_cast<int>(DataTypes::IsSingleDiscAlbumRole));
+static_assert(static_cast<int>(MediaPlayList::ContainerDataRole) == static_cast<int>(DataTypes::ContainerDataRole));
+static_assert(static_cast<int>(MediaPlayList::IsPartialDataRole) == static_cast<int>(DataTypes::IsPartialDataRole));
+static_assert(static_cast<int>(MediaPlayList::AlbumIdRole) == static_cast<int>(DataTypes::AlbumIdRole));
+static_assert(static_cast<int>(MediaPlayList::HasEmbeddedCover) == static_cast<int>(DataTypes::HasEmbeddedCover));
+static_assert(static_cast<int>(MediaPlayList::FileModificationTime) == static_cast<int>(DataTypes::FileModificationTime));
+static_assert(static_cast<int>(MediaPlayList::FirstPlayDate) == static_cast<int>(DataTypes::FirstPlayDate));
+static_assert(static_cast<int>(MediaPlayList::LastPlayDate) == static_cast<int>(DataTypes::LastPlayDate));
+static_assert(static_cast<int>(MediaPlayList::PlayCounter) == static_cast<int>(DataTypes::PlayCounter));
+static_assert(static_cast<int>(MediaPlayList::ElementTypeRole) == static_cast<int>(DataTypes::ElementTypeRole));
+static_assert(static_cast<int>(MediaPlayList::LyricsRole) == static_cast<int>(DataTypes::LyricsRole));
+static_assert(static_cast<int>(MediaPlayList::FullDataRole) == static_cast<int>(DataTypes::FullDataRole));
+static_assert(static_cast<int>(MediaPlayList::IsDirectoryRole) == static_cast<int>(DataTypes::IsDirectoryRole));
+static_assert(static_cast<int>(MediaPlayList::IsPlayListRole) == static_cast<int>(DataTypes::IsPlayListRole));
+static_assert(static_cast<int>(MediaPlayList::FilePathRole) == static_cast<int>(DataTypes::FilePathRole));
 
 #endif // MEDIAPLAYLIST_H

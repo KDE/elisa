@@ -216,6 +216,10 @@ private Q_SLOTS:
 
     void testTotalDurationAndRadioCountWithShuffle();
 
+    void testShuffleIcyUpdateTargetsCurrentRow();
+
+    void testRadioStationNamePreservedAcrossRestore();
+
 private:
     MediaPlayList *mPlayList = nullptr;
     MediaPlayListProxyModel *mPlayListProxyModel = nullptr;

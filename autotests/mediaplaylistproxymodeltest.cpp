@@ -10,6 +10,7 @@
 
 #include "databaseinterface.h"
 #include "datatypes.h"
+#include "manageaudioplayer.h"
 #include "mediaplaylist.h"
 #include "mediaplaylistproxymodel.h"
 #include "playlistparser.h"
@@ -6623,6 +6624,75 @@ void MediaPlayListProxyModelTest::testTotalDurationAndRadioCountWithShuffle()
     }
     QCOMPARE(mPlayListProxyModel->totalTracksDuration(), expectedDuration);
     QCOMPARE(mPlayListProxyModel->radioCount(), 1);
+}
+
+void MediaPlayListProxyModelTest::testShuffleIcyUpdateTargetsCurrentRow()
+{
+    for (int trackNumber = 1; trackNumber <= 2; ++trackNumber) {
+        auto trackId = mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track%1").arg(trackNumber),
+                                                                              QStringLiteral("artist1"),
+                                                                              QStringLiteral("album2"),
+                                                                              trackNumber,
+                                                                              1);
+        mPlayListProxyModel->enqueue({{{{DataTypes::ElementTypeRole, ElisaUtils::Track}, {DataTypes::DatabaseIdRole, trackId}}, {}, {}}}, {}, {});
+        QCOMPARE(mDataChangedSpy->wait(), true);
+    }
+    mPlayListProxyModel->enqueue(
+        {{{{DataTypes::ElementTypeRole, ElisaUtils::Radio}, {DataTypes::ResourceRole, QUrl(QStringLiteral("https://example.com/stream.ogg"))}},
+          QStringLiteral("My Station"),
+          {}}},
+        {},
+        {});
+    QCOMPARE(mDataChangedSpy->wait(), true);
+
+    mPlayListProxyModel->setShuffleMode(MediaPlayListProxyModel::Shuffle::Track);
+    mPlayListProxyModel->moveRowTo(mPlayListProxyModel->mapRowFromSource(2), 0);
+    QCOMPARE(mPlayListProxyModel->mapRowToSource(0), 2);
+    QCOMPARE(mPlayListProxyModel->data(mPlayListProxyModel->index(0, 0), MediaPlayList::ElementTypeRole).value<ElisaUtils::PlayListEntryType>(),
+             ElisaUtils::Radio);
+
+    ManageAudioPlayer player;
+    player.setUrlRole(MediaPlayList::ResourceRole);
+    player.setIsPlayingRole(MediaPlayList::IsPlayingRole);
+    player.setPlayListModel(mPlayListProxyModel);
+    connect(mPlayListProxyModel, &MediaPlayListProxyModel::currentTrackChanged, &player, &ManageAudioPlayer::setCurrentTrack);
+    connect(&player, &ManageAudioPlayer::updateData, mPlayList, &MediaPlayList::setData);
+
+    mPlayListProxyModel->switchTo(0);
+    player.setCurrentPlayingForRadios(QStringLiteral("Current Song"), QStringLiteral("Current Artist"));
+
+    QEXPECT_FAIL("", "ManageAudioPlayer::updateData passes proxy index to MediaPlayList::setData until the track refactor", Abort);
+    QCOMPARE(mPlayListProxyModel->data(mPlayListProxyModel->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("Current Song"));
+}
+
+void MediaPlayListProxyModelTest::testRadioStationNamePreservedAcrossRestore()
+{
+    mPlayListProxyModel->enqueue(
+        {{{{DataTypes::ElementTypeRole, ElisaUtils::Radio}, {DataTypes::ResourceRole, QUrl(QStringLiteral("https://example.com/stream.ogg"))}},
+          QStringLiteral("My Station"),
+          {}}},
+        {},
+        {});
+    QCOMPARE(mDataChangedSpy->wait(), true);
+
+    ManageAudioPlayer player;
+    player.setUrlRole(MediaPlayList::ResourceRole);
+    player.setIsPlayingRole(MediaPlayList::IsPlayingRole);
+    player.setPlayListModel(mPlayListProxyModel);
+    connect(mPlayListProxyModel, &MediaPlayListProxyModel::currentTrackChanged, &player, &ManageAudioPlayer::setCurrentTrack);
+    connect(&player, &ManageAudioPlayer::updateData, mPlayList, &MediaPlayList::setData);
+
+    mPlayListProxyModel->switchTo(0);
+    player.setCurrentPlayingForRadios(QStringLiteral("Current Song"), QStringLiteral("Current Artist"));
+    QCOMPARE(mPlayListProxyModel->data(mPlayListProxyModel->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("Current Song"));
+
+    const auto restored = mPlayList->getEntriesForRestore();
+    QCOMPARE(restored.size(), 1);
+
+    MediaPlayList restoredList;
+    restoredList.enqueueRestoredEntries(restored);
+    QEXPECT_FAIL("", "restore data carries the ICY track title instead of the radio station name until the track refactor", Abort);
+    QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("My Station"));
 }
 
 QTEST_GUILESS_MAIN(MediaPlayListProxyModelTest)

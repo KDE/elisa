@@ -1,0 +1,71 @@
+/*
+   SPDX-FileCopyrightText: 2026 Ian Monroe <imonroe@kde.org>
+
+   SPDX-License-Identifier: LGPL-3.0-or-later
+ */
+
+#pragma once
+
+#include "elisa.h"
+#include "elisaLib_export.h"
+#include "elisautils.h"
+#include "trackrestoredata.h"
+#include "trackutils.h"
+
+#include <QString>
+#include <QUrl>
+
+#include <chrono>
+#include <memory>
+#include <optional>
+
+class Track;
+class TrackNotifier;
+
+using TrackPtr = std::shared_ptr<Track>;
+using WeakTrackPtr = std::weak_ptr<Track>;
+
+class ELISALIB_EXPORT Track
+{
+    Q_DISABLE_COPY_MOVE(Track)
+
+public:
+    virtual ~Track();
+
+    [[nodiscard]] const DataTypes::TrackDataType &metadata() const;
+    [[nodiscard]] bool isAvailable() const;
+    [[nodiscard]] const QString &unavailableReason() const;
+
+    [[nodiscard]] QString displayTitle() const;
+    [[nodiscard]] QString displayUrl() const;
+    [[nodiscard]] QString effectiveAlbumArtist() const;
+
+    [[nodiscard]] virtual ElisaUtils::PlayListEntryType entryType() const = 0;
+    [[nodiscard]] virtual QString effectiveTitle() const;
+    [[nodiscard]] virtual QString effectiveArtist() const;
+    [[nodiscard]] virtual std::optional<std::chrono::milliseconds> effectiveDuration() const;
+    [[nodiscard]] virtual bool isLiveStream() const;
+    [[nodiscard]] virtual bool canModifyMetadata() const;
+
+    [[nodiscard]] virtual TrackRestoreData toRestoreData() const;
+
+    virtual ChangedRoles setMetadata(DataTypes::TrackDataType metadata);
+    void setAvailable(bool available, QString reason = {});
+
+    virtual void setRuntimeDuration(std::chrono::milliseconds runtimeDuration);
+    virtual void notifyPlaybackError(Elisa::Error error);
+
+protected:
+    Track(DataTypes::TrackDataType metadata, TrackNotifier *notifier = nullptr, bool available = true, QString unavailableReason = {});
+
+    [[nodiscard]] DataTypes::TrackDataType &mutableMetadata();
+    void emitChanged(ChangedRoles roles);
+
+private:
+    DataTypes::TrackDataType mMetadata;
+    TrackNotifier *mNotifier = nullptr;
+    bool mAvailable = true;
+    QString mUnavailableReason;
+};
+
+Q_DECLARE_METATYPE(TrackPtr)

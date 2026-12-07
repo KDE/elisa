@@ -111,6 +111,20 @@ ecm_add_test(${trackslistenertest_SOURCES}
         Qt::Test elisaLib
 )
 
+set(tracktest_SOURCES
+    tracktest.cpp
+)
+
+ecm_add_test(${tracktest_SOURCES}
+    TEST_NAME "tracktest"
+    LINK_LIBRARIES
+        Qt::Test elisaLib
+)
+set_target_properties(tracktest PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+)
+
 set(datamodeltest_SOURCES
     datamodeltest.cpp
 )

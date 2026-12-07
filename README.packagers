@@ -30,6 +30,7 @@ Elisa has the following dependencies:
  * KF6CoreAddons (required version >= 6.9), Qt addon library with a collection of non-GUI utilities.
  * KF6KIO (required version >= 6.9), File management libraries used for file browsing.
  * DragonMediaBackend, Elisa's audio engine.
+ * QCoro6, Coroutines for Qt6.
 
 Android-only:
 

@@ -119,6 +119,7 @@ parts:
       - kf6-core24-sdk/latest/beta
     build-packages:
       - pkg-config
+      - qcoro-qt6-dev
     stage-packages:
       - libasound2
       - libasound2-plugins

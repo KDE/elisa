@@ -46,6 +46,17 @@ set(elisaLib_SOURCES
     viewconfigurationdata.cpp
     localFileConfiguration/elisaconfigurationdialog.cpp
     playlistparser.cpp
+    track/trackrestoredata.cpp
+    track/trackutils.cpp
+    track/tracknotifier.cpp
+    track/track.cpp
+    track/databasetrack.cpp
+    track/filetrack.cpp
+    track/radiotrack.cpp
+    track/unresolvedtrack.cpp
+    track/pendingcontainertrack.cpp
+    track/trackprovider.cpp
+    track/abstracttrackresolver.cpp
 )
 
 set(elisaLib_INCLUDEDIRS
@@ -54,6 +65,7 @@ set(elisaLib_INCLUDEDIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/file
     ${CMAKE_CURRENT_SOURCE_DIR}/localFileConfiguration
     ${CMAKE_CURRENT_SOURCE_DIR}/models
+    ${CMAKE_CURRENT_SOURCE_DIR}/track
 )
 
 ecm_qt_declare_logging_category(elisaLib_SOURCES
@@ -217,9 +229,10 @@ set(elisaLib_SOURCES
     )
 
 add_library(elisaLib ${elisaLib_SOURCES})
+kde_target_enable_exceptions(elisaLib PUBLIC)
 target_link_libraries(elisaLib
     LINK_PUBLIC
-    DragonMediaBackend::DragonMediaBackend Qt::Qml KF6::ConfigGui
+    DragonMediaBackend::DragonMediaBackend QCoro6::Core Qt::Qml KF6::ConfigGui
     LINK_PRIVATE
     Qt::Core Qt::Quick Qt::Sql Qt::Widgets Qt::Concurrent
     KF6::I18n KF6::CoreAddons
@@ -262,7 +275,20 @@ if (Qt6DBus_FOUND)
     endif()
 endif()
 
-set_source_files_properties(audiowrapper.cpp PROPERTIES
+set_source_files_properties(
+    audiowrapper.cpp
+    track/trackrestoredata.cpp
+    track/trackutils.cpp
+    track/tracknotifier.cpp
+    track/track.cpp
+    track/databasetrack.cpp
+    track/filetrack.cpp
+    track/radiotrack.cpp
+    track/unresolvedtrack.cpp
+    track/pendingcontainertrack.cpp
+    track/trackprovider.cpp
+    track/abstracttrackresolver.cpp
+    PROPERTIES
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED ON
 )

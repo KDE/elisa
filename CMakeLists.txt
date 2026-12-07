@@ -184,6 +184,13 @@ set_package_properties(DragonMediaBackend PROPERTIES
 	DESCRIPTION "Elisa's audio engine."
 	TYPE REQUIRED)
 
+find_package(QCoro6 REQUIRED COMPONENTS Core)
+set_package_properties(QCoro6 PROPERTIES
+    DESCRIPTION "Coroutines for Qt6."
+    URL "https://github.com/qcoro/qcoro"
+    TYPE REQUIRED)
+qcoro_enable_coroutines()
+
 ecm_find_qmlmodule(org.kde.kirigami 2.20)
 ecm_find_qmlmodule(org.kde.kirigamiaddons.formcard 1.0)
 

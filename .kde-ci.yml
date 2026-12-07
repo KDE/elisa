@@ -17,6 +17,7 @@ Dependencies:
     'frameworks/kconfigwidgets': '@latest-kf6'
     'frameworks/kcodecs': '@latest-kf6'
     'libraries/dragon-media-backend': master
+    'third-party/qcoro': '@stable-kf6'
 
  - 'on': ['Linux', 'FreeBSD', 'Windows']
    'require':

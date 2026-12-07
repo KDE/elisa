@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-05 00:54+0000\n"
-"PO-Revision-Date: 2026-08-26 11:42+0300\n"
+"PO-Revision-Date: 2026-11-18 23:01+0200\n"
 "Last-Translator: Tommi Nieminen <translator@legisign.org>\n"
 "Language-Team: Finnish <kde-i18n-doc@kde.org>\n"
 "Language: fi\n"
@@ -48,12 +48,10 @@ msgid "Toggle Playlist"
 msgstr "Näytä tai piilota soittolista"
 
 #: elisaapplication.cpp:187
-#, fuzzy, kde-format
-#| msgctxt "@action"
-#| msgid "Toggle Playlist"
+#, kde-format
 msgctxt "@action"
 msgid "Clear Playlist"
-msgstr "Näytä tai piilota soittolista"
+msgstr "Tyhjennä soittolista"
 
 #: elisaapplication.cpp:193
 #, kde-format

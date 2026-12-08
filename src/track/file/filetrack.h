@@ -27,5 +27,4 @@ public:
 
 private:
     bool mScanned = false;
-    bool mHasPlaceholderTitle = false;
 };

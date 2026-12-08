@@ -76,7 +76,7 @@ void PendingContainerTrack::markEmpty()
 
 void PendingContainerTrack::markFailed(const QString &reason)
 {
-    const QString effectiveReason = reason.isEmpty() ? i18nc("@info:status", "No tracks found") : reason;
+    const QString effectiveReason = reason.isEmpty() ? i18nc("@info:status", "Failed to load tracks") : reason;
     if (mState == State::Failed && unavailableReason() == effectiveReason) {
         return;
     }

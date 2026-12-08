@@ -163,7 +163,7 @@ void Track::setAvailable(bool available, QString reason)
 
 void Track::setRuntimeDuration(std::chrono::milliseconds runtimeDuration)
 {
-    if (runtimeDuration <= std::chrono::milliseconds::zero() || effectiveDuration().has_value()) {
+    if (runtimeDuration <= std::chrono::milliseconds{1} || runtimeDuration >= std::chrono::hours{24} || effectiveDuration().has_value()) {
         return;
     }
     mMetadata[DataTypes::DurationRole] = QTime::fromMSecsSinceStartOfDay(static_cast<int>(runtimeDuration.count()));
@@ -183,14 +183,12 @@ void Track::adoptFallbackMetadata(const DataTypes::TrackDataType &fallback)
     Q_UNUSED(fallback)
 }
 
-DataTypes::TrackDataType &Track::mutableMetadata()
-{
-    return mMetadata;
-}
-
 void Track::emitChanged(ChangedRoles roles)
 {
-    if (mNotifier) {
-        mNotifier->notify(this, std::move(roles));
+    if (!mNotifier) {
+        return;
+    }
+    if (auto self = weak_from_this().lock()) {
+        mNotifier->notify(std::move(self), std::move(roles));
     }
 }

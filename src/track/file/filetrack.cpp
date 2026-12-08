@@ -30,7 +30,6 @@ DataTypes::TrackDataType makeInitialFileMetadata(const QUrl &resourceUrl, const 
 
 FileTrack::FileTrack(const QUrl &resourceUrl, const QString &titleHint, TrackNotifier *notifier)
     : Track(makeInitialFileMetadata(resourceUrl, titleHint), notifier, true)
-    , mHasPlaceholderTitle(!titleHint.isEmpty())
 {
 }
 
@@ -51,16 +50,11 @@ ChangedRoles FileTrack::setMetadata(DataTypes::TrackDataType metadata)
     const QUrl resourceUrl = metadata.resourceURI();
 
     const QString incomingTitle = metadata.title();
-    const bool incomingIsPlaceholder = isPlaceholderForUrl(incomingTitle, resourceUrl);
-    if (incomingIsPlaceholder) {
+    if (isPlaceholderForUrl(incomingTitle, resourceUrl)) {
         const QString existingTitle = this->metadata().title();
         if (!existingTitle.isEmpty()) {
             metadata[DataTypes::TitleRole] = existingTitle;
-        } else {
-            mHasPlaceholderTitle = !incomingTitle.isEmpty();
         }
-    } else {
-        mHasPlaceholderTitle = false;
     }
 
     mScanned = true;

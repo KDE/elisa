@@ -198,7 +198,7 @@ private Q_SLOTS:
         track1->setMetadata(makeMeta(u"T1 Edited"_s));
         QCOMPARE(changeEmissions.size(), 1);
         QCOMPARE(changeEmissions.at(0).size(), 1);
-        QCOMPARE(changeEmissions.at(0).at(0).track, track1.get());
+        QCOMPARE(changeEmissions.at(0).at(0).track, static_cast<TrackPtr>(track1));
         QCOMPARE(changeEmissions.at(0).at(0).roles.size(), 1);
         QCOMPARE(changeEmissions.at(0).at(0).roles.at(0), static_cast<int>(DataTypes::TitleRole));
 
@@ -231,10 +231,10 @@ private Q_SLOTS:
 
         QCOMPARE(changeEmissions.size(), 1);
         QCOMPARE(changeEmissions.at(0).size(), 2);
-        QCOMPARE(changeEmissions.at(0).at(0).track, track1.get());
+        QCOMPARE(changeEmissions.at(0).at(0).track, static_cast<TrackPtr>(track1));
         QVERIFY(changeEmissions.at(0).at(0).roles.contains(DataTypes::TitleRole));
         QVERIFY(changeEmissions.at(0).at(0).roles.contains(DataTypes::ArtistRole));
-        QCOMPARE(changeEmissions.at(0).at(1).track, track2.get());
+        QCOMPARE(changeEmissions.at(0).at(1).track, static_cast<TrackPtr>(track2));
         QVERIFY(changeEmissions.at(0).at(1).roles.contains(DataTypes::DurationRole));
         QVERIFY(changeEmissions.at(0).at(1).roles.contains(DataTypes::StringDurationRole));
 
@@ -244,6 +244,15 @@ private Q_SLOTS:
         notifier.runBatched([] { });
         QCOMPARE(changeEmissions.size(), 0);
         QCOMPARE(replacementEmissions.size(), 0);
+
+        // Track outliving a destroyed TrackNotifier mutates safely without crashing
+        std::shared_ptr<DatabaseTrack> survivor;
+        {
+            TrackNotifier ephemeralNotifier;
+            survivor = std::make_shared<DatabaseTrack>(3, makeMeta(u"Survivor"_s), &ephemeralNotifier);
+        }
+        survivor->setMetadata(makeMeta(u"Survivor Edited"_s));
+        QCOMPARE(survivor->displayTitle(), u"Survivor Edited"_s);
     }
 
     void testDatabaseTrack()
@@ -262,55 +271,58 @@ private Q_SLOTS:
         meta[DataTypes::AlbumRole] = u"DB Album"_s;
         meta[DataTypes::ResourceRole] = QUrl::fromLocalFile(u"/music/db_song.ogg"_s);
 
-        DatabaseTrack localDbTrack(77, meta, &notifier);
-        QCOMPARE(localDbTrack.entryType(), ElisaUtils::Track);
-        QVERIFY(localDbTrack.isAvailable());
-        QVERIFY(!localDbTrack.isLiveStream());
-        QVERIFY(localDbTrack.canModifyMetadata());
-        QCOMPARE(localDbTrack.displayTitle(), u"DB Song"_s);
-        QCOMPARE(localDbTrack.displayUrl(), u"/music/db_song.ogg"_s);
-        QCOMPARE(localDbTrack.effectiveAlbumArtist(), u"DB Artist"_s);
+        auto localDbTrack = std::make_shared<DatabaseTrack>(77, meta, &notifier);
+        QCOMPARE(localDbTrack->entryType(), ElisaUtils::Track);
+        QVERIFY(localDbTrack->isAvailable());
+        QVERIFY(!localDbTrack->isLiveStream());
+        QVERIFY(localDbTrack->canModifyMetadata());
+        QCOMPARE(localDbTrack->displayTitle(), u"DB Song"_s);
+        QCOMPARE(localDbTrack->displayUrl(), u"/music/db_song.ogg"_s);
+        QCOMPARE(localDbTrack->effectiveAlbumArtist(), u"DB Artist"_s);
 
-        const auto restore = localDbTrack.toRestoreData();
+        const auto restore = localDbTrack->toRestoreData();
         QCOMPARE(restore.providerRestoreId, u"77"_s);
         QCOMPARE(restore.title, u"DB Song"_s);
         QCOMPARE(restore.entryType, ElisaUtils::Track);
         QCOMPARE(restore.resourceUrl, meta.resourceURI());
 
-        localDbTrack.setRuntimeDuration(0ms);
+        // Invalid boundary durations (<= 1ms or >= 24h) are rejected without emitting changes
+        localDbTrack->setRuntimeDuration(0ms);
+        localDbTrack->setRuntimeDuration(1ms);
+        localDbTrack->setRuntimeDuration(std::chrono::hours{24});
         QCOMPARE(changeCount, 0);
-        QVERIFY(!localDbTrack.effectiveDuration().has_value());
+        QVERIFY(!localDbTrack->effectiveDuration().has_value());
 
-        localDbTrack.setRuntimeDuration(210000ms);
+        localDbTrack->setRuntimeDuration(210000ms);
         QCOMPARE(changeCount, 1);
-        QCOMPARE(localDbTrack.effectiveDuration(), std::optional<std::chrono::milliseconds>{210000ms});
+        QCOMPARE(localDbTrack->effectiveDuration(), std::optional<std::chrono::milliseconds>{210000ms});
         QCOMPARE(lastRoles.size(), 2);
         QVERIFY(lastRoles.contains(DataTypes::DurationRole));
         QVERIFY(lastRoles.contains(DataTypes::StringDurationRole));
 
         // Subsequent runtime duration does not overwrite known duration
-        localDbTrack.setRuntimeDuration(300000ms);
+        localDbTrack->setRuntimeDuration(300000ms);
         QCOMPARE(changeCount, 1);
-        QCOMPARE(localDbTrack.effectiveDuration(), std::optional<std::chrono::milliseconds>{210000ms});
+        QCOMPARE(localDbTrack->effectiveDuration(), std::optional<std::chrono::milliseconds>{210000ms});
 
-        localDbTrack.notifyPlaybackError(Elisa::Error::NoError);
-        QVERIFY(localDbTrack.isAvailable());
+        localDbTrack->notifyPlaybackError(Elisa::Error::NoError);
+        QVERIFY(localDbTrack->isAvailable());
         QCOMPARE(changeCount, 1);
 
-        localDbTrack.notifyPlaybackError(Elisa::Error::ResourceError);
-        QVERIFY(!localDbTrack.isAvailable());
-        QVERIFY(!localDbTrack.unavailableReason().isEmpty());
-        QCOMPARE(localDbTrack.metadata().title(), u"DB Song"_s);
-        QCOMPARE(localDbTrack.metadata().artist(), u"DB Artist"_s);
-        QCOMPARE(localDbTrack.metadata().album(), u"DB Album"_s);
+        localDbTrack->notifyPlaybackError(Elisa::Error::ResourceError);
+        QVERIFY(!localDbTrack->isAvailable());
+        QVERIFY(!localDbTrack->unavailableReason().isEmpty());
+        QCOMPARE(localDbTrack->metadata().title(), u"DB Song"_s);
+        QCOMPARE(localDbTrack->metadata().artist(), u"DB Artist"_s);
+        QCOMPARE(localDbTrack->metadata().album(), u"DB Album"_s);
         QCOMPARE(changeCount, 2);
         QVERIFY(lastRoles.isEmpty());
 
         DataTypes::TrackDataType remoteMeta;
         remoteMeta[DataTypes::ResourceRole] = QUrl(u"smb://nas/music/song.ogg"_s);
-        DatabaseTrack remoteDbTrack(78, remoteMeta, nullptr);
-        QVERIFY(!remoteDbTrack.canModifyMetadata());
-        QCOMPARE(remoteDbTrack.displayTitle(), u"song.ogg"_s);
+        auto remoteDbTrack = std::make_shared<DatabaseTrack>(78, remoteMeta, nullptr);
+        QVERIFY(!remoteDbTrack->canModifyMetadata());
+        QCOMPARE(remoteDbTrack->displayTitle(), u"song.ogg"_s);
     }
 
     void testFileTrackPlaceholderProtection()
@@ -318,53 +330,53 @@ private Q_SLOTS:
         TrackNotifier notifier;
         const QUrl fileUrl = QUrl::fromLocalFile(u"/music/sample.ogg"_s);
 
-        FileTrack track(fileUrl, u"sample.ogg"_s, &notifier);
-        QCOMPARE(track.entryType(), ElisaUtils::FileName);
-        QVERIFY(track.isAvailable());
-        QVERIFY(track.canModifyMetadata());
-        QVERIFY(!track.isScanned());
-        QCOMPARE(track.displayTitle(), u"sample.ogg"_s);
-        QVERIFY(track.toRestoreData().providerRestoreId.isEmpty());
+        auto track = std::make_shared<FileTrack>(fileUrl, u"sample.ogg"_s, &notifier);
+        QCOMPARE(track->entryType(), ElisaUtils::FileName);
+        QVERIFY(track->isAvailable());
+        QVERIFY(track->canModifyMetadata());
+        QVERIFY(!track->isScanned());
+        QCOMPARE(track->displayTitle(), u"sample.ogg"_s);
+        QVERIFY(track->toRestoreData().providerRestoreId.isEmpty());
 
         // Real scanned tag title replaces initial filename placeholder
         DataTypes::TrackDataType scanned;
         scanned[DataTypes::TitleRole] = u"Real Scanned Title"_s;
         scanned[DataTypes::ArtistRole] = u"Real Artist"_s;
         scanned[DataTypes::ResourceRole] = fileUrl;
-        track.setMetadata(scanned);
-        QVERIFY(track.isScanned());
-        QCOMPARE(track.metadata().title(), u"Real Scanned Title"_s);
-        QCOMPARE(track.displayTitle(), u"Real Scanned Title"_s);
+        track->setMetadata(scanned);
+        QVERIFY(track->isScanned());
+        QCOMPARE(track->metadata().title(), u"Real Scanned Title"_s);
+        QCOMPARE(track->displayTitle(), u"Real Scanned Title"_s);
 
         // Filename placeholder or empty title never overwrites real scanned tag title
         DataTypes::TrackDataType placeholderOverwrite = scanned;
         placeholderOverwrite[DataTypes::TitleRole] = u"sample.ogg"_s;
-        const auto diffFromFilename = track.setMetadata(placeholderOverwrite);
+        const auto diffFromFilename = track->setMetadata(placeholderOverwrite);
         QVERIFY(!diffFromFilename.contains(DataTypes::TitleRole));
-        QCOMPARE(track.metadata().title(), u"Real Scanned Title"_s);
+        QCOMPARE(track->metadata().title(), u"Real Scanned Title"_s);
 
         DataTypes::TrackDataType emptyOverwrite = scanned;
         emptyOverwrite.remove(DataTypes::TitleRole);
-        const auto diffFromEmpty = track.setMetadata(emptyOverwrite);
+        const auto diffFromEmpty = track->setMetadata(emptyOverwrite);
         QVERIFY(!diffFromEmpty.contains(DataTypes::TitleRole));
-        QCOMPARE(track.metadata().title(), u"Real Scanned Title"_s);
+        QCOMPARE(track->metadata().title(), u"Real Scanned Title"_s);
 
         // Genuine tag edit still updates title
         DataTypes::TrackDataType editedTag = scanned;
         editedTag[DataTypes::TitleRole] = u"Updated Tag Title"_s;
-        const auto diffFromEdit = track.setMetadata(editedTag);
+        const auto diffFromEdit = track->setMetadata(editedTag);
         QVERIFY(diffFromEdit.contains(DataTypes::TitleRole));
-        QCOMPARE(track.metadata().title(), u"Updated Tag Title"_s);
+        QCOMPARE(track->metadata().title(), u"Updated Tag Title"_s);
 
         // Caller #EXTINF hint is preserved when scan only produces a filename fallback
         const QUrl ftpUrl(u"ftp://example.com/pub/stream01.ogg"_s);
-        FileTrack remoteTrack(ftpUrl, u"Playlist Custom Title"_s, nullptr);
-        QVERIFY(!remoteTrack.canModifyMetadata());
+        auto remoteTrack = std::make_shared<FileTrack>(ftpUrl, u"Playlist Custom Title"_s, nullptr);
+        QVERIFY(!remoteTrack->canModifyMetadata());
         DataTypes::TrackDataType ftpScan;
         ftpScan[DataTypes::TitleRole] = u"stream01.ogg"_s;
         ftpScan[DataTypes::ResourceRole] = ftpUrl;
-        remoteTrack.setMetadata(ftpScan);
-        QCOMPARE(remoteTrack.displayTitle(), u"Playlist Custom Title"_s);
+        remoteTrack->setMetadata(ftpScan);
+        QCOMPARE(remoteTrack->displayTitle(), u"Playlist Custom Title"_s);
     }
 
     void testRadioTrackLiveOverlayAndAdoption()
@@ -383,67 +395,67 @@ private Q_SLOTS:
         stationMeta[DataTypes::AlbumRole] = u"Radio Stations"_s;
         stationMeta[DataTypes::ResourceRole] = QUrl(u"https://somafm.com:8000"_s);
 
-        RadioTrack radio(stationMeta, qulonglong{15}, &notifier);
-        QCOMPARE(radio.entryType(), ElisaUtils::Radio);
-        QVERIFY(radio.isLiveStream());
-        QVERIFY(radio.canModifyMetadata());
-        QVERIFY(!radio.effectiveDuration().has_value());
-        QVERIFY(!radio.liveStreamMetadata().has_value());
+        auto radio = std::make_shared<RadioTrack>(stationMeta, qulonglong{15}, &notifier);
+        QCOMPARE(radio->entryType(), ElisaUtils::Radio);
+        QVERIFY(radio->isLiveStream());
+        QVERIFY(radio->canModifyMetadata());
+        QVERIFY(!radio->effectiveDuration().has_value());
+        QVERIFY(!radio->liveStreamMetadata().has_value());
 
         // setRuntimeDuration is a no-op on live streams
-        radio.setRuntimeDuration(120000ms);
-        QVERIFY(!radio.effectiveDuration().has_value());
+        radio->setRuntimeDuration(120000ms);
+        QVERIFY(!radio->effectiveDuration().has_value());
         QVERIFY(emittedRoles.isEmpty());
 
         // Dragon ICY update with streamTitle only (empty artist preserves station artist)
-        radio.setLiveStreamMetadata(u"Tycho - Awake"_s, QString{});
-        QCOMPARE(radio.effectiveTitle(), u"Tycho - Awake"_s);
-        QCOMPARE(radio.displayTitle(), u"Tycho - Awake"_s);
-        QCOMPARE(radio.effectiveArtist(), u"SomaFM"_s);
-        QCOMPARE(radio.metadata().title(), u"SomaFM Groove Salad"_s);
+        radio->setLiveStreamMetadata(u"Tycho - Awake"_s, QString{});
+        QCOMPARE(radio->effectiveTitle(), u"Tycho - Awake"_s);
+        QCOMPARE(radio->displayTitle(), u"Tycho - Awake"_s);
+        QCOMPARE(radio->effectiveArtist(), u"SomaFM"_s);
+        QCOMPARE(radio->metadata().title(), u"SomaFM Groove Salad"_s);
         QCOMPARE(emittedRoles.size(), 1);
         QCOMPARE(emittedRoles.at(0).size(), 1);
         QCOMPARE(emittedRoles.at(0).at(0), static_cast<int>(DataTypes::TitleRole));
 
         // Duplicate ICY update emits nothing
-        radio.setLiveStreamMetadata(u"Tycho - Awake"_s, QString{});
+        radio->setLiveStreamMetadata(u"Tycho - Awake"_s, QString{});
         QCOMPARE(emittedRoles.size(), 1);
 
         // ICY update with both title and artist
-        radio.setLiveStreamMetadata(u"Roygbiv"_s, u"Boards of Canada"_s);
-        QCOMPARE(radio.effectiveTitle(), u"Roygbiv"_s);
-        QCOMPARE(radio.effectiveArtist(), u"Boards of Canada"_s);
+        radio->setLiveStreamMetadata(u"Roygbiv"_s, u"Boards of Canada"_s);
+        QCOMPARE(radio->effectiveTitle(), u"Roygbiv"_s);
+        QCOMPARE(radio->effectiveArtist(), u"Boards of Canada"_s);
         QCOMPARE(emittedRoles.size(), 2);
         QVERIFY(emittedRoles.at(1).contains(DataTypes::TitleRole));
         QVERIFY(emittedRoles.at(1).contains(DataTypes::ArtistRole));
 
         // Restore serialization ALWAYS writes persistent station name & id, never live overlay
-        const auto restore = radio.toRestoreData();
+        const auto restore = radio->toRestoreData();
         QCOMPARE(restore.providerRestoreId, u"15"_s);
         QCOMPARE(restore.title, u"SomaFM Groove Salad"_s);
         QCOMPARE(restore.artist, u"SomaFM"_s);
         QCOMPARE(restore.entryType, ElisaUtils::Radio);
 
         // Clearing live overlay reverts effective title/artist to station metadata
-        radio.clearLiveStreamMetadata();
-        QVERIFY(!radio.liveStreamMetadata().has_value());
-        QCOMPARE(radio.effectiveTitle(), u"SomaFM Groove Salad"_s);
-        QCOMPARE(radio.effectiveArtist(), u"SomaFM"_s);
+        radio->clearLiveStreamMetadata();
+        QVERIFY(!radio->liveStreamMetadata().has_value());
+        QCOMPARE(radio->effectiveTitle(), u"SomaFM Groove Salad"_s);
+        QCOMPARE(radio->effectiveArtist(), u"SomaFM"_s);
         QCOMPARE(emittedRoles.size(), 3);
         QVERIFY(emittedRoles.at(2).contains(DataTypes::TitleRole));
         QVERIFY(emittedRoles.at(2).contains(DataTypes::ArtistRole));
 
         // Ad-hoc stream display title fallback and database identity adoption
-        RadioTrack adhoc(makeMeta({}, QUrl(u"https://example.com:7000"_s)), std::nullopt, nullptr);
-        QCOMPARE(adhoc.displayTitle(), u"https://example.com:7000"_s);
-        QVERIFY(adhoc.toRestoreData().providerRestoreId.isEmpty());
+        auto adhoc = std::make_shared<RadioTrack>(makeMeta({}, QUrl(u"https://example.com:7000"_s)), std::nullopt, nullptr);
+        QCOMPARE(adhoc->displayTitle(), u"https://example.com:7000"_s);
+        QVERIFY(adhoc->toRestoreData().providerRestoreId.isEmpty());
 
-        RadioTrack adhocWithPath(makeMeta({}, QUrl(u"http://stream.example.com/1648_128"_s)), std::nullopt, nullptr);
-        QCOMPARE(adhocWithPath.displayTitle(), u"1648_128"_s);
+        auto adhocWithPath = std::make_shared<RadioTrack>(makeMeta({}, QUrl(u"http://stream.example.com/1648_128"_s)), std::nullopt, nullptr);
+        QCOMPARE(adhocWithPath->displayTitle(), u"1648_128"_s);
 
-        adhoc.adoptDatabaseIdentity(22, stationMeta);
-        QCOMPARE(adhoc.toRestoreData().providerRestoreId, u"22"_s);
-        QCOMPARE(adhoc.displayTitle(), u"SomaFM Groove Salad"_s);
+        adhoc->adoptDatabaseIdentity(22, stationMeta);
+        QCOMPARE(adhoc->toRestoreData().providerRestoreId, u"22"_s);
+        QCOMPARE(adhoc->displayTitle(), u"SomaFM Groove Salad"_s);
     }
 
     void testUnresolvedTrackBufferedReplay()
@@ -453,26 +465,31 @@ private Q_SLOTS:
         fallback[DataTypes::TitleRole] = u"Restored Song"_s;
         fallback[DataTypes::ResourceRole] = QUrl::fromLocalFile(u"/music/restored.ogg"_s);
 
-        UnresolvedTrack unresolved(fallback, ElisaUtils::Track, u"55"_s, &notifier);
-        QVERIFY(!unresolved.isAvailable());
-        QCOMPARE(unresolved.entryType(), ElisaUtils::Track);
-        QCOMPARE(unresolved.metadata().resourceURI(), fallback.resourceURI());
-        QCOMPARE(unresolved.toRestoreData().providerRestoreId, u"55"_s);
+        auto unresolved = std::make_shared<UnresolvedTrack>(fallback, ElisaUtils::Track, u"55"_s, &notifier);
+        QVERIFY(!unresolved->isAvailable());
+        QCOMPARE(unresolved->entryType(), ElisaUtils::Track);
+        QCOMPARE(unresolved->metadata().resourceURI(), fallback.resourceURI());
+        QCOMPARE(unresolved->toRestoreData().providerRestoreId, u"55"_s);
 
-        unresolved.setRuntimeDuration(175000ms);
-        QCOMPARE(unresolved.effectiveDuration(), std::optional<std::chrono::milliseconds>{175000ms});
+        // Invalid 1ms / >=24h durations do not poison the replay buffer
+        unresolved->setRuntimeDuration(1ms);
+        unresolved->setRuntimeDuration(std::chrono::hours{24});
+        QVERIFY(!unresolved->effectiveDuration().has_value());
 
-        DatabaseTrack targetUnknownDur(55, makeMeta(u"Restored Song"_s), nullptr);
-        unresolved.replayBufferedCalls(targetUnknownDur);
-        QCOMPARE(targetUnknownDur.effectiveDuration(), std::optional<std::chrono::milliseconds>{175000ms});
+        unresolved->setRuntimeDuration(175000ms);
+        QCOMPARE(unresolved->effectiveDuration(), std::optional<std::chrono::milliseconds>{175000ms});
 
-        DatabaseTrack targetKnownDur(55, makeMeta(u"Restored Song"_s, {}, 200000ms), nullptr);
-        unresolved.replayBufferedCalls(targetKnownDur);
-        QCOMPARE(targetKnownDur.effectiveDuration(), std::optional<std::chrono::milliseconds>{200000ms});
+        auto targetUnknownDur = std::make_shared<DatabaseTrack>(55, makeMeta(u"Restored Song"_s), nullptr);
+        unresolved->replayBufferedCalls(*targetUnknownDur);
+        QCOMPARE(targetUnknownDur->effectiveDuration(), std::optional<std::chrono::milliseconds>{175000ms});
 
-        RadioTrack radioTarget(makeMeta(u"Radio"_s), std::nullopt, nullptr);
-        unresolved.replayBufferedCalls(radioTarget);
-        QVERIFY(!radioTarget.effectiveDuration().has_value());
+        auto targetKnownDur = std::make_shared<DatabaseTrack>(55, makeMeta(u"Restored Song"_s, {}, 200000ms), nullptr);
+        unresolved->replayBufferedCalls(*targetKnownDur);
+        QCOMPARE(targetKnownDur->effectiveDuration(), std::optional<std::chrono::milliseconds>{200000ms});
+
+        auto radioTarget = std::make_shared<RadioTrack>(makeMeta(u"Radio"_s), std::nullopt, nullptr);
+        unresolved->replayBufferedCalls(*radioTarget);
+        QVERIFY(!radioTarget->effectiveDuration().has_value());
     }
 
     void testPendingContainerTrackStates()
@@ -483,34 +500,41 @@ private Q_SLOTS:
             notifications += changes.size();
         });
 
-        PendingContainerTrack container(ElisaUtils::Album, u"Selected Ambient Works"_s, u"9"_s, {}, &notifier);
-        QCOMPARE(container.entryType(), ElisaUtils::Album);
-        QCOMPARE(container.state(), PendingContainerTrack::State::Loading);
-        QVERIFY(!container.isAvailable());
-        QVERIFY(!container.unavailableReason().isEmpty());
-        QCOMPARE(container.providerRestoreId(), u"9"_s);
-        QCOMPARE(container.displayTitle(), u"Selected Ambient Works"_s);
+        auto container = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"Selected Ambient Works"_s, u"9"_s, QUrl{}, &notifier);
+        QCOMPARE(container->entryType(), ElisaUtils::Album);
+        QCOMPARE(container->state(), PendingContainerTrack::State::Loading);
+        QVERIFY(!container->isAvailable());
+        QVERIFY(!container->unavailableReason().isEmpty());
+        QCOMPARE(container->providerRestoreId(), u"9"_s);
+        QCOMPARE(container->displayTitle(), u"Selected Ambient Works"_s);
 
-        const auto restore = container.toRestoreData();
+        const auto restore = container->toRestoreData();
         QCOMPARE(restore.providerRestoreId, u"9"_s);
         QCOMPARE(restore.title, u"Selected Ambient Works"_s);
         QCOMPARE(restore.entryType, ElisaUtils::Album);
 
-        const QString loadingReason = container.unavailableReason();
-        container.markEmpty();
-        QCOMPARE(container.state(), PendingContainerTrack::State::Empty);
-        QVERIFY(!container.isAvailable());
-        QVERIFY(container.unavailableReason() != loadingReason);
+        const QString loadingReason = container->unavailableReason();
+        container->markEmpty();
+        QCOMPARE(container->state(), PendingContainerTrack::State::Empty);
+        QVERIFY(!container->isAvailable());
+        const QString emptyReason = container->unavailableReason();
+        QVERIFY(emptyReason != loadingReason);
         QCOMPARE(notifications, 1);
 
         // Idempotent repeat
-        container.markEmpty();
+        container->markEmpty();
         QCOMPARE(notifications, 1);
 
-        container.markFailed(u"Read failed"_s);
-        QCOMPARE(container.state(), PendingContainerTrack::State::Failed);
-        QCOMPARE(container.unavailableReason(), u"Read failed"_s);
+        container->markFailed({});
+        QCOMPARE(container->state(), PendingContainerTrack::State::Failed);
+        QVERIFY(!container->unavailableReason().isEmpty());
+        QVERIFY(container->unavailableReason() != emptyReason);
         QCOMPARE(notifications, 2);
+
+        container->markFailed(u"Read failed"_s);
+        QCOMPARE(container->state(), PendingContainerTrack::State::Failed);
+        QCOMPARE(container->unavailableReason(), u"Read failed"_s);
+        QCOMPARE(notifications, 3);
     }
 
     void testLookupKeys()

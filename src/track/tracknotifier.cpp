@@ -16,7 +16,7 @@ TrackNotifier::TrackNotifier(QObject *parent)
 {
 }
 
-void TrackNotifier::notify(const Track *track, ChangedRoles roles)
+void TrackNotifier::notify(TrackPtr track, ChangedRoles roles)
 {
     if (!track) {
         return;
@@ -25,7 +25,7 @@ void TrackNotifier::notify(const Track *track, ChangedRoles roles)
     if (mBatchDepth > 0) {
         const auto it = std::ranges::find(mBatchedChanges, track, &TrackChange::track);
         if (it == mBatchedChanges.end()) {
-            mBatchedChanges.append(TrackChange{.track = track, .roles = std::move(roles)});
+            mBatchedChanges.append(TrackChange{.track = std::move(track), .roles = std::move(roles)});
             return;
         }
         if (it->roles.isEmpty()) {
@@ -43,7 +43,7 @@ void TrackNotifier::notify(const Track *track, ChangedRoles roles)
         return;
     }
 
-    Q_EMIT tracksChanged({TrackChange{.track = track, .roles = std::move(roles)}});
+    Q_EMIT tracksChanged({TrackChange{.track = std::move(track), .roles = std::move(roles)}});
 }
 
 void TrackNotifier::notifyReplaced(TrackPtr oldTrack, TrackPtr newTrack)
@@ -68,6 +68,9 @@ void TrackNotifier::beginBatch()
 void TrackNotifier::endBatch()
 {
     Q_ASSERT(mBatchDepth > 0);
+    if (mBatchDepth <= 0) {
+        return;
+    }
     if (--mBatchDepth > 0) {
         return;
     }

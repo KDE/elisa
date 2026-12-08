@@ -8,6 +8,7 @@
 
 #include "elisaLib_export.h"
 #include "track.h"
+#include "trackprovider.h"
 
 #include <QCoroTask>
 #include <QList>
@@ -29,6 +30,6 @@ public:
     [[nodiscard]] virtual TrackPtr trackForRestore(const TrackRestoreData &data) = 0;
 
     [[nodiscard]] virtual bool isContainerType(ElisaUtils::PlayListEntryType type) const = 0;
-    [[nodiscard]] virtual QCoro::Task<QList<TrackPtr>> expandContainer(TrackRestoreData container) = 0;
+    [[nodiscard]] virtual QCoro::Task<ExpansionResult> expandContainer(TrackRestoreData container) = 0;
     virtual void setActiveTrack(const TrackPtr &track) = 0;
 };

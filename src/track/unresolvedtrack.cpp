@@ -31,7 +31,7 @@ TrackRestoreData UnresolvedTrack::toRestoreData() const
 
 void UnresolvedTrack::setRuntimeDuration(std::chrono::milliseconds runtimeDuration)
 {
-    if (runtimeDuration <= std::chrono::milliseconds::zero()) {
+    if (runtimeDuration <= std::chrono::milliseconds{1} || runtimeDuration >= std::chrono::hours{24}) {
         return;
     }
     if (!mBufferedRuntimeDuration.has_value()) {

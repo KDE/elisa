@@ -124,6 +124,27 @@ void RadioTrack::adoptDatabaseIdentity(qulonglong databaseId, DataTypes::TrackDa
     setMetadata(std::move(metadata));
 }
 
+void RadioTrack::adoptFallbackMetadata(const DataTypes::TrackDataType &fallback)
+{
+    if (mDatabaseId.has_value() && *mDatabaseId != 0) {
+        return;
+    }
+
+    DataTypes::TrackDataType updatedMeta = metadata();
+    bool metaUpdated = false;
+    if (updatedMeta.title().isEmpty() && !fallback.title().isEmpty()) {
+        updatedMeta[DataTypes::TitleRole] = fallback.title();
+        metaUpdated = true;
+    }
+    if (updatedMeta.artist().isEmpty() && !fallback.artist().isEmpty()) {
+        updatedMeta[DataTypes::ArtistRole] = fallback.artist();
+        metaUpdated = true;
+    }
+    if (metaUpdated) {
+        setMetadata(std::move(updatedMeta));
+    }
+}
+
 std::optional<qulonglong> RadioTrack::databaseId() const
 {
     return mDatabaseId;

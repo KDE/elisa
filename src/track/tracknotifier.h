@@ -11,6 +11,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QScopeGuard>
 
 #include <memory>
 #include <utility>
@@ -47,13 +48,9 @@ public:
     void runBatched(Fn &&fn)
     {
         beginBatch();
-        struct Guard {
-            TrackNotifier *notifier;
-            ~Guard()
-            {
-                notifier->endBatch();
-            }
-        } guard{this};
+        const auto guard = qScopeGuard([this] {
+            endBatch();
+        });
         std::forward<Fn>(fn)();
     }
 

@@ -5,10 +5,10 @@
  */
 
 #include "track/abstracttrackresolver.h"
-#include "track/databasetrack.h"
-#include "track/filetrack.h"
+#include "track/database/databasetrack.h"
+#include "track/database/radiotrack.h"
+#include "track/file/filetrack.h"
 #include "track/pendingcontainertrack.h"
-#include "track/radiotrack.h"
 #include "track/track.h"
 #include "track/tracknotifier.h"
 #include "track/trackprovider.h"

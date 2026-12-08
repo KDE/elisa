@@ -6,11 +6,8 @@
 
 #pragma once
 
-#include "datatypes.h"
 #include "elisaLib_export.h"
-#include "elisautils.h"
 #include "track.h"
-#include "trackrestoredata.h"
 
 #include <QCoroTask>
 #include <QList>

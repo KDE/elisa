@@ -42,6 +42,7 @@ void UnresolvedTrack::setRuntimeDuration(std::chrono::milliseconds runtimeDurati
 
 void UnresolvedTrack::replayBufferedCalls(Track &target) const
 {
+    target.adoptFallbackMetadata(metadata());
     if (mBufferedRuntimeDuration.has_value()) {
         target.setRuntimeDuration(*mBufferedRuntimeDuration);
     }

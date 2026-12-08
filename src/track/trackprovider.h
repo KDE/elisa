@@ -68,12 +68,17 @@ public:
 
     [[nodiscard]] virtual TrackPtr tryResolveEntry(const DataTypes::EntryData &entry) = 0;
     [[nodiscard]] virtual TrackPtr tryResolveRestore(const TrackRestoreData &data) = 0;
+    [[nodiscard]] virtual std::optional<TrackLookupKey> deferredKeyForEntry(const DataTypes::EntryData &entry) const;
+    [[nodiscard]] virtual std::optional<TrackLookupKey> deferredKeyForRestore(const TrackRestoreData &data) const;
 
     [[nodiscard]] virtual QCoro::Task<TrackPtr> lookupTrack(TrackLookupKey key) = 0;
 
     [[nodiscard]] virtual bool isContainerType(ElisaUtils::PlayListEntryType type) const;
     [[nodiscard]] virtual QCoro::Task<QList<TrackPtr>> expandContainer(TrackRestoreData container);
     virtual void onActiveTrackChanged(const TrackPtr &track);
+
+Q_SIGNALS:
+    void tracksAvailable();
 
 protected:
     [[nodiscard]] TrackNotifier *notifier() const;

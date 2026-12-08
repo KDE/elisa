@@ -57,6 +57,18 @@ TrackProvider::TrackProvider(TrackNotifier *notifier, QObject *parent)
 
 TrackProvider::~TrackProvider() = default;
 
+std::optional<TrackLookupKey> TrackProvider::deferredKeyForEntry(const DataTypes::EntryData &entry) const
+{
+    Q_UNUSED(entry)
+    return std::nullopt;
+}
+
+std::optional<TrackLookupKey> TrackProvider::deferredKeyForRestore(const TrackRestoreData &data) const
+{
+    Q_UNUSED(data)
+    return std::nullopt;
+}
+
 bool TrackProvider::isContainerType(ElisaUtils::PlayListEntryType type) const
 {
     Q_UNUSED(type)

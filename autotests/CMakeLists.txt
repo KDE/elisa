@@ -125,6 +125,26 @@ set_target_properties(tracktest PROPERTIES
     CXX_STANDARD_REQUIRED ON
 )
 
+set(trackresolvertest_SOURCES
+    trackresolvertest.cpp
+    mockkiofuse.cpp
+)
+
+ecm_add_test(${trackresolvertest_SOURCES}
+    TEST_NAME "trackresolvertest"
+    LINK_LIBRARIES
+        Qt::Test elisaLib
+)
+set_target_properties(trackresolvertest PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+)
+# QCoro::waitFor uses try/catch(...) internally
+kde_target_enable_exceptions(trackresolvertest PRIVATE)
+if (Qt6DBus_FOUND)
+    target_link_libraries(trackresolvertest Qt::DBus)
+endif()
+
 set(datamodeltest_SOURCES
     datamodeltest.cpp
 )

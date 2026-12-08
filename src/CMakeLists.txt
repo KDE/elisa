@@ -46,17 +46,6 @@ set(elisaLib_SOURCES
     viewconfigurationdata.cpp
     localFileConfiguration/elisaconfigurationdialog.cpp
     playlistparser.cpp
-    track/trackrestoredata.cpp
-    track/trackutils.cpp
-    track/tracknotifier.cpp
-    track/track.cpp
-    track/databasetrack.cpp
-    track/filetrack.cpp
-    track/radiotrack.cpp
-    track/unresolvedtrack.cpp
-    track/pendingcontainertrack.cpp
-    track/trackprovider.cpp
-    track/abstracttrackresolver.cpp
 )
 
 set(elisaLib_INCLUDEDIRS
@@ -65,7 +54,6 @@ set(elisaLib_INCLUDEDIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/file
     ${CMAKE_CURRENT_SOURCE_DIR}/localFileConfiguration
     ${CMAKE_CURRENT_SOURCE_DIR}/models
-    ${CMAKE_CURRENT_SOURCE_DIR}/track
 )
 
 ecm_qt_declare_logging_category(elisaLib_SOURCES
@@ -229,11 +217,15 @@ set(elisaLib_SOURCES
     )
 
 add_library(elisaLib ${elisaLib_SOURCES})
-kde_target_enable_exceptions(elisaLib PUBLIC)
+add_subdirectory(track)
+
 target_link_libraries(elisaLib
     LINK_PUBLIC
     DragonMediaBackend::DragonMediaBackend QCoro6::Core Qt::Qml KF6::ConfigGui
     LINK_PRIVATE
+    elisaTrackCore
+    elisaTrackDatabase
+    elisaTrackFile
     Qt::Core Qt::Quick Qt::Sql Qt::Widgets Qt::Concurrent
     KF6::I18n KF6::CoreAddons
     KF6::ConfigCore
@@ -277,17 +269,6 @@ endif()
 
 set_source_files_properties(
     audiowrapper.cpp
-    track/trackrestoredata.cpp
-    track/trackutils.cpp
-    track/tracknotifier.cpp
-    track/track.cpp
-    track/databasetrack.cpp
-    track/filetrack.cpp
-    track/radiotrack.cpp
-    track/unresolvedtrack.cpp
-    track/pendingcontainertrack.cpp
-    track/trackprovider.cpp
-    track/abstracttrackresolver.cpp
     PROPERTIES
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED ON
@@ -315,7 +296,12 @@ else()
     install(TARGETS elisaLib ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 endif()
 
-target_include_directories(elisaLib PRIVATE ${elisaLib_INCLUDEDIRS})
+target_include_directories(elisaLib
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/track
+    PRIVATE
+        ${elisaLib_INCLUDEDIRS}
+)
 
 set_source_files_properties(windows/PlatformIntegration.qml PROPERTIES
     QT_RESOURCE_ALIAS qml/+windows/PlatformIntegration.qml

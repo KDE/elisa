@@ -178,6 +178,11 @@ void Track::notifyPlaybackError(Elisa::Error error)
     setAvailable(false, playbackErrorReason(error));
 }
 
+void Track::adoptFallbackMetadata(const DataTypes::TrackDataType &fallback)
+{
+    Q_UNUSED(fallback)
+}
+
 DataTypes::TrackDataType &Track::mutableMetadata()
 {
     return mMetadata;

@@ -54,6 +54,7 @@ public:
 
     virtual void setRuntimeDuration(std::chrono::milliseconds runtimeDuration);
     virtual void notifyPlaybackError(Elisa::Error error);
+    virtual void adoptFallbackMetadata(const DataTypes::TrackDataType &fallback);
 
 protected:
     Track(DataTypes::TrackDataType metadata, TrackNotifier *notifier = nullptr, bool available = true, QString unavailableReason = {});

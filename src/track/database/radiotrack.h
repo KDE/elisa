@@ -45,6 +45,7 @@ public:
     [[nodiscard]] std::optional<LiveStreamMetadata> liveStreamMetadata() const;
 
     void adoptDatabaseIdentity(qulonglong databaseId, DataTypes::TrackDataType metadata);
+    void adoptFallbackMetadata(const DataTypes::TrackDataType &fallback) override;
 
 private:
     friend class RadioTrackProvider;

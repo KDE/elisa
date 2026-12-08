@@ -48,13 +48,7 @@ bool FileTrack::canModifyMetadata() const
 
 ChangedRoles FileTrack::setMetadata(DataTypes::TrackDataType metadata)
 {
-    QUrl resourceUrl = metadata.resourceURI();
-    if (resourceUrl.isEmpty()) {
-        resourceUrl = this->metadata().resourceURI();
-        if (!resourceUrl.isEmpty()) {
-            metadata[DataTypes::ResourceRole] = resourceUrl;
-        }
-    }
+    const QUrl resourceUrl = metadata.resourceURI();
 
     const QString incomingTitle = metadata.title();
     const bool incomingIsPlaceholder = isPlaceholderForUrl(incomingTitle, resourceUrl);

@@ -33,10 +33,7 @@ FileTrackProvider::FileTrackProvider(TrackNotifier *notifier, QObject *parent)
 {
 }
 
-FileTrackProvider::~FileTrackProvider()
-{
-    *mAlive = false;
-}
+FileTrackProvider::~FileTrackProvider() = default;
 
 namespace
 {
@@ -53,78 +50,65 @@ QUrl nonStreamFileUrl(const DataTypes::EntryData &entry)
 }
 } // namespace
 
-TrackPtr FileTrackProvider::tryResolveEntry(const DataTypes::EntryData &entry)
+ResolveDecision FileTrackProvider::resolveEntry(const DataTypes::EntryData &entry)
 {
     const QUrl url = nonStreamFileUrl(entry);
     if (!url.isValid()) {
-        return nullptr;
+        return NotHandled{};
     }
 
-    if (auto existing = findCached(url)) {
-        return existing;
+    if (auto existing = mCache.find(url)) {
+        return TrackPtr{std::move(existing)};
     }
 
     // Local/schemeless URLs defer through TrackResolver so DatabaseTrackProvider gets first crack at indexed files.
     if (url.isLocalFile() || url.scheme().isEmpty()) {
-        return nullptr;
+        return DeferredLookup{.candidates = {TrackLookupKey{TrackUrlKey{.url = url}}}};
     }
 
     const QString titleHint = !entry.title.isEmpty() ? entry.title : entry.musicData[DataTypes::TitleRole].toString();
     auto track = createAndCache(url, titleHint);
     scanAsync(url, track, notifier());
-    return track;
+    return TrackPtr{std::move(track)};
 }
 
-TrackPtr FileTrackProvider::tryResolveRestore(const TrackRestoreData &data)
-{
-    Q_UNUSED(data)
-    return nullptr;
-}
-
-std::optional<TrackLookupKey> FileTrackProvider::deferredKeyForEntry(const DataTypes::EntryData &entry) const
-{
-    const QUrl url = nonStreamFileUrl(entry);
-    if (!url.isValid()) {
-        return std::nullopt;
-    }
-
-    return TrackLookupKey{TrackUrlKey{.url = url}};
-}
-
-std::optional<TrackLookupKey> FileTrackProvider::deferredKeyForRestore(const TrackRestoreData &data) const
+ResolveDecision FileTrackProvider::resolveRestore(const TrackRestoreData &data)
 {
     if (!data.resourceUrl.isValid() || ElisaUtils::isStreamUrl(data.resourceUrl)) {
-        return std::nullopt;
+        return NotHandled{};
     }
 
-    return TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}};
+    return DeferredLookup{.candidates = {TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}}}};
 }
 
-QCoro::Task<TrackPtr> FileTrackProvider::lookupTrack(TrackLookupKey key)
+QCoro::Task<LookupResult> FileTrackProvider::lookupTrack(TrackLookupKey key)
 {
     const auto *urlKey = std::get_if<TrackUrlKey>(&key);
     if (!urlKey || !urlKey->url.isValid() || ElisaUtils::isStreamUrl(urlKey->url)) {
-        co_return nullptr;
+        co_return std::unexpected(ResolveError::NotFound);
     }
 
     const QUrl url = urlKey->url;
-    if (auto existing = findCached(url)) {
-        co_return existing;
+    if (auto existing = mCache.find(url)) {
+        co_return TrackPtr{std::move(existing)};
     }
 
     QPointer<FileTrackProvider> self(this);
     auto scanned = co_await scanFileOnThreadPool(url);
-    if (!self || !scanned.isValid()) {
-        co_return nullptr;
+    if (!self) {
+        co_return std::unexpected(ResolveError::Cancelled);
+    }
+    if (!scanned.isValid()) {
+        co_return std::unexpected(ResolveError::NotFound);
     }
 
-    if (auto existing = self->findCached(url)) {
-        co_return existing;
+    if (auto existing = self->mCache.find(url)) {
+        co_return TrackPtr{std::move(existing)};
     }
 
     auto track = self->createAndCache(url, scanned.title());
     track->setMetadata(std::move(scanned));
-    co_return track;
+    co_return TrackPtr{std::move(track)};
 }
 
 QCoro::Task<void> FileTrackProvider::scanAsync(QUrl url, std::weak_ptr<FileTrack> weakTrack, TrackNotifier *notifier)
@@ -155,38 +139,12 @@ QCoro::Task<void> FileTrackProvider::scanAsync(QUrl url, std::weak_ptr<FileTrack
 
 int FileTrackProvider::cachedFileCount() const
 {
-    int count = 0;
-    for (const auto &weakTrack : mCache) {
-        if (!weakTrack.expired()) {
-            ++count;
-        }
-    }
-    return count;
-}
-
-std::shared_ptr<FileTrack> FileTrackProvider::findCached(const QUrl &url)
-{
-    const auto it = mCache.constFind(url);
-    if (it == mCache.cend()) {
-        return nullptr;
-    }
-    if (auto existing = it->lock()) {
-        return existing;
-    }
-    mCache.erase(it);
-    return nullptr;
+    return mCache.liveCount();
 }
 
 std::shared_ptr<FileTrack> FileTrackProvider::createAndCache(const QUrl &url, const QString &titleHint)
 {
-    auto track = std::shared_ptr<FileTrack>(new FileTrack(url, titleHint, notifier()), [alive = mAlive, this, url](FileTrack *ptr) {
-        if (*alive) {
-            if (const auto it = mCache.constFind(url); it != mCache.cend() && it->expired()) {
-                mCache.erase(it);
-            }
-        }
-        delete ptr;
-    });
+    auto track = std::make_shared<FileTrack>(url, titleHint, notifier());
     mCache.insert(url, track);
     return track;
 }

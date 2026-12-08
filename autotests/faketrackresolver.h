@@ -61,10 +61,10 @@ public:
         return type == ElisaUtils::Album || type == ElisaUtils::Artist || type == ElisaUtils::Genre;
     }
 
-    [[nodiscard]] QCoro::Task<QList<TrackPtr>> expandContainer(TrackRestoreData container) override
+    [[nodiscard]] QCoro::Task<ExpansionResult> expandContainer(TrackRestoreData container) override
     {
         Q_UNUSED(container)
-        auto promise = std::make_shared<QPromise<QList<TrackPtr>>>();
+        auto promise = std::make_shared<QPromise<ExpansionResult>>();
         auto future = promise->future();
         promise->start();
         mPendingContainers.append(std::move(promise));
@@ -74,7 +74,14 @@ public:
     void completeContainer(int index, QList<TrackPtr> tracks)
     {
         auto promise = mPendingContainers.takeAt(index);
-        promise->addResult(std::move(tracks));
+        promise->addResult(ExpansionResult{std::move(tracks)});
+        promise->finish();
+    }
+
+    void failContainer(int index, ResolveError error)
+    {
+        auto promise = mPendingContainers.takeAt(index);
+        promise->addResult(std::unexpected(error));
         promise->finish();
     }
 
@@ -90,5 +97,5 @@ public:
 
 private:
     mutable TrackNotifier mNotifier;
-    QList<std::shared_ptr<QPromise<QList<TrackPtr>>>> mPendingContainers;
+    QList<std::shared_ptr<QPromise<ExpansionResult>>> mPendingContainers;
 };

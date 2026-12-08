@@ -23,21 +23,26 @@ using namespace Qt::Literals::StringLiterals;
 
 namespace
 {
+template<class... Ts>
+struct Overloaded : Ts... {
+    using Ts::operator()...;
+};
+
 QString providerRestoreIdForKey(const TrackLookupKey &key)
 {
     const auto *idKey = std::get_if<TrackProviderIdKey>(&key);
     if (!idKey) {
         return {};
     }
-    return std::visit(
-        [](const auto &value) -> QString {
-            if constexpr (std::is_same_v<std::decay_t<decltype(value)>, qulonglong>) {
-                return value != 0 ? QString::number(value) : QString{};
-            } else {
-                return value;
-            }
-        },
-        idKey->providerRestoreId);
+    return std::visit(Overloaded{
+                          [](qulonglong value) -> QString {
+                              return value != 0 ? QString::number(value) : QString{};
+                          },
+                          [](const QString &value) -> QString {
+                              return value;
+                          },
+                      },
+                      idKey->providerRestoreId);
 }
 
 DataTypes::TrackDataType fallbackMetadataFromRestore(const TrackRestoreData &data)
@@ -71,20 +76,20 @@ bool hasAnyLiveTrack(const QList<std::weak_ptr<UnresolvedTrack>> &list)
     });
 }
 
-QUrl firstLiveFallbackUrl(const QList<std::weak_ptr<UnresolvedTrack>> &list)
+void appendUniqueCandidates(QList<TrackLookupKey> &target, const QList<TrackLookupKey> &incoming)
 {
-    for (const auto &weakTrack : list) {
-        if (const auto live = weakTrack.lock(); live && live->metadata().resourceURI().isValid()) {
-            return live->metadata().resourceURI();
+    for (const auto &candidate : incoming) {
+        if (!target.contains(candidate)) {
+            target.append(candidate);
         }
     }
-    return {};
 }
 } // namespace
 
 TrackResolver::TrackResolver(QObject *parent)
     : AbstractTrackResolver(parent)
 {
+    connect(&mNotifier, &TrackNotifier::tracksReplaced, this, &TrackResolver::onTracksReplaced);
 }
 
 TrackResolver::~TrackResolver() = default;
@@ -100,9 +105,24 @@ TrackPtr TrackResolver::trackForEntry(const DataTypes::EntryData &entry)
         return nullptr;
     }
 
-    for (TrackProvider *provider : std::as_const(mProviders)) {
-        if (auto resolved = provider->tryResolveEntry(entry)) {
-            return resolved;
+    QList<TrackLookupKey> deferredCandidates;
+    for (const auto &provider : std::as_const(mProviders)) {
+        if (!provider) {
+            continue;
+        }
+        TrackPtr immediate;
+        std::visit(Overloaded{
+                       [](NotHandled) { },
+                       [&immediate](TrackPtr resolved) {
+                           immediate = std::move(resolved);
+                       },
+                       [&deferredCandidates](const DeferredLookup &deferred) {
+                           appendUniqueCandidates(deferredCandidates, deferred.candidates);
+                       },
+                   },
+                   provider->resolveEntry(entry));
+        if (immediate) {
+            return immediate;
         }
     }
 
@@ -110,12 +130,11 @@ TrackPtr TrackResolver::trackForEntry(const DataTypes::EntryData &entry)
     const ElisaUtils::PlayListEntryType entryType =
         entry.musicData.hasElementType() ? entry.musicData.elementType() : (url.isValid() ? ElisaUtils::FileName : ElisaUtils::Unknown);
 
-    for (const TrackProvider *provider : std::as_const(mProviders)) {
-        if (const auto key = provider->deferredKeyForEntry(entry); key.has_value()) {
-            auto unresolved = std::make_shared<UnresolvedTrack>(trackDataFromEntry(entry), entryType, providerRestoreIdForKey(*key), &mNotifier);
-            enqueuePending(*key, unresolved);
-            return unresolved;
-        }
+    if (!deferredCandidates.isEmpty()) {
+        auto unresolved =
+            std::make_shared<UnresolvedTrack>(trackDataFromEntry(entry), entryType, providerRestoreIdForKey(deferredCandidates.first()), &mNotifier);
+        enqueuePending(std::move(deferredCandidates), unresolved);
+        return unresolved;
     }
 
     auto unresolved = std::make_shared<UnresolvedTrack>(trackDataFromEntry(entry), entryType, QString{}, &mNotifier);
@@ -129,19 +148,32 @@ TrackPtr TrackResolver::trackForRestore(const TrackRestoreData &data)
         return std::make_shared<PendingContainerTrack>(data.entryType, data.title, data.providerRestoreId, data.resourceUrl, &mNotifier);
     }
 
-    for (TrackProvider *provider : std::as_const(mProviders)) {
-        if (auto resolved = provider->tryResolveRestore(data)) {
-            return resolved;
+    QList<TrackLookupKey> deferredCandidates;
+    for (const auto &provider : std::as_const(mProviders)) {
+        if (!provider) {
+            continue;
+        }
+        TrackPtr immediate;
+        std::visit(Overloaded{
+                       [](NotHandled) { },
+                       [&immediate](TrackPtr resolved) {
+                           immediate = std::move(resolved);
+                       },
+                       [&deferredCandidates](const DeferredLookup &deferred) {
+                           appendUniqueCandidates(deferredCandidates, deferred.candidates);
+                       },
+                   },
+                   provider->resolveRestore(data));
+        if (immediate) {
+            return immediate;
         }
     }
 
     auto unresolved = std::make_shared<UnresolvedTrack>(fallbackMetadataFromRestore(data), data.entryType, data.providerRestoreId, &mNotifier);
 
-    for (const TrackProvider *provider : std::as_const(mProviders)) {
-        if (const auto key = provider->deferredKeyForRestore(data); key.has_value()) {
-            enqueuePending(*key, unresolved);
-            return unresolved;
-        }
+    if (!deferredCandidates.isEmpty()) {
+        enqueuePending(std::move(deferredCandidates), unresolved);
+        return unresolved;
     }
 
     unresolved->setAvailable(false, i18nc("@info:status", "Track not found"));
@@ -150,49 +182,57 @@ TrackPtr TrackResolver::trackForRestore(const TrackRestoreData &data)
 
 bool TrackResolver::isContainerType(ElisaUtils::PlayListEntryType type) const
 {
-    return std::ranges::any_of(mProviders, [type](const TrackProvider *provider) {
-        return provider->isContainerType(type);
+    return std::ranges::any_of(mProviders, [type](const QPointer<TrackProvider> &provider) {
+        return provider && provider->isContainerType(type);
     });
 }
 
-QCoro::Task<QList<TrackPtr>> TrackResolver::expandContainer(TrackRestoreData container)
+QCoro::Task<ExpansionResult> TrackResolver::expandContainer(TrackRestoreData container)
 {
     QPointer<TrackResolver> self(this);
     const auto providers = mProviders;
 
-    for (TrackProvider *provider : providers) {
-        QPointer<TrackProvider> guardedProvider(provider);
-        if (!guardedProvider || !guardedProvider->isContainerType(container.entryType)) {
+    for (const auto &provider : providers) {
+        if (!provider || !provider->isContainerType(container.entryType)) {
             continue;
         }
-        auto tracks = co_await guardedProvider->expandContainer(container);
+        auto result = co_await provider->expandContainer(container);
         if (!self) {
-            co_return {};
+            co_return std::unexpected(ResolveError::Cancelled);
         }
-        if (!tracks.isEmpty()) {
-            co_return tracks;
-        }
+        co_return result;
     }
 
-    co_return {};
+    co_return std::unexpected(ResolveError::NotFound);
 }
 
 void TrackResolver::setActiveTrack(const TrackPtr &track)
 {
     mActiveTrack = track;
-    for (TrackProvider *provider : std::as_const(mProviders)) {
-        provider->onActiveTrackChanged(track);
+    for (const auto &provider : std::as_const(mProviders)) {
+        if (provider) {
+            provider->onActiveTrackChanged(track);
+        }
     }
 }
 
 void TrackResolver::registerProvider(TrackProvider *provider)
 {
-    if (!provider || mProviders.contains(provider)) {
+    if (!provider) {
         return;
     }
-    mProviders.append(provider);
-    connect(provider, &TrackProvider::tracksAvailable, this, [this, provider]() {
-        recheckPendingWithProvider(provider);
+    mProviders.removeIf([](const QPointer<TrackProvider> &entry) {
+        return entry.isNull();
+    });
+    if (std::ranges::any_of(mProviders, [provider](const QPointer<TrackProvider> &entry) {
+            return entry.data() == provider;
+        })) {
+        return;
+    }
+    QPointer<TrackProvider> guarded(provider);
+    mProviders.append(guarded);
+    connect(provider, &TrackProvider::tracksAvailable, this, [this, guarded]() {
+        recheckPendingWithProvider(guarded);
     });
 }
 
@@ -221,48 +261,59 @@ int TrackResolver::pendingKeyCount() const
     return mPendingByKey.size();
 }
 
-void TrackResolver::enqueuePending(const TrackLookupKey &key, const std::shared_ptr<UnresolvedTrack> &unresolved)
+void TrackResolver::enqueuePending(QList<TrackLookupKey> candidates, const std::shared_ptr<UnresolvedTrack> &unresolved)
 {
-    auto &waiting = mPendingByKey[key].waiting;
-    waiting.removeIf([](const std::weak_ptr<UnresolvedTrack> &weakTrack) {
+    if (candidates.isEmpty()) {
+        return;
+    }
+    const TrackLookupKey primaryKey = candidates.first();
+    auto &entry = mPendingByKey[primaryKey];
+    appendUniqueCandidates(entry.candidates, candidates);
+    entry.waiting.removeIf([](const std::weak_ptr<UnresolvedTrack> &weakTrack) {
         return weakTrack.expired();
     });
-    waiting.append(unresolved);
-    startResolvePending(key);
+    entry.waiting.append(unresolved);
+    startResolvePending(primaryKey);
 }
 
-void TrackResolver::startResolvePending(const TrackLookupKey &key)
+void TrackResolver::startResolvePending(const TrackLookupKey &primaryKey)
 {
-    const auto it = mPendingByKey.find(key);
-    if (it == mPendingByKey.end() || it->inFlight) {
+    const auto it = mPendingByKey.find(primaryKey);
+    if (it == mPendingByKey.end() || it->inFlight || it->candidates.isEmpty()) {
         return;
     }
     it->inFlight = true;
     QMetaObject::invokeMethod(
         this,
-        [this, key]() {
-            if (!mPendingByKey.contains(key)) {
+        [this, primaryKey]() {
+            const auto it = mPendingByKey.find(primaryKey);
+            if (it == mPendingByKey.end() || it->candidates.isEmpty()) {
                 return;
             }
-            resolvePendingAsync(key);
+            resolvePendingAsync(primaryKey, it->candidates);
         },
         Qt::QueuedConnection);
 }
 
-QCoro::Task<void> TrackResolver::resolvePendingAsync(TrackLookupKey key)
+QCoro::Task<void> TrackResolver::resolvePendingAsync(TrackLookupKey primaryKey, QList<TrackLookupKey> candidates)
 {
-    QPointer<TrackResolver> self(this);
+    QPointer self(this);
     const auto providers = mProviders;
     TrackPtr resolved;
 
-    for (TrackProvider *provider : providers) {
-        QPointer<TrackProvider> guardedProvider(provider);
-        if (!guardedProvider) {
-            continue;
-        }
-        resolved = co_await guardedProvider->lookupTrack(key);
-        if (!self) {
-            co_return;
+    for (const auto &candidate : candidates) {
+        for (const auto &provider : providers) {
+            if (!provider) {
+                continue;
+            }
+            auto result = co_await provider->lookupTrack(candidate);
+            if (!self) {
+                co_return;
+            }
+            if (result.has_value() && *result) {
+                resolved = std::move(*result);
+                break;
+            }
         }
         if (resolved) {
             break;
@@ -270,7 +321,7 @@ QCoro::Task<void> TrackResolver::resolvePendingAsync(TrackLookupKey key)
     }
 
     if (resolved) {
-        const auto entry = self->mPendingByKey.take(key);
+        const auto entry = self->mPendingByKey.take(primaryKey);
         if (hasAnyLiveTrack(entry.waiting)) {
             self->mNotifier.runBatched([&]() {
                 self->replaceWaitingTracks(entry.waiting, resolved);
@@ -279,7 +330,7 @@ QCoro::Task<void> TrackResolver::resolvePendingAsync(TrackLookupKey key)
         co_return;
     }
 
-    const auto it = self->mPendingByKey.find(key);
+    const auto it = self->mPendingByKey.find(primaryKey);
     if (it == self->mPendingByKey.end()) {
         co_return;
     }
@@ -303,7 +354,7 @@ QCoro::Task<void> TrackResolver::resolvePendingAsync(TrackLookupKey key)
     });
 }
 
-QCoro::Task<void> TrackResolver::recheckPendingWithProvider(TrackProvider *provider)
+QCoro::Task<void> TrackResolver::recheckPendingWithProvider(QPointer<TrackProvider> provider)
 {
     prunePending();
     if (mPendingByKey.isEmpty() || !provider) {
@@ -311,36 +362,36 @@ QCoro::Task<void> TrackResolver::recheckPendingWithProvider(TrackProvider *provi
     }
 
     QPointer<TrackResolver> self(this);
-    QPointer<TrackProvider> guardedProvider(provider);
     const auto keys = mPendingByKey.keys();
 
     QList<std::pair<TrackLookupKey, TrackPtr>> resolvedBatch;
-    for (const auto &key : keys) {
-        if (!self || !guardedProvider) {
+    for (const auto &primaryKey : keys) {
+        if (!self || !provider) {
             co_return;
         }
-        if (!self->mPendingByKey.contains(key)) {
+        const auto it = self->mPendingByKey.constFind(primaryKey);
+        if (it == self->mPendingByKey.cend()) {
             continue;
         }
+        const auto candidates = it->candidates;
 
-        TrackPtr resolved = co_await guardedProvider->lookupTrack(key);
-        if (!self || !guardedProvider) {
-            co_return;
-        }
-
-        if (!resolved && std::holds_alternative<TrackProviderIdKey>(key)) {
-            if (const auto it = self->mPendingByKey.constFind(key); it != self->mPendingByKey.cend()) {
-                if (const QUrl fallbackUrl = firstLiveFallbackUrl(it->waiting); fallbackUrl.isValid()) {
-                    resolved = co_await guardedProvider->lookupTrack(TrackUrlKey{.url = fallbackUrl});
-                    if (!self || !guardedProvider) {
-                        co_return;
-                    }
-                }
+        TrackPtr resolved;
+        for (const auto &candidate : candidates) {
+            if (!self || !provider) {
+                co_return;
+            }
+            auto result = co_await provider->lookupTrack(candidate);
+            if (!self || !provider) {
+                co_return;
+            }
+            if (result.has_value() && *result) {
+                resolved = std::move(*result);
+                break;
             }
         }
 
         if (resolved) {
-            resolvedBatch.append({key, std::move(resolved)});
+            resolvedBatch.append({primaryKey, std::move(resolved)});
         }
     }
 
@@ -349,8 +400,8 @@ QCoro::Task<void> TrackResolver::recheckPendingWithProvider(TrackProvider *provi
     }
 
     self->mNotifier.runBatched([&]() {
-        for (const auto &[key, resolved] : resolvedBatch) {
-            const auto entry = self->mPendingByKey.take(key);
+        for (const auto &[primaryKey, resolved] : resolvedBatch) {
+            const auto entry = self->mPendingByKey.take(primaryKey);
             if (hasAnyLiveTrack(entry.waiting)) {
                 self->replaceWaitingTracks(entry.waiting, resolved);
             }
@@ -360,9 +411,6 @@ QCoro::Task<void> TrackResolver::recheckPendingWithProvider(TrackProvider *provi
 
 void TrackResolver::replaceWaitingTracks(const QList<std::weak_ptr<UnresolvedTrack>> &waiting, const TrackPtr &resolved)
 {
-    bool replaceActive = false;
-    const auto currentActive = mActiveTrack.lock();
-
     for (const auto &weakUnresolved : waiting) {
         auto unresolved = weakUnresolved.lock();
         if (!unresolved) {
@@ -370,14 +418,21 @@ void TrackResolver::replaceWaitingTracks(const QList<std::weak_ptr<UnresolvedTra
         }
 
         unresolved->replayBufferedCalls(*resolved);
-        if (currentActive && currentActive == unresolved) {
-            replaceActive = true;
-        }
         mNotifier.notifyReplaced(std::move(unresolved), resolved);
     }
+}
 
-    if (replaceActive) {
-        setActiveTrack(resolved);
+void TrackResolver::onTracksReplaced(const QList<TrackReplacement> &replacements)
+{
+    const auto currentActive = mActiveTrack.lock();
+    if (!currentActive) {
+        return;
+    }
+    for (const auto &replacement : replacements) {
+        if (replacement.oldTrack == currentActive && replacement.newTrack) {
+            setActiveTrack(replacement.newTrack);
+            return;
+        }
     }
 }
 

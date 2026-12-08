@@ -23,15 +23,13 @@ RadioTrackProvider::RadioTrackProvider(DatabaseTrackBridge *bridge, TrackNotifie
         connect(mBridge, &DatabaseTrackBridge::radioAdded, this, &RadioTrackProvider::onRadioAdded);
         connect(mBridge, &DatabaseTrackBridge::radioModified, this, &RadioTrackProvider::onRadioModified);
         connect(mBridge, &DatabaseTrackBridge::radioRemoved, this, &RadioTrackProvider::onRadioRemoved);
+        connect(mBridge, &DatabaseTrackBridge::cleanedDatabase, this, &RadioTrackProvider::onCleanedDatabase);
     }
 }
 
-RadioTrackProvider::~RadioTrackProvider()
-{
-    *mAlive = false;
-}
+RadioTrackProvider::~RadioTrackProvider() = default;
 
-TrackPtr RadioTrackProvider::tryResolveEntry(const DataTypes::EntryData &entry)
+ResolveDecision RadioTrackProvider::resolveEntry(const DataTypes::EntryData &entry)
 {
     const QUrl url = entry.url.isValid() ? entry.url : entry.musicData[DataTypes::ResourceRole].toUrl();
     const qulonglong id = entry.musicData.databaseId();
@@ -39,88 +37,91 @@ TrackPtr RadioTrackProvider::tryResolveEntry(const DataTypes::EntryData &entry)
     const bool implicitStream = !entry.musicData.hasElementType() && id == 0 && url.isValid() && ElisaUtils::isStreamUrl(url);
 
     if (!explicitRadio && !implicitStream) {
-        return nullptr;
+        return NotHandled{};
     }
 
     if (id != 0) {
-        if (!url.isValid()) {
-            return nullptr;
+        if (url.isValid()) {
+            return TrackPtr{cachedOrNewById(id, trackDataFromEntry(entry))};
         }
-        return cachedOrNewById(id, trackDataFromEntry(entry));
+        if (const auto key = DatabaseTrackUtils::databaseIdKeyForEntry(entry, ElisaUtils::Radio); key.has_value()) {
+            return DeferredLookup{.candidates = {*key}};
+        }
+        return NotHandled{};
     }
 
     if (!url.isValid()) {
-        return nullptr;
+        return NotHandled{};
     }
 
-    return cachedOrNewAdHoc(url, trackDataFromEntry(entry), true);
+    return TrackPtr{cachedOrNewAdHoc(url, trackDataFromEntry(entry), true)};
 }
 
-TrackPtr RadioTrackProvider::tryResolveRestore(const TrackRestoreData &data)
+ResolveDecision RadioTrackProvider::resolveRestore(const TrackRestoreData &data)
 {
-    Q_UNUSED(data)
-    return nullptr;
-}
-
-std::optional<TrackLookupKey> RadioTrackProvider::deferredKeyForEntry(const DataTypes::EntryData &entry) const
-{
-    return DatabaseTrackUtils::databaseIdKeyForEntry(entry, ElisaUtils::Radio);
-}
-
-std::optional<TrackLookupKey> RadioTrackProvider::deferredKeyForRestore(const TrackRestoreData &data) const
-{
+    QList<TrackLookupKey> candidates;
     if (data.entryType == ElisaUtils::Radio) {
         if (const auto idKey = DatabaseTrackUtils::numericProviderIdKey(ElisaUtils::Radio, data.providerRestoreId); idKey.has_value()) {
-            return idKey;
+            candidates.append(*idKey);
         }
     }
 
     if (data.resourceUrl.isValid() && ElisaUtils::isStreamUrl(data.resourceUrl)) {
-        return TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}};
+        candidates.append(TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}});
     }
 
-    return std::nullopt;
+    if (!candidates.isEmpty()) {
+        return DeferredLookup{.candidates = std::move(candidates)};
+    }
+
+    return NotHandled{};
 }
 
-QCoro::Task<TrackPtr> RadioTrackProvider::lookupTrack(TrackLookupKey key)
+QCoro::Task<LookupResult> RadioTrackProvider::lookupTrack(TrackLookupKey key)
 {
     QPointer<RadioTrackProvider> self(this);
 
     if (const auto *idKey = std::get_if<TrackProviderIdKey>(&key)) {
-        if (idKey->entryType != ElisaUtils::Radio || !mBridge) {
-            co_return nullptr;
+        if (idKey->entryType != ElisaUtils::Radio) {
+            co_return std::unexpected(ResolveError::NotFound);
+        }
+        if (!mBridge) {
+            co_return std::unexpected(ResolveError::TemporarilyUnavailable);
         }
         const qulonglong id = DatabaseTrackUtils::parseNumericRestoreId(idKey->providerRestoreId);
         if (id == 0) {
-            co_return nullptr;
+            co_return std::unexpected(ResolveError::NotFound);
         }
         auto data = co_await mBridge->lookupRadioById(id);
-        if (!self || !data.has_value()) {
-            co_return nullptr;
+        if (!self) {
+            co_return std::unexpected(ResolveError::Cancelled);
+        }
+        if (!data.has_value()) {
+            co_return std::unexpected(data.error());
         }
         const qulonglong resolvedId = data->databaseId() != 0 ? data->databaseId() : id;
-        co_return self->cachedOrNewById(resolvedId, std::move(*data));
+        co_return TrackPtr{self->cachedOrNewById(resolvedId, std::move(*data))};
     }
 
     if (const auto *urlKey = std::get_if<TrackUrlKey>(&key)) {
         if (!urlKey->url.isValid() || !ElisaUtils::isStreamUrl(urlKey->url)) {
-            co_return nullptr;
+            co_return std::unexpected(ResolveError::NotFound);
         }
         if (mBridge) {
             auto data = co_await mBridge->lookupRadioByUrl(urlKey->url);
             if (!self) {
-                co_return nullptr;
+                co_return std::unexpected(ResolveError::Cancelled);
             }
             if (data.has_value() && data->databaseId() != 0) {
-                co_return self->cachedOrNewById(data->databaseId(), std::move(*data));
+                co_return TrackPtr{self->cachedOrNewById(data->databaseId(), std::move(*data))};
             }
         }
         DataTypes::TrackDataType meta;
         meta[DataTypes::ResourceRole] = urlKey->url;
-        co_return self->cachedOrNewAdHoc(urlKey->url, std::move(meta), false);
+        co_return TrackPtr{self->cachedOrNewAdHoc(urlKey->url, std::move(meta), false)};
     }
 
-    co_return nullptr;
+    co_return std::unexpected(ResolveError::NotFound);
 }
 
 void RadioTrackProvider::onActiveTrackChanged(const TrackPtr &track)
@@ -138,13 +139,13 @@ std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewById(qulonglong id, D
         return nullptr;
     }
 
-    if (auto existing = findCachedById(id)) {
+    if (auto existing = mCacheById.find(id)) {
         return existing;
     }
 
     const QUrl url = metadata.resourceURI();
     if (url.isValid()) {
-        if (auto adhoc = findCachedByUrl(url); adhoc && !adhoc->databaseId().has_value()) {
+        if (auto adhoc = mCacheByUrl.find(url); adhoc && !adhoc->databaseId().has_value()) {
             auto upgrade = [&]() {
                 adhoc->adoptDatabaseIdentity(id, std::move(metadata));
                 adhoc->setAvailable(true);
@@ -159,7 +160,7 @@ std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewById(qulonglong id, D
         }
     }
 
-    auto track = makeManagedRadio(std::move(metadata), id);
+    auto track = std::make_shared<RadioTrack>(std::move(metadata), id, notifier());
     mCacheById.insert(id, track);
     if (url.isValid()) {
         mCacheByUrl.insert(url, track);
@@ -169,24 +170,12 @@ std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewById(qulonglong id, D
 
 int RadioTrackProvider::cachedRadioByIdCount() const
 {
-    int count = 0;
-    for (const auto &weakTrack : mCacheById) {
-        if (!weakTrack.expired()) {
-            ++count;
-        }
-    }
-    return count;
+    return mCacheById.liveCount();
 }
 
 int RadioTrackProvider::cachedRadioByUrlCount() const
 {
-    int count = 0;
-    for (const auto &weakTrack : mCacheByUrl) {
-        if (!weakTrack.expired()) {
-            ++count;
-        }
-    }
-    return count;
+    return mCacheByUrl.liveCount();
 }
 
 void RadioTrackProvider::onLiveStreamMetadataChanged(const QString &title, const QString &artist)
@@ -203,7 +192,7 @@ void RadioTrackProvider::onRadioAdded(const DataTypes::TrackDataType &radio)
         return;
     }
 
-    if (auto existing = findCachedById(id)) {
+    if (auto existing = mCacheById.find(id)) {
         auto applyUpdate = [&]() {
             existing->setMetadata(radio);
             existing->setAvailable(true);
@@ -218,7 +207,7 @@ void RadioTrackProvider::onRadioAdded(const DataTypes::TrackDataType &radio)
             mCacheByUrl.insert(url, existing);
         }
     } else if (const QUrl url = radio.resourceURI(); url.isValid()) {
-        if (auto adhoc = findCachedByUrl(url); adhoc && !adhoc->databaseId().has_value()) {
+        if (auto adhoc = mCacheByUrl.find(url); adhoc && !adhoc->databaseId().has_value()) {
             auto adopt = [&]() {
                 adhoc->adoptDatabaseIdentity(id, radio);
                 adhoc->setAvailable(true);
@@ -242,13 +231,11 @@ void RadioTrackProvider::onRadioModified(const DataTypes::TrackDataType &radio)
         return;
     }
 
-    if (auto existing = findCachedById(id)) {
+    if (auto existing = mCacheById.find(id)) {
         const QUrl oldUrl = existing->metadata().resourceURI();
         const QUrl newUrl = radio.resourceURI();
         if (oldUrl != newUrl && oldUrl.isValid()) {
-            if (const auto it = mCacheByUrl.constFind(oldUrl); it != mCacheByUrl.cend() && it->lock() == existing) {
-                mCacheByUrl.erase(it);
-            }
+            mCacheByUrl.eraseIfMatches(oldUrl, existing);
         }
         auto applyUpdate = [&]() {
             existing->setMetadata(radio);
@@ -267,40 +254,33 @@ void RadioTrackProvider::onRadioModified(const DataTypes::TrackDataType &radio)
 
 void RadioTrackProvider::onRadioRemoved(qulonglong id)
 {
-    if (auto existing = findCachedById(id)) {
+    if (auto existing = mCacheById.find(id)) {
         existing->setAvailable(false, i18nc("@info:status", "Radio station removed from library"));
     }
 }
 
-std::shared_ptr<RadioTrack> RadioTrackProvider::findCachedById(qulonglong id)
+void RadioTrackProvider::onCleanedDatabase()
 {
-    const auto it = mCacheById.constFind(id);
-    if (it == mCacheById.cend()) {
-        return nullptr;
+    if (mCacheById.isEmpty()) {
+        return;
     }
-    if (auto existing = it->lock()) {
-        return existing;
-    }
-    mCacheById.erase(it);
-    return nullptr;
-}
 
-std::shared_ptr<RadioTrack> RadioTrackProvider::findCachedByUrl(const QUrl &url)
-{
-    const auto it = mCacheByUrl.constFind(url);
-    if (it == mCacheByUrl.cend()) {
-        return nullptr;
+    auto markAllUnavailable = [&]() {
+        mCacheById.forEachLive([](const std::shared_ptr<RadioTrack> &radio) {
+            radio->setAvailable(false, i18nc("@info:status", "Radio station removed from library"));
+        });
+    };
+
+    if (notifier()) {
+        notifier()->runBatched(markAllUnavailable);
+    } else {
+        markAllUnavailable();
     }
-    if (auto existing = it->lock()) {
-        return existing;
-    }
-    mCacheByUrl.erase(it);
-    return nullptr;
 }
 
 std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewAdHoc(const QUrl &url, DataTypes::TrackDataType metadata, bool lookupSavedIdentity)
 {
-    if (auto existing = findCachedByUrl(url)) {
+    if (auto existing = mCacheByUrl.find(url)) {
         return existing;
     }
 
@@ -308,7 +288,7 @@ std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewAdHoc(const QUrl &url
         metadata[DataTypes::ResourceRole] = url;
     }
 
-    auto track = makeManagedRadio(std::move(metadata), std::nullopt);
+    auto track = std::make_shared<RadioTrack>(std::move(metadata), std::nullopt, notifier());
     mCacheByUrl.insert(url, track);
 
     if (lookupSavedIdentity && mBridge) {
@@ -316,26 +296,6 @@ std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewAdHoc(const QUrl &url
     }
 
     return track;
-}
-
-std::shared_ptr<RadioTrack> RadioTrackProvider::makeManagedRadio(DataTypes::TrackDataType metadata, std::optional<qulonglong> databaseId)
-{
-    return std::shared_ptr<RadioTrack>(new RadioTrack(std::move(metadata), databaseId, notifier()), [alive = mAlive, this](RadioTrack *ptr) {
-        if (*alive) {
-            if (const auto id = ptr->databaseId(); id.has_value()) {
-                if (const auto it = mCacheById.constFind(*id); it != mCacheById.cend() && it->expired()) {
-                    mCacheById.erase(it);
-                }
-            }
-            const QUrl url = ptr->metadata().resourceURI();
-            if (url.isValid()) {
-                if (const auto it = mCacheByUrl.constFind(url); it != mCacheByUrl.cend() && it->expired()) {
-                    mCacheByUrl.erase(it);
-                }
-            }
-        }
-        delete ptr;
-    });
 }
 
 QCoro::Task<void> RadioTrackProvider::tryAdoptSavedRadioAsync(QUrl url, std::weak_ptr<RadioTrack> weakTrack)
@@ -360,7 +320,7 @@ QCoro::Task<void> RadioTrackProvider::tryAdoptSavedRadioAsync(QUrl url, std::wea
         co_return;
     }
 
-    if (auto existingById = self->findCachedById(radioId); existingById && existingById != track) {
+    if (auto existingById = self->mCacheById.find(radioId); existingById && existingById != track) {
         self->mCacheByUrl.insert(url, existingById);
         if (self->notifier()) {
             self->notifier()->notifyReplaced(track, existingById);

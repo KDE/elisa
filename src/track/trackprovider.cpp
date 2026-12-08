@@ -57,16 +57,16 @@ TrackProvider::TrackProvider(TrackNotifier *notifier, QObject *parent)
 
 TrackProvider::~TrackProvider() = default;
 
-std::optional<TrackLookupKey> TrackProvider::deferredKeyForEntry(const DataTypes::EntryData &entry) const
+ResolveDecision TrackProvider::resolveEntry(const DataTypes::EntryData &entry)
 {
     Q_UNUSED(entry)
-    return std::nullopt;
+    return NotHandled{};
 }
 
-std::optional<TrackLookupKey> TrackProvider::deferredKeyForRestore(const TrackRestoreData &data) const
+ResolveDecision TrackProvider::resolveRestore(const TrackRestoreData &data)
 {
     Q_UNUSED(data)
-    return std::nullopt;
+    return NotHandled{};
 }
 
 bool TrackProvider::isContainerType(ElisaUtils::PlayListEntryType type) const
@@ -75,10 +75,10 @@ bool TrackProvider::isContainerType(ElisaUtils::PlayListEntryType type) const
     return false;
 }
 
-QCoro::Task<QList<TrackPtr>> TrackProvider::expandContainer(TrackRestoreData container)
+QCoro::Task<ExpansionResult> TrackProvider::expandContainer(TrackRestoreData container)
 {
     Q_UNUSED(container)
-    co_return {};
+    co_return std::unexpected(ResolveError::NotFound);
 }
 
 void TrackProvider::onActiveTrackChanged(const TrackPtr &track)
@@ -88,7 +88,7 @@ void TrackProvider::onActiveTrackChanged(const TrackPtr &track)
 
 TrackNotifier *TrackProvider::notifier() const
 {
-    return mNotifier;
+    return mNotifier.data();
 }
 
 #include "moc_trackprovider.cpp"

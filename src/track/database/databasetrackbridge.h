@@ -16,7 +16,7 @@
 #include <QString>
 #include <QUrl>
 
-#include <optional>
+#include <expected>
 
 class DatabaseInterface;
 
@@ -25,18 +25,21 @@ class ELISALIB_EXPORT DatabaseTrackBridge : public QObject
     Q_OBJECT
 
 public:
+    using TrackQueryResult = std::expected<DataTypes::TrackDataType, ResolveError>;
+    using TrackListQueryResult = std::expected<DataTypes::ListTrackDataType, ResolveError>;
+
     explicit DatabaseTrackBridge(DatabaseInterface *database, QObject *parent = nullptr);
     ~DatabaseTrackBridge() override;
 
-    [[nodiscard]] QCoro::Task<std::optional<DataTypes::TrackDataType>> lookupTrackById(qulonglong id);
-    [[nodiscard]] QCoro::Task<std::optional<DataTypes::TrackDataType>> lookupRadioById(qulonglong id);
-    [[nodiscard]] QCoro::Task<std::optional<DataTypes::TrackDataType>> lookupTrackByUrl(const QUrl &url);
-    [[nodiscard]] QCoro::Task<std::optional<DataTypes::TrackDataType>> lookupRadioByUrl(const QUrl &url);
-    [[nodiscard]] QCoro::Task<std::optional<DataTypes::TrackDataType>> lookupTrackByTags(const TrackMatchCriteria &criteria);
+    [[nodiscard]] QCoro::Task<TrackQueryResult> lookupTrackById(qulonglong id);
+    [[nodiscard]] QCoro::Task<TrackQueryResult> lookupRadioById(qulonglong id);
+    [[nodiscard]] QCoro::Task<TrackQueryResult> lookupTrackByUrl(const QUrl &url);
+    [[nodiscard]] QCoro::Task<TrackQueryResult> lookupRadioByUrl(const QUrl &url);
+    [[nodiscard]] QCoro::Task<TrackQueryResult> lookupTrackByTags(const TrackMatchCriteria &criteria);
 
-    [[nodiscard]] QCoro::Task<DataTypes::ListTrackDataType> expandAlbum(qulonglong albumId);
-    [[nodiscard]] QCoro::Task<DataTypes::ListTrackDataType> expandArtist(const QString &artist);
-    [[nodiscard]] QCoro::Task<DataTypes::ListTrackDataType> expandGenre(const QString &genre);
+    [[nodiscard]] QCoro::Task<TrackListQueryResult> expandAlbum(qulonglong albumId);
+    [[nodiscard]] QCoro::Task<TrackListQueryResult> expandArtist(const QString &artist);
+    [[nodiscard]] QCoro::Task<TrackListQueryResult> expandGenre(const QString &genre);
 
 Q_SIGNALS:
     void tracksAdded(const DataTypes::ListTrackDataType &allTracks);
@@ -45,6 +48,7 @@ Q_SIGNALS:
     void radioAdded(const DataTypes::TrackDataType &radio);
     void radioModified(const DataTypes::TrackDataType &radio);
     void radioRemoved(qulonglong id);
+    void cleanedDatabase();
 
 private:
     QPointer<DatabaseInterface> mDatabase;

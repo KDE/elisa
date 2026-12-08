@@ -21,7 +21,7 @@ class Track;
 using TrackPtr = std::shared_ptr<Track>;
 
 struct ELISALIB_EXPORT TrackChange {
-    const Track *track = nullptr;
+    TrackPtr track;
     ChangedRoles roles;
 };
 
@@ -38,7 +38,7 @@ public:
     explicit TrackNotifier(QObject *parent = nullptr);
     ~TrackNotifier() override = default;
 
-    void notify(const Track *track, ChangedRoles roles);
+    void notify(TrackPtr track, ChangedRoles roles);
     void notifyReplaced(TrackPtr oldTrack, TrackPtr newTrack);
 
     void beginBatch();

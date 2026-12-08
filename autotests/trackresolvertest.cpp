@@ -221,6 +221,68 @@ private Q_SLOTS:
         QCOMPARE(fixture.databaseProvider->cachedTrackCount(), 0);
     }
 
+    void testBridgeLookupsAndExpansions()
+    {
+        ThreadedDatabaseFixture dbFixture(u"testResolverBridgeQueries"_s);
+        dbFixture.callSync([this](DatabaseInterface &db) {
+            db.insertTracksList(mNewTracks);
+        });
+
+        DatabaseTrackBridge bridge(dbFixture.database());
+        const qulonglong trackId = dbFixture.callSync([](DatabaseInterface &db) {
+            return db.trackIdFromTitleAlbumTrackDiscNumber(u"track1"_s, u"artist1"_s, u"album1"_s, 1, 1);
+        });
+        QVERIFY(trackId != 0);
+
+        const auto trackById = QCoro::waitFor(bridge.lookupTrackById(trackId));
+        QVERIFY(trackById.has_value());
+        QVERIFY(!trackById->isEmpty());
+
+        const auto missingTrack = QCoro::waitFor(bridge.lookupTrackById(999999));
+        QVERIFY(!missingTrack.has_value());
+        QCOMPARE(missingTrack.error(), ResolveError::NotFound);
+
+        const auto invalidTrackId = QCoro::waitFor(bridge.lookupTrackById(0));
+        QVERIFY(!invalidTrackId.has_value());
+        QCOMPARE(invalidTrackId.error(), ResolveError::NotFound);
+
+        const auto trackByUrl = QCoro::waitFor(bridge.lookupTrackByUrl(QUrl::fromLocalFile(u"/$1"_s)));
+        QVERIFY(trackByUrl.has_value());
+        QVERIFY(!trackByUrl->isEmpty());
+
+        const auto missingTrackUrl = QCoro::waitFor(bridge.lookupTrackByUrl(QUrl::fromLocalFile(u"/missing-track"_s)));
+        QVERIFY(!missingTrackUrl.has_value());
+        QCOMPARE(missingTrackUrl.error(), ResolveError::NotFound);
+
+        const auto invalidTrackUrl = QCoro::waitFor(bridge.lookupTrackByUrl(QUrl(u"http://["_s)));
+        QVERIFY(!invalidTrackUrl.has_value());
+        QCOMPARE(invalidTrackUrl.error(), ResolveError::NotFound);
+
+        const auto invalidTrackTags = QCoro::waitFor(bridge.lookupTrackByTags({}));
+        QVERIFY(!invalidTrackTags.has_value());
+        QCOMPARE(invalidTrackTags.error(), ResolveError::NotFound);
+
+        const auto tracksByArtist = QCoro::waitFor(bridge.expandArtist(u"artist1"_s));
+        QVERIFY(tracksByArtist.has_value());
+        QVERIFY(!tracksByArtist->isEmpty());
+
+        const auto emptyExpansion = QCoro::waitFor(bridge.expandArtist(u"missing-artist"_s));
+        QVERIFY(emptyExpansion.has_value());
+        QVERIFY(emptyExpansion->isEmpty());
+
+        const auto invalidAlbum = QCoro::waitFor(bridge.expandAlbum(0));
+        QVERIFY(!invalidAlbum.has_value());
+        QCOMPARE(invalidAlbum.error(), ResolveError::NotFound);
+
+        const auto invalidArtist = QCoro::waitFor(bridge.expandArtist({}));
+        QVERIFY(!invalidArtist.has_value());
+        QCOMPARE(invalidArtist.error(), ResolveError::NotFound);
+
+        const auto invalidGenre = QCoro::waitFor(bridge.expandGenre({}));
+        QVERIFY(!invalidGenre.has_value());
+        QCOMPARE(invalidGenre.error(), ResolveError::NotFound);
+    }
+
     void testBridgeTeardownSafety()
     {
         ThreadedDatabaseFixture dbFixture(u"testResolverBridgeTeardown"_s);
@@ -230,9 +292,19 @@ private Q_SLOTS:
 
         const auto result = QCoro::waitFor(bridge.lookupTrackById(1));
         QVERIFY(!result.has_value());
+        QCOMPARE(result.error(), ResolveError::TemporarilyUnavailable);
 
         const auto expanded = QCoro::waitFor(bridge.expandArtist(u"artist1"_s));
-        QVERIFY(expanded.isEmpty());
+        QVERIFY(!expanded.has_value());
+        QCOMPARE(expanded.error(), ResolveError::TemporarilyUnavailable);
+
+        const auto invalidLookup = QCoro::waitFor(bridge.lookupTrackById(0));
+        QVERIFY(!invalidLookup.has_value());
+        QCOMPARE(invalidLookup.error(), ResolveError::NotFound);
+
+        const auto invalidExpansion = QCoro::waitFor(bridge.expandAlbum(0));
+        QVERIFY(!invalidExpansion.has_value());
+        QCOMPARE(invalidExpansion.error(), ResolveError::NotFound);
     }
 
     void testTracksAddedBatchModifyAndRemoval()
@@ -300,7 +372,7 @@ private Q_SLOTS:
 
         QTRY_COMPARE(changeEmissions.size(), 1);
         QCOMPARE(changeEmissions.at(0).size(), 1);
-        QCOMPARE(changeEmissions.at(0).at(0).track, track1.get());
+        QCOMPARE(changeEmissions.at(0).at(0).track, track1);
         QVERIFY(changeEmissions.at(0).at(0).roles.contains(DataTypes::TrackNumberRole));
         QVERIFY(changeEmissions.at(0).at(0).roles.contains(DataTypes::DurationRole));
         QVERIFY(changeEmissions.at(0).at(0).roles.contains(DataTypes::StringDurationRole));
@@ -336,6 +408,13 @@ private Q_SLOTS:
         QCOMPARE(track1->metadata().album(), u"album1"_s);
         QCOMPARE(track1->metadata().resourceURI(), QUrl::fromLocalFile(u"/$1"_s));
         QVERIFY(track2->isAvailable());
+
+        // Bulk clearData() propagates cleanedDatabase and marks remaining live cached tracks unavailable
+        dbFixture.callSync([](DatabaseInterface &db) {
+            db.clearData();
+        });
+        QTRY_VERIFY(!track2->isAvailable());
+        QVERIFY(!track2->unavailableReason().isEmpty());
     }
 
     void testPendingRegistryPruningAndLateBatchResolution()
@@ -486,6 +565,7 @@ private Q_SLOTS:
         QTRY_COMPARE(adhocMatchingSaved->metadata().resourceURI(), newStreamUrl);
 
         // Release cache and restore using oldStreamUrl + saved providerRestoreId -> resolves newStreamUrl
+        radioChanges.clear();
         adhocMatchingSaved.reset();
         QCOMPARE(fixture.radioProvider->cachedRadioByIdCount(), 0);
         QCOMPARE(fixture.radioProvider->cachedRadioByUrlCount(), 0);
@@ -668,11 +748,17 @@ private Q_SLOTS:
         const auto genre3Tracks = QCoro::waitFor(std::move(genreTask));
         const auto emptyTracks = QCoro::waitFor(std::move(emptyTask));
 
-        QCOMPARE(album2Tracks.size(), 6);
-        QCOMPARE(album3Tracks.size(), 3);
-        QCOMPARE(artist1Tracks.size(), 7);
-        QVERIFY(!genre3Tracks.isEmpty());
-        QVERIFY(emptyTracks.isEmpty());
+        QVERIFY(album2Tracks.has_value());
+        QVERIFY(album3Tracks.has_value());
+        QVERIFY(artist1Tracks.has_value());
+        QVERIFY(genre3Tracks.has_value());
+        QVERIFY(emptyTracks.has_value());
+
+        QCOMPARE(album2Tracks->size(), 6);
+        QCOMPARE(album3Tracks->size(), 3);
+        QCOMPARE(artist1Tracks->size(), 7);
+        QVERIFY(!genre3Tracks->isEmpty());
+        QVERIFY(emptyTracks->isEmpty());
 
         auto pendingEmpty = std::dynamic_pointer_cast<PendingContainerTrack>(emptyArtistPlaceholder);
         QVERIFY(pendingEmpty != nullptr);
@@ -681,7 +767,7 @@ private Q_SLOTS:
         QVERIFY(!pendingEmpty->isAvailable());
 
         // Overlapping tracks between album2 and artist1 share 1:1 DatabaseTrack instances
-        QCOMPARE(album2Tracks.at(0).get(), artist1Tracks.at(1).get());
+        QCOMPARE(album2Tracks->at(0).get(), artist1Tracks->at(1).get());
 
         // Regression fix (§2.2): album-expanded tracks are registered in DatabaseTrackProvider::mCache
         // and receive subsequent trackModified / trackRemoved updates
@@ -713,8 +799,57 @@ private Q_SLOTS:
             db.insertTracksList({updatedAlbum2Track1});
         });
 
-        QTRY_COMPARE(album2Tracks.at(0)->displayTitle(), u"track1 remastered"_s);
+        QTRY_COMPARE(album2Tracks->at(0)->displayTitle(), u"track1 remastered"_s);
         QVERIFY(!changes.isEmpty());
+    }
+
+    void testAbsentElementTypeStaleIdFallbackAndProviderDestruction()
+    {
+        ThreadedDatabaseFixture dbFixture(u"testResolverHardening"_s);
+        dbFixture.callSync([this](DatabaseInterface &db) {
+            db.insertTracksList(mNewTracks);
+        });
+
+        DatabaseTrackBridge bridge(dbFixture.database());
+        TestResolverFixture fixture(&bridge);
+        auto &resolver = fixture.resolver;
+
+        // 1. Entry with absent ElementTypeRole and no URL/ID must not be hijacked as an Album container
+        const DataTypes::EntryData titleOnlyEntry{{}, u"Just A Title"_s, {}};
+        TrackPtr titleOnly = resolver.trackForEntry(titleOnlyEntry);
+        QVERIFY(titleOnly != nullptr);
+        QVERIFY(std::dynamic_pointer_cast<PendingContainerTrack>(titleOnly) == nullptr);
+        QVERIFY(titleOnly->entryType() != ElisaUtils::Album);
+
+        // 2. Restore with a stale numeric ID immediately falls back to its valid URL on initial lookup
+        QList<TrackReplacement> replacements;
+        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+            replacements.append(batch);
+        });
+
+        TrackRestoreData staleIdRestore;
+        staleIdRestore.providerRestoreId = u"999999"_s;
+        staleIdRestore.entryType = ElisaUtils::Track;
+        staleIdRestore.resourceUrl = QUrl::fromLocalFile(u"/$2"_s);
+
+        TrackPtr pending = resolver.trackForRestore(staleIdRestore);
+        QVERIFY(pending != nullptr);
+        QTRY_COMPARE(replacements.size(), 1);
+        QCOMPARE(replacements.at(0).oldTrack, pending);
+        QVERIFY(replacements.at(0).newTrack->isAvailable());
+        QCOMPARE(replacements.at(0).newTrack->displayTitle(), u"track2"_s);
+
+        // 3. Destroying a registered provider leaves TrackResolver safe to query and expand
+        delete fixture.databaseProvider;
+        fixture.databaseProvider = nullptr;
+
+        QVERIFY(!resolver.isContainerType(ElisaUtils::Album));
+        TrackRestoreData albumContainer;
+        albumContainer.entryType = ElisaUtils::Album;
+        albumContainer.providerRestoreId = u"1"_s;
+        const auto noProviderExpand = QCoro::waitFor(resolver.expandContainer(albumContainer));
+        QVERIFY(!noProviderExpand.has_value());
+        QCOMPARE(noProviderExpand.error(), ResolveError::NotFound);
     }
 };
 

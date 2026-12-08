@@ -15,13 +15,25 @@
 #include <QCoroTask>
 #include <QList>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QUrl>
 
+#include <expected>
 #include <optional>
 #include <variant>
 
 class TrackNotifier;
+
+enum class ResolveError {
+    NotFound,
+    TemporarilyUnavailable,
+    Failed,
+    Cancelled,
+};
+
+using LookupResult = std::expected<TrackPtr, ResolveError>;
+using ExpansionResult = std::expected<QList<TrackPtr>, ResolveError>;
 
 struct ELISALIB_EXPORT TrackMatchCriteria {
     QString title;
@@ -58,6 +70,14 @@ using TrackLookupKey = std::variant<TrackProviderIdKey, TrackUrlKey, TrackMatchC
 
 ELISALIB_EXPORT size_t qHash(const TrackLookupKey &key, size_t seed = 0);
 
+struct NotHandled { };
+
+struct DeferredLookup {
+    QList<TrackLookupKey> candidates;
+};
+
+using ResolveDecision = std::variant<NotHandled, TrackPtr, DeferredLookup>;
+
 class ELISALIB_EXPORT TrackProvider : public QObject
 {
     Q_OBJECT
@@ -66,15 +86,13 @@ public:
     explicit TrackProvider(TrackNotifier *notifier, QObject *parent = nullptr);
     ~TrackProvider() override;
 
-    [[nodiscard]] virtual TrackPtr tryResolveEntry(const DataTypes::EntryData &entry) = 0;
-    [[nodiscard]] virtual TrackPtr tryResolveRestore(const TrackRestoreData &data) = 0;
-    [[nodiscard]] virtual std::optional<TrackLookupKey> deferredKeyForEntry(const DataTypes::EntryData &entry) const;
-    [[nodiscard]] virtual std::optional<TrackLookupKey> deferredKeyForRestore(const TrackRestoreData &data) const;
+    [[nodiscard]] virtual ResolveDecision resolveEntry(const DataTypes::EntryData &entry);
+    [[nodiscard]] virtual ResolveDecision resolveRestore(const TrackRestoreData &data);
 
-    [[nodiscard]] virtual QCoro::Task<TrackPtr> lookupTrack(TrackLookupKey key) = 0;
+    [[nodiscard]] virtual QCoro::Task<LookupResult> lookupTrack(TrackLookupKey key) = 0;
 
     [[nodiscard]] virtual bool isContainerType(ElisaUtils::PlayListEntryType type) const;
-    [[nodiscard]] virtual QCoro::Task<QList<TrackPtr>> expandContainer(TrackRestoreData container);
+    [[nodiscard]] virtual QCoro::Task<ExpansionResult> expandContainer(TrackRestoreData container);
     virtual void onActiveTrackChanged(const TrackPtr &track);
 
 Q_SIGNALS:
@@ -84,5 +102,5 @@ protected:
     [[nodiscard]] TrackNotifier *notifier() const;
 
 private:
-    TrackNotifier *mNotifier = nullptr;
+    QPointer<TrackNotifier> mNotifier;
 };

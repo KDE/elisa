@@ -13,6 +13,7 @@
 
 #include <QHash>
 #include <QList>
+#include <QPointer>
 
 #include <memory>
 
@@ -32,7 +33,7 @@ public:
     [[nodiscard]] TrackPtr trackForRestore(const TrackRestoreData &data) override;
 
     [[nodiscard]] bool isContainerType(ElisaUtils::PlayListEntryType type) const override;
-    [[nodiscard]] QCoro::Task<QList<TrackPtr>> expandContainer(TrackRestoreData container) override;
+    [[nodiscard]] QCoro::Task<ExpansionResult> expandContainer(TrackRestoreData container) override;
     void setActiveTrack(const TrackPtr &track) override;
 
     void registerProvider(TrackProvider *provider);
@@ -43,18 +44,20 @@ public:
 
 private:
     struct PendingEntry {
+        QList<TrackLookupKey> candidates;
         QList<std::weak_ptr<UnresolvedTrack>> waiting;
         bool inFlight = false;
     };
 
-    void enqueuePending(const TrackLookupKey &key, const std::shared_ptr<UnresolvedTrack> &unresolved);
-    void startResolvePending(const TrackLookupKey &key);
-    QCoro::Task<void> resolvePendingAsync(TrackLookupKey key);
-    QCoro::Task<void> recheckPendingWithProvider(TrackProvider *provider);
+    void enqueuePending(QList<TrackLookupKey> candidates, const std::shared_ptr<UnresolvedTrack> &unresolved);
+    void startResolvePending(const TrackLookupKey &primaryKey);
+    QCoro::Task<void> resolvePendingAsync(TrackLookupKey primaryKey, QList<TrackLookupKey> candidates);
+    QCoro::Task<void> recheckPendingWithProvider(QPointer<TrackProvider> provider);
     void replaceWaitingTracks(const QList<std::weak_ptr<UnresolvedTrack>> &waiting, const TrackPtr &resolved);
+    void onTracksReplaced(const QList<TrackReplacement> &replacements);
 
     mutable TrackNotifier mNotifier;
-    QList<TrackProvider *> mProviders;
+    QList<QPointer<TrackProvider>> mProviders;
     QHash<TrackLookupKey, PendingEntry> mPendingByKey;
     WeakTrackPtr mActiveTrack;
 };

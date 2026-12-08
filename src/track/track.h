@@ -9,9 +9,11 @@
 #include "elisa.h"
 #include "elisaLib_export.h"
 #include "elisautils.h"
+#include "tracknotifier.h"
 #include "trackrestoredata.h"
 #include "trackutils.h"
 
+#include <QPointer>
 #include <QString>
 #include <QUrl>
 
@@ -20,12 +22,11 @@
 #include <optional>
 
 class Track;
-class TrackNotifier;
 
 using TrackPtr = std::shared_ptr<Track>;
 using WeakTrackPtr = std::weak_ptr<Track>;
 
-class ELISALIB_EXPORT Track
+class ELISALIB_EXPORT Track : public std::enable_shared_from_this<Track>
 {
     Q_DISABLE_COPY_MOVE(Track)
 
@@ -59,12 +60,11 @@ public:
 protected:
     Track(DataTypes::TrackDataType metadata, TrackNotifier *notifier = nullptr, bool available = true, QString unavailableReason = {});
 
-    [[nodiscard]] DataTypes::TrackDataType &mutableMetadata();
     void emitChanged(ChangedRoles roles);
 
 private:
     DataTypes::TrackDataType mMetadata;
-    TrackNotifier *mNotifier = nullptr;
+    QPointer<TrackNotifier> mNotifier;
     bool mAvailable = true;
     QString mUnavailableReason;
 };

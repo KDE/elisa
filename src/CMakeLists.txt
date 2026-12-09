@@ -267,13 +267,6 @@ if (Qt6DBus_FOUND)
     endif()
 endif()
 
-set_source_files_properties(
-    audiowrapper.cpp
-    PROPERTIES
-    CXX_STANDARD 23
-    CXX_STANDARD_REQUIRED ON
-)
-
 if (ANDROID)
     target_link_libraries(elisaLib PRIVATE Qt6::CorePrivate Qt6::Quick jnigraphics)
 endif()

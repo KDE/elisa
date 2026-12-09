@@ -11,6 +11,10 @@
 #include "filescanner.h"
 #include "mediaplaylist.h"
 #include "musiclistenersmanager.h"
+#include "track/database/databasetrack.h"
+#include "track/database/radiotrack.h"
+#include "track/file/filetrack.h"
+#include "track/unresolvedtrack.h"
 #include "trackslistener.h"
 
 #include "config-upnp-qt.h"
@@ -27,6 +31,131 @@
 
 #include <QSignalSpy>
 #include <QTest>
+
+namespace
+{
+TrackPtr legacyTrackForMetadata(const DataTypes::TrackDataType &metadata, ElisaUtils::PlayListEntryType fallbackType)
+{
+    const auto type = metadata.hasElementType() ? metadata.elementType() : fallbackType;
+    const auto id = metadata.databaseId();
+    if (type == ElisaUtils::Radio) {
+        return std::make_shared<RadioTrack>(metadata, id != 0 ? std::optional<qulonglong>{id} : std::nullopt);
+    }
+    if (type == ElisaUtils::Track && id != 0) {
+        return std::make_shared<DatabaseTrack>(id, metadata);
+    }
+    if (type == ElisaUtils::FileName && metadata.resourceURI().isValid()) {
+        auto track = std::make_shared<FileTrack>(metadata.resourceURI(), metadata.title());
+        track->setMetadata(metadata);
+        return track;
+    }
+    return std::make_shared<UnresolvedTrack>(metadata, type, id != 0 ? QString::number(id) : QString{});
+}
+
+class ListenerPlaylistAdapter : public QObject
+{
+public:
+    ListenerPlaylistAdapter(MediaPlayList &playlist, TracksListener &listener)
+        : mPlaylist(playlist)
+    {
+        connect(&listener, &TracksListener::trackHasChanged, this, &ListenerPlaylistAdapter::trackChanged);
+        connect(&listener, &TracksListener::trackHasBeenRemoved, this, &ListenerPlaylistAdapter::trackRemoved);
+        connect(&listener, &TracksListener::tracksListAdded, this, &ListenerPlaylistAdapter::tracksListAdded);
+    }
+
+private:
+    void tracksListAdded(qulonglong id, const QString &title, ElisaUtils::PlayListEntryType type, const DataTypes::ListTrackDataType &tracks)
+    {
+        if (tracks.isEmpty()) {
+            return;
+        }
+        QList<TrackPtr> expandedTracks;
+        for (const auto &metadata : tracks) {
+            expandedTracks.append(legacyTrackForMetadata(metadata, ElisaUtils::Track));
+        }
+        for (auto row = mPlaylist.rowCount() - 1; row >= 0; --row) {
+            const auto track = mPlaylist.trackAt(row);
+            const auto restore = track->toRestoreData();
+            if (track->entryType() == type && restore.title == title && (id == 0 || restore.providerRestoreId.toULongLong() == id)) {
+                mPlaylist.removeRows(row, 1);
+                mPlaylist.enqueueTracks(expandedTracks, row);
+            }
+        }
+    }
+
+    void notifyRows(const TrackPtr &track)
+    {
+        for (auto row = 0; row < mPlaylist.rowCount(); ++row) {
+            if (mPlaylist.trackAt(row) == track) {
+                const auto index = mPlaylist.index(row, 0);
+                Q_EMIT mPlaylist.dataChanged(index, index, {});
+            }
+        }
+    }
+
+    void trackChanged(const DataTypes::TrackDataType &track)
+    {
+        for (auto row = 0; row < mPlaylist.rowCount(); ++row) {
+            const auto current = mPlaylist.trackAt(row);
+            if (current->entryType() == ElisaUtils::Artist) {
+                continue;
+            }
+            const auto restore = current->toRestoreData();
+            const auto &metadata = current->metadata();
+            const bool hasUrl = metadata.resourceURI().isValid();
+            bool matches = false;
+            if (current->isAvailable()) {
+                matches = hasUrl ? track.resourceURI() == metadata.resourceURI()
+                                 : restore.providerRestoreId.toULongLong() != 0 && restore.providerRestoreId.toULongLong() == track.databaseId();
+            } else if (!hasUrl) {
+                matches = (!track.contains(DataTypes::TitleRole) || track.title() == restore.title)
+                    && (!track.contains(DataTypes::AlbumRole) || track.album() == restore.album)
+                    && (!track.contains(DataTypes::TrackNumberRole) || track.trackNumber() == restore.trackNumber.value_or(-1))
+                    && (!track.contains(DataTypes::DiscNumberRole) || track.discNumber() == restore.discNumber.value_or(-1));
+            } else {
+                matches = track.resourceURI() == metadata.resourceURI();
+            }
+            if (!matches) {
+                continue;
+            }
+            auto updated = track;
+            if (!current->isAvailable() && hasUrl && !metadata.title().isEmpty()) {
+                updated[DataTypes::TitleRole] = metadata.title();
+            }
+            const auto type = updated.hasElementType() ? updated.elementType() : current->entryType();
+            if (type != current->entryType()) {
+                const auto replacement = legacyTrackForMetadata(updated, current->entryType());
+                for (auto changedRow = mPlaylist.rowCount() - 1; changedRow >= 0; --changedRow) {
+                    if (mPlaylist.trackAt(changedRow) == current) {
+                        mPlaylist.removeRows(changedRow, 1);
+                        mPlaylist.enqueueTracks({replacement}, changedRow);
+                    }
+                }
+                continue;
+            }
+            const bool wasAvailable = current->isAvailable();
+            const auto changedRoles = current->setMetadata(std::move(updated));
+            current->setAvailable(true);
+            if (!changedRoles.isEmpty() || !wasAvailable) {
+                notifyRows(current);
+            }
+        }
+    }
+
+    void trackRemoved(qulonglong id)
+    {
+        for (auto row = 0; row < mPlaylist.rowCount(); ++row) {
+            const auto track = mPlaylist.trackAt(row);
+            if (track->toRestoreData().providerRestoreId.toULongLong() == id && track->isAvailable()) {
+                track->setAvailable(false);
+                notifyRows(track);
+            }
+        }
+    }
+
+    MediaPlayList &mPlaylist;
+};
+} // namespace
 
 class TracksListenerTests : public QObject, public DatabaseTestData
 {
@@ -69,9 +198,7 @@ private Q_SLOTS:
         connect(&myDatabaseContent, &DatabaseInterface::trackRemoved, &myListener, &TracksListener::trackRemoved);
         connect(&myDatabaseContent, &DatabaseInterface::tracksAdded, &myListener, &TracksListener::tracksAdded);
         connect(&myDatabaseContent, &DatabaseInterface::trackModified, &myListener, &TracksListener::trackModified);
-        connect(&myListener, &TracksListener::trackHasChanged, &myPlayList, &MediaPlayList::trackChanged);
-        connect(&myListener, &TracksListener::trackHasBeenRemoved, &myPlayList, &MediaPlayList::trackRemoved);
-        connect(&myListener, &TracksListener::tracksListAdded, &myPlayList, &MediaPlayList::tracksListAdded);
+        ListenerPlaylistAdapter adapter(myPlayList, myListener);
         connect(&myPlayList, &MediaPlayList::newEntryInList, &myListener, &TracksListener::newEntryInList);
         connect(&myPlayList, &MediaPlayList::newTrackByNameInList, &myListener, &TracksListener::trackByNameInList);
 
@@ -148,8 +275,8 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 1);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 1);
         QCOMPARE(myPlayList.data(myPlayList.index(1, 0), MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
         QCOMPARE(myPlayList.data(myPlayList.index(1, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(1, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
@@ -203,9 +330,7 @@ private Q_SLOTS:
         connect(&myDatabaseContent, &DatabaseInterface::trackRemoved, &myListener, &TracksListener::trackRemoved);
         connect(&myDatabaseContent, &DatabaseInterface::tracksAdded, &myListener, &TracksListener::tracksAdded);
         connect(&myDatabaseContent, &DatabaseInterface::trackModified, &myListener, &TracksListener::trackModified);
-        connect(&myListener, &TracksListener::trackHasChanged, &myPlayList, &MediaPlayList::trackChanged);
-        connect(&myListener, &TracksListener::trackHasBeenRemoved, &myPlayList, &MediaPlayList::trackRemoved);
-        connect(&myListener, &TracksListener::tracksListAdded, &myPlayList, &MediaPlayList::tracksListAdded);
+        ListenerPlaylistAdapter adapter(myPlayList, myListener);
         connect(&myPlayList, &MediaPlayList::newEntryInList, &myListener, &TracksListener::newEntryInList);
         connect(&myPlayList, &MediaPlayList::newTrackByNameInList, &myListener, &TracksListener::trackByNameInList);
 
@@ -251,8 +376,8 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 1);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 1);
     }
 
     void testInsertTrackByNameAndRemoval()
@@ -270,9 +395,7 @@ private Q_SLOTS:
         connect(&myDatabaseContent, &DatabaseInterface::trackRemoved, &myListener, &TracksListener::trackRemoved);
         connect(&myDatabaseContent, &DatabaseInterface::tracksAdded, &myListener, &TracksListener::tracksAdded);
         connect(&myDatabaseContent, &DatabaseInterface::trackModified, &myListener, &TracksListener::trackModified);
-        connect(&myListener, &TracksListener::trackHasChanged, &myPlayList, &MediaPlayList::trackChanged);
-        connect(&myListener, &TracksListener::trackHasBeenRemoved, &myPlayList, &MediaPlayList::trackRemoved);
-        connect(&myListener, &TracksListener::tracksListAdded, &myPlayList, &MediaPlayList::tracksListAdded);
+        ListenerPlaylistAdapter adapter(myPlayList, myListener);
         connect(&myPlayList, &MediaPlayList::newEntryInList, &myListener, &TracksListener::newEntryInList);
         connect(&myPlayList, &MediaPlayList::newTrackByNameInList, &myListener, &TracksListener::trackByNameInList);
 
@@ -318,8 +441,8 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 1);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 1);
     }
 
     void testInsertTrackByNameBeforeDatabaseAndRemoval()
@@ -337,9 +460,7 @@ private Q_SLOTS:
         connect(&myDatabaseContent, &DatabaseInterface::trackRemoved, &myListener, &TracksListener::trackRemoved);
         connect(&myDatabaseContent, &DatabaseInterface::tracksAdded, &myListener, &TracksListener::tracksAdded);
         connect(&myDatabaseContent, &DatabaseInterface::trackModified, &myListener, &TracksListener::trackModified);
-        connect(&myListener, &TracksListener::trackHasChanged, &myPlayList, &MediaPlayList::trackChanged);
-        connect(&myListener, &TracksListener::trackHasBeenRemoved, &myPlayList, &MediaPlayList::trackRemoved);
-        connect(&myListener, &TracksListener::tracksListAdded, &myPlayList, &MediaPlayList::tracksListAdded);
+        ListenerPlaylistAdapter adapter(myPlayList, myListener);
         connect(&myPlayList, &MediaPlayList::newEntryInList, &myListener, &TracksListener::newEntryInList);
         connect(&myPlayList, &MediaPlayList::newTrackByNameInList, &myListener, &TracksListener::trackByNameInList);
 
@@ -360,8 +481,8 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 1);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 1);
 
         myDatabaseContent.insertTracksList(mNewTracks);
 
@@ -388,8 +509,8 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 1);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 1);
     }
 
     void testInsertTrackByNameModifyAndRemoval()
@@ -407,9 +528,7 @@ private Q_SLOTS:
         connect(&myDatabaseContent, &DatabaseInterface::trackRemoved, &myListener, &TracksListener::trackRemoved);
         connect(&myDatabaseContent, &DatabaseInterface::tracksAdded, &myListener, &TracksListener::tracksAdded);
         connect(&myDatabaseContent, &DatabaseInterface::trackModified, &myListener, &TracksListener::trackModified);
-        connect(&myListener, &TracksListener::trackHasChanged, &myPlayList, &MediaPlayList::trackChanged);
-        connect(&myListener, &TracksListener::trackHasBeenRemoved, &myPlayList, &MediaPlayList::trackRemoved);
-        connect(&myListener, &TracksListener::tracksListAdded, &myPlayList, &MediaPlayList::tracksListAdded);
+        ListenerPlaylistAdapter adapter(myPlayList, myListener);
         connect(&myPlayList, &MediaPlayList::newEntryInList, &myListener, &TracksListener::newEntryInList);
         connect(&myPlayList, &MediaPlayList::newTrackByNameInList, &myListener, &TracksListener::trackByNameInList);
 
@@ -488,8 +607,8 @@ private Q_SLOTS:
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
         QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album1"));
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 2);
+        QCOMPARE(myPlayList.data(myPlayList.index(0, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 3);
     }
 
     void testUpdateSingleFileMetaData()

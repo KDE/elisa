@@ -31,6 +31,13 @@ public:
     {
     }
 
+    ~FakeTrackResolver() override
+    {
+        while (!mPendingContainers.isEmpty()) {
+            failContainer(0, ResolveError::TemporarilyUnavailable);
+        }
+    }
+
     [[nodiscard]] TrackNotifier *notifier() const override
     {
         return &mNotifier;

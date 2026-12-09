@@ -79,6 +79,11 @@ ecm_add_test(${playlistroleparityTest_SOURCES}
         Qt::Test elisaLib
 )
 
+ecm_add_test(playlisttrackstest.cpp
+    TEST_NAME "playlisttracksTest"
+    LINK_LIBRARIES Qt::Test elisaLib
+)
+
 ecm_qt_declare_logging_category(mediaplaylistproxymodelTest_SOURCES HEADER elisa_debug.h IDENTIFIER lcModelTest CATEGORY_NAME qt.modeltest)
 
 set(mediaplaylistproxymodelTest_SOURCES

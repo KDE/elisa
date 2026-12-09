@@ -9,9 +9,11 @@
  */
 
 #pragma once
-#include "mediaplaylist.h"
+#include "elisaLib_export.h"
+#include "elisautils.h"
 #include <QList>
 #include <QMimeDatabase>
+#include <QUrl>
 #include <qmimetype.h>
 
 class PlaylistModel
@@ -33,9 +35,9 @@ public:
     {
         return mImageUrl;
     }
-    QList<MediaPlayListEntry> tracks;
+    QList<QUrl> tracks;
 
-    explicit PlaylistModel(const QList<MediaPlayListEntry> &contents,
+    explicit PlaylistModel(const QList<QUrl> &contents,
                            const QString &name = QString(),
                            const QString &description = QString(),
                            const QString &author = QString(),

@@ -25,6 +25,11 @@
 #include "file/localfilelisting.h"
 #include "mediaplaylist.h"
 #include "modeldataloader.h"
+#include "track/database/databasetrackbridge.h"
+#include "track/database/databasetrackprovider.h"
+#include "track/database/radiotrackprovider.h"
+#include "track/file/filetrackprovider.h"
+#include "track/trackresolver.h"
 #include "trackslistener.h"
 
 #include <KLocalizedString>
@@ -34,8 +39,6 @@
 #include <QFileSystemWatcher>
 #include <QStandardPaths>
 #include <QThread>
-
-#include <list>
 
 class MusicListenersManagerPrivate
 {
@@ -55,6 +58,16 @@ public:
 #endif
 
     DatabaseInterface mDatabaseInterface;
+
+    std::unique_ptr<DatabaseTrackBridge> mDatabaseTrackBridge;
+
+    std::unique_ptr<TrackResolver> mTrackResolver;
+
+    std::unique_ptr<DatabaseTrackProvider> mDatabaseTrackProvider;
+
+    std::unique_ptr<RadioTrackProvider> mRadioTrackProvider;
+
+    std::unique_ptr<FileTrackProvider> mFileTrackProvider;
 
     std::unique_ptr<TracksListener> mTracksListener;
 
@@ -132,12 +145,18 @@ DatabaseInterface *MusicListenersManager::viewDatabase() const
 void MusicListenersManager::subscribeForTracks(MediaPlayList *client)
 {
     createTracksListener();
-    connect(d->mTracksListener.get(), &TracksListener::trackHasChanged, client, &MediaPlayList::trackChanged);
-    connect(d->mTracksListener.get(), &TracksListener::trackHasBeenRemoved, client, &MediaPlayList::trackRemoved);
-    connect(d->mTracksListener.get(), &TracksListener::tracksListAdded, client, &MediaPlayList::tracksListAdded);
-    connect(client, &MediaPlayList::newEntryInList, d->mTracksListener.get(), &TracksListener::newEntryInList);
-    connect(client, &MediaPlayList::newUrlInList, d->mTracksListener.get(), &TracksListener::newUrlInList);
-    connect(client, &MediaPlayList::newTrackByNameInList, d->mTracksListener.get(), &TracksListener::trackByNameInList);
+    if (!d->mTrackResolver) {
+        d->mDatabaseTrackBridge = std::make_unique<DatabaseTrackBridge>(&d->mDatabaseInterface);
+        d->mTrackResolver = std::make_unique<TrackResolver>();
+        auto *notifier = d->mTrackResolver->notifier();
+        d->mDatabaseTrackProvider = std::make_unique<DatabaseTrackProvider>(d->mDatabaseTrackBridge.get(), notifier);
+        d->mRadioTrackProvider = std::make_unique<RadioTrackProvider>(d->mDatabaseTrackBridge.get(), notifier);
+        d->mFileTrackProvider = std::make_unique<FileTrackProvider>(notifier);
+        d->mTrackResolver->registerProvider(d->mDatabaseTrackProvider.get());
+        d->mTrackResolver->registerProvider(d->mRadioTrackProvider.get());
+        d->mTrackResolver->registerProvider(d->mFileTrackProvider.get());
+    }
+    client->setTrackResolver(d->mTrackResolver.get());
 }
 
 int MusicListenersManager::importedTracksCount() const

@@ -15,9 +15,9 @@
 class DatabaseInterface;
 class MediaPlayList;
 class MediaPlayListProxyModel;
+class PlaylistTestTrackResolver;
 class QAbstractItemModelTester;
 class QSignalSpy;
-class TracksListener;
 
 class MediaPlayListProxyModelTest : public QObject, public DatabaseTestData
 {
@@ -226,7 +226,7 @@ private:
     QAbstractItemModelTester *mModelTester = nullptr;
     QAbstractItemModelTester *mProxyModelTester = nullptr;
     DatabaseInterface *mDatabaseContent = nullptr;
-    TracksListener *mListener = nullptr;
+    PlaylistTestTrackResolver *mTrackResolver = nullptr;
 
     QSignalSpy *mRowsAboutToBeMovedSpy = nullptr;
     QSignalSpy *mRowsAboutToBeRemovedSpy = nullptr;

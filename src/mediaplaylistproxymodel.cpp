@@ -696,7 +696,10 @@ int MediaPlayListProxyModel::totalTracksDuration() const
 {
     int time = 0;
     for (int i = 0; i < rowCount(); i++) {
-        time += data(index(i, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay();
+        const auto duration = data(index(i, 0), MediaPlayList::DurationRole).toTime();
+        if (duration.isValid()) {
+            time += duration.msecsSinceStartOfDay();
+        }
     }
     return time;
 }
@@ -705,7 +708,10 @@ int MediaPlayListProxyModel::remainingTracksDuration() const
 {
     int time = 0;
     for (int i = d->mCurrentTrack.row(); i < rowCount(); i++) {
-        time += data(index(i, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay();
+        const auto duration = data(index(i, 0), MediaPlayList::DurationRole).toTime();
+        if (duration.isValid()) {
+            time += duration.msecsSinceStartOfDay();
+        }
     }
     return time;
 }
@@ -997,12 +1003,19 @@ void MediaPlayListProxyModel::notifyCurrentTrackChanged()
 
 void MediaPlayListProxyModel::determineAndNotifyPreviousAndNextTracks()
 {
+    const auto oldPreviousTrack = d->mPreviousTrack;
+    const auto oldNextTrack = d->mNextTrack;
     if (!d->mCurrentTrack.isValid()) {
         d->mPreviousTrack = QPersistentModelIndex();
         d->mNextTrack = QPersistentModelIndex();
+        if (oldPreviousTrack.isValid()) {
+            Q_EMIT previousTrackChanged(d->mPreviousTrack);
+        }
+        if (oldNextTrack.isValid()) {
+            Q_EMIT nextTrackChanged(d->mNextTrack);
+        }
+        return;
     }
-    auto mOldPreviousTrack = d->mPreviousTrack;
-    auto mOldNextTrack = d->mNextTrack;
     switch (d->mRepeatMode) {
     case Repeat::None:
         // return nothing if no tracks available
@@ -1035,10 +1048,10 @@ void MediaPlayListProxyModel::determineAndNotifyPreviousAndNextTracks()
         d->mNextTrack = index(d->mCurrentTrack.row(), 0);
         break;
     }
-    if (d->mPreviousTrack != mOldPreviousTrack) {
+    if (d->mPreviousTrack != oldPreviousTrack) {
         Q_EMIT previousTrackChanged(d->mPreviousTrack);
     }
-    if (d->mNextTrack != mOldNextTrack) {
+    if (d->mNextTrack != oldNextTrack) {
         Q_EMIT nextTrackChanged(d->mNextTrack);
     }
 }
@@ -1262,21 +1275,10 @@ bool MediaPlayListProxyModel::canOpenLoadedPlaylist() const
 
 PlaylistModel MediaPlayListProxyModel::getPlaylistModel() const
 {
-    QList<MediaPlayListEntry> list;
+    QList<QUrl> list;
 
     for (int i = 0; i < rowCount(); ++i) {
-        auto getValue = [this, i](const MediaPlayList::ColumnsRoles &role) {
-            return data(index(i, 0), role);
-        };
-
-        const auto title = getValue(MediaPlayList::TitleRole);
-        const auto artist = getValue(MediaPlayList::ArtistRole);
-        const auto album = getValue(MediaPlayList::AlbumRole);
-        const auto trackUrl = getValue(MediaPlayList::ResourceRole);
-        const auto trackNumber = getValue(MediaPlayList::TrackNumberRole);
-        const auto discNumber = getValue(MediaPlayList::DiscNumberRole);
-
-        list.append(MediaPlayListEntry(i, title, artist, album, trackUrl, trackNumber, discNumber, ElisaUtils::Unknown));
+        list.append(data(index(i, 0), MediaPlayList::ResourceRole).toUrl());
     }
 
     return PlaylistModel(list);
@@ -1340,11 +1342,7 @@ bool MediaPlayListProxyModel::loadLocalPlayList(DataTypes::EntryDataList &newTra
         return false;
     }
 
-    QList<QUrl> listOfUrls;
-
-    for (const auto &track : playlist.value().tracks) {
-        listOfUrls.append(track.mTrackUrl.toUrl());
-    }
+    auto listOfUrls = playlist.value().tracks;
 
     int filtered = filterLocalPlayList(listOfUrls, resolvedUrl);
     if (filtered != 0) {

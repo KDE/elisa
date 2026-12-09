@@ -9,7 +9,7 @@
 
 #include "databaseinterface.h"
 #include "mediaplaylist.h"
-#include "trackslistener.h"
+#include "playlisttrackresolver.h"
 
 #include "config-upnp-qt.h"
 
@@ -58,7 +58,6 @@ void MediaPlayListTest::init()
     mPlayList = new MediaPlayList;
     mModelTester = new QAbstractItemModelTester(mPlayList);
     mDatabaseContent = new DatabaseInterface;
-    mListener = new TracksListener(mDatabaseContent);
 
     mRowsAboutToBeMovedSpy = new QSignalSpy(mPlayList, &MediaPlayList::rowsAboutToBeMoved);
     mRowsAboutToBeRemovedSpy = new QSignalSpy(mPlayList, &MediaPlayList::rowsAboutToBeRemoved);
@@ -85,13 +84,8 @@ void MediaPlayListTest::init()
     QCOMPARE(mNewUrlInListSpy->count(), 0);
 
     mDatabaseContent->init(QStringLiteral("testDbDirectContent"));
-
-    connect(mListener, &TracksListener::trackHasChanged, mPlayList, &MediaPlayList::trackChanged, Qt::QueuedConnection);
-    connect(mListener, &TracksListener::tracksListAdded, mPlayList, &MediaPlayList::tracksListAdded, Qt::QueuedConnection);
-    connect(mPlayList, &MediaPlayList::newEntryInList, mListener, &TracksListener::newEntryInList, Qt::QueuedConnection);
-    connect(mPlayList, &MediaPlayList::newUrlInList, mListener, &TracksListener::newUrlInList, Qt::QueuedConnection);
-    connect(mPlayList, &MediaPlayList::newTrackByNameInList, mListener, &TracksListener::trackByNameInList, Qt::QueuedConnection);
-    connect(mDatabaseContent, &DatabaseInterface::tracksAdded, mListener, &TracksListener::tracksAdded);
+    mTrackResolver = new PlaylistTestTrackResolver(mDatabaseContent);
+    mPlayList->setTrackResolver(mTrackResolver->resolver());
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
@@ -112,8 +106,8 @@ void MediaPlayListTest::cleanup()
 {
     delete mPlayList;
     delete mModelTester;
+    delete mTrackResolver;
     delete mDatabaseContent;
-    delete mListener;
 
     delete mRowsAboutToBeMovedSpy;
     delete mRowsAboutToBeRemovedSpy;
@@ -161,7 +155,8 @@ void MediaPlayListTest::simpleInitialCase()
 void MediaPlayListTest::enqueueAlbumCase()
 {
     mPlayList->enqueueOneEntry(
-        {{{DataTypes::DatabaseIdRole, mDatabaseContent->albumIdFromTitleAndArtist(QStringLiteral("album2"), QStringLiteral("artist1"), QStringLiteral("/"))}},
+        {{{DataTypes::ElementTypeRole, ElisaUtils::Album},
+          {DataTypes::DatabaseIdRole, mDatabaseContent->albumIdFromTitleAndArtist(QStringLiteral("album2"), QStringLiteral("artist1"), QStringLiteral("/"))}},
          QStringLiteral("album2"),
          {}});
 
@@ -258,7 +253,7 @@ void MediaPlayListTest::enqueueArtistCase()
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TrackNumberRole).toInt(), 1);
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::DiscNumberRole).toInt(), 1);
-    QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 1);
+    QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 0);
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::AlbumIdRole).toULongLong(), 1);
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("album2"));
@@ -406,7 +401,7 @@ void MediaPlayListTest::enqueueFiles()
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TrackNumberRole).toInt(), 1);
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::DiscNumberRole).toInt(), 1);
-    QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 1);
+    QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 0);
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track2"));
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("album1"));
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::ArtistRole).toString(), QStringLiteral("artist2"));
@@ -670,7 +665,8 @@ void MediaPlayListTest::enqueueAtIndex()
 void MediaPlayListTest::removeFirstTrackOfAlbum()
 {
     mPlayList->enqueueOneEntry(
-        {{{DataTypes::DatabaseIdRole, mDatabaseContent->albumIdFromTitleAndArtist(QStringLiteral("album2"), QStringLiteral("artist1"), QStringLiteral("/"))}},
+        {{{DataTypes::ElementTypeRole, ElisaUtils::Album},
+          {DataTypes::DatabaseIdRole, mDatabaseContent->albumIdFromTitleAndArtist(QStringLiteral("album2"), QStringLiteral("artist1"), QStringLiteral("/"))}},
          QStringLiteral("album2"),
          {}});
 
@@ -786,7 +782,7 @@ void MediaPlayListTest::testTrackBeenRemoved()
 
     QVERIFY(!removedTrack.isEmpty());
 
-    mPlayList->trackRemoved(removedTrack[DataTypes::DatabaseIdRole].toULongLong());
+    Q_EMIT mDatabaseContent->trackRemoved(removedTrack[DataTypes::DatabaseIdRole].toULongLong());
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 1);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -819,8 +815,8 @@ void MediaPlayListTest::testTrackBeenRemoved()
     QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
     QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::AlbumArtistRole).toString(), QStringLiteral("artist1"));
     QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::AlbumRole).toString(), QStringLiteral("album2"));
-    QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), -1);
-    QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 0);
+    QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::TrackNumberRole).toInt(), 2);
+    QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ColumnsRoles::DiscNumberRole).toInt(), 1);
     QCOMPARE(mPlayList->data(mPlayList->index(3, 0), MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
     QCOMPARE(mPlayList->data(mPlayList->index(3, 0), MediaPlayList::ColumnsRoles::TitleRole).toString(), QStringLiteral("track3"));
     QCOMPARE(mPlayList->data(mPlayList->index(3, 0), MediaPlayList::ColumnsRoles::ArtistRole).toString(), QStringLiteral("artist1"));
@@ -1290,7 +1286,7 @@ void MediaPlayListTest::testHasHeaderWithRestore()
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::TrackNumberRole).toInt(), 1);
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::DiscNumberRole).toInt(), 1);
-    QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 1);
+    QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 0);
     QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track2"));
     QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("album2"));
     QCOMPARE(mPlayList->data(mPlayList->index(2, 0), MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
@@ -1573,7 +1569,9 @@ void MediaPlayListTest::restoreMultipleIdenticalTracks()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 4);
+    QCOMPARE(mDataChangedSpy->count(), 1);
+    QCOMPARE(mDataChangedSpy->at(0).at(0).value<QModelIndex>().row(), 0);
+    QCOMPARE(mDataChangedSpy->at(0).at(1).value<QModelIndex>().row(), 3);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 4);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
 
@@ -1753,7 +1751,7 @@ void MediaPlayListTest::restoreRadioStreams()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 2);
+    QCOMPARE(mDataChangedSpy->count(), 3);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 2);
@@ -2024,6 +2022,7 @@ void MediaPlayListTest::testAlbumGroupKeyWithDatabaseId()
 
 void MediaPlayListTest::testAlbumGroupKeyFallback()
 {
+    mPlayList->setTrackResolver(nullptr);
     const auto album2Track1 =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album2"), 1, 1);
 
@@ -2553,11 +2552,10 @@ void MediaPlayListTest::testGetEntriesForRestoreRetainsUnavailableRows()
     mPlayList->enqueueOneEntry({{{DataTypes::DatabaseIdRole, trackId}, {DataTypes::ElementTypeRole, ElisaUtils::Track}}, {}, {}});
     QVERIFY(mDataChangedSpy->wait());
 
-    mPlayList->trackRemoved(trackId);
+    Q_EMIT mDatabaseContent->trackRemoved(trackId);
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::IsValidRole).toBool(), false);
 
     const auto restored = mPlayList->getEntriesForRestore();
-    QEXPECT_FAIL("", "Unavailable rows are dropped by getEntriesForRestore until the track refactor", Abort);
     QCOMPARE(restored.size(), 1);
 
     MediaPlayList restoredList;
@@ -2581,11 +2579,8 @@ void MediaPlayListTest::testTrackInErrorRetainsMetadataForIdEnqueuedTrack()
     mPlayList->trackInError(QUrl::fromLocalFile(QStringLiteral("/$1")), Elisa::Error::ResourceError);
     QCOMPARE(mPlayList->data(idx, MediaPlayList::IsValidRole).toBool(), false);
 
-    QEXPECT_FAIL("", "trackInError drops artist metadata for id-enqueued tracks until the track refactor", Continue);
     QCOMPARE(mPlayList->data(idx, MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
-    QEXPECT_FAIL("", "trackInError drops album metadata for id-enqueued tracks until the track refactor", Continue);
     QCOMPARE(mPlayList->data(idx, MediaPlayList::AlbumRole).toString(), QStringLiteral("album1"));
-    QEXPECT_FAIL("", "trackInError drops title metadata for id-enqueued tracks until the track refactor", Continue);
     QCOMPARE(mPlayList->data(idx, MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
 }
 

@@ -11,7 +11,6 @@
 #include "playlistparser.h"
 #include "elisa_settings.h"
 #include "kiofusehelper.h"
-#include "mediaplaylist.h"
 #include <QDir>
 #include <QFile>
 #include <qdebug.h>
@@ -124,7 +123,7 @@ std::optional<PlaylistModel> M3uPlaylistLoader::read(QTextStream *stream)
     rootPath += QDir::separator();
 
     const QUrl baseUrl = QUrl::fromLocalFile(rootPath);
-    QList<MediaPlayListEntry> result;
+    QList<QUrl> result;
 
     while (!stream->atEnd()) {
         QString line = stream->readLine();
@@ -154,7 +153,7 @@ std::optional<PlaylistModel> M3uPlaylistLoader::read(QTextStream *stream)
             }
         }
 
-        result.append(MediaPlayListEntry(url));
+        result.append(url);
     }
     return PlaylistModel(result);
 }
@@ -162,7 +161,7 @@ std::optional<PlaylistModel> M3uPlaylistLoader::read(QTextStream *stream)
 bool M3uPlaylistLoader::write(QTextStream *stream, const PlaylistModel *playlist)
 {
     for (const auto &line : playlist->tracks) {
-        *stream << line.mTrackUrl.toString() << QStringLiteral("\n");
+        *stream << line.toString() << QStringLiteral("\n");
     }
 
     return true;
@@ -170,14 +169,14 @@ bool M3uPlaylistLoader::write(QTextStream *stream, const PlaylistModel *playlist
 
 std::optional<PlaylistModel> PlsPlaylistLoader::read(QTextStream *stream)
 {
-    QList<MediaPlayListEntry> result;
+    QList<QUrl> result;
 
     while (!stream->atEnd()) {
         if (auto line = stream->readLine(); !line.isEmpty() && line.startsWith(QStringLiteral("File")) && line.contains(QStringLiteral("="))) {
             const int indexOfEquals = line.indexOf(QStringLiteral("="));
             QString urlAsString = line.mid(indexOfEquals + QStringLiteral("=").length());
             const QUrl &url = urlAsString.contains(QStringLiteral("://")) ? QUrl(urlAsString) : QUrl::fromLocalFile(urlAsString);
-            result.append(MediaPlayListEntry(url));
+            result.append(url);
         }
     }
 
@@ -209,8 +208,8 @@ NumberOfEntries=%1
 
     // PLS requires to denote track numbers starting with 1
     int counter = 1;
-    for (const MediaPlayListEntry &entry : listOfTracks) {
-        if (auto url = entry.mTrackUrl.toString(); !url.isEmpty()) {
+    for (const auto &entry : listOfTracks) {
+        if (auto url = entry.toString(); !url.isEmpty()) {
             *stream << QStringLiteral("\nFile%1=%2\n").arg(counter).arg(url);
         }
         counter++;

@@ -12,17 +12,15 @@
 #include "datatypes.h"
 #include "elisa.h"
 #include "elisautils.h"
+#include "track/tracknotifier.h"
 
 #include <QAbstractListModel>
 #include <QQmlEngine>
 
 #include <memory>
-#include <tuple>
-#include <utility>
 
 class MediaPlayListPrivate;
-class MediaPlayListEntry;
-class QDebug;
+class AbstractTrackResolver;
 
 class ELISALIB_EXPORT MediaPlayList : public QAbstractListModel
 {
@@ -82,6 +80,7 @@ public:
         AlbumSectionRole,
         AlbumGroupRole,
         MetadataModifiableRole,
+        TrackObjectRole,
     };
 
     Q_ENUM(ColumnsRoles)
@@ -116,6 +115,12 @@ public:
 
     void clearPlayList();
 
+    void setTrackResolver(AbstractTrackResolver *resolver);
+
+    void enqueueTracks(const QList<TrackPtr> &tracks, int insertAt = -1);
+
+    [[nodiscard]] TrackPtr trackAt(int row) const;
+
     void enqueueRestoredEntries(const QVariantList &newEntries);
 
     [[nodiscard]] QVariantList getEntriesForRestore() const;
@@ -130,15 +135,6 @@ Q_SIGNALS:
 
 public Q_SLOTS:
 
-    void tracksListAdded(qulonglong newDatabaseId,
-                         const QString &entryTitle,
-                         ElisaUtils::PlayListEntryType databaseIdType,
-                         const MediaPlayList::ListTrackDataType &tracks);
-
-    void trackChanged(const MediaPlayList::TrackDataType &track);
-
-    void trackRemoved(qulonglong trackId);
-
     void trackInError(const QUrl &sourceInError, Elisa::Error playerError);
 
     void enqueueOneEntry(const DataTypes::EntryData &entryData, int insertAt = -1);
@@ -152,78 +148,10 @@ public Q_SLOTS:
     void enqueueMultipleEntries(const DataTypes::EntryDataList &entriesData, int insertAt = -1);
 
 private:
+    void startPendingExpansions(int firstRow, int count);
+
     std::unique_ptr<MediaPlayListPrivate> d;
 };
-
-class MediaPlayListEntry
-{
-public:
-    MediaPlayListEntry() = default;
-
-    MediaPlayListEntry(qulonglong id,
-                       QVariant title,
-                       QVariant artist,
-                       QVariant album,
-                       QVariant trackUrl,
-                       QVariant trackNumber,
-                       QVariant discNumber,
-                       ElisaUtils::PlayListEntryType entryType = ElisaUtils::Unknown)
-        : mTitle(std::move(title))
-        , mAlbum(std::move(album))
-        , mArtist(std::move(artist))
-        , mTrackUrl(std::move(trackUrl))
-        , mTrackNumber(std::move(trackNumber))
-        , mDiscNumber(std::move(discNumber))
-        , mId(id)
-        , mEntryType(entryType)
-    {
-    }
-
-    explicit MediaPlayListEntry(const MediaPlayList::TrackDataType &track)
-        : mTitle(track[DataTypes::TitleRole])
-        , mAlbum(track[DataTypes::AlbumRole])
-        , mTrackNumber(track[DataTypes::TrackNumberRole])
-        , mDiscNumber(track[DataTypes::DiscNumberRole])
-        , mId(track[DataTypes::DatabaseIdRole].toULongLong())
-        , mIsValid(true)
-    {
-    }
-
-    explicit MediaPlayListEntry(QUrl fileName)
-        : mTrackUrl(std::move(fileName))
-    {
-    }
-
-    explicit MediaPlayListEntry(qulonglong id, const QString &entryTitle, ElisaUtils::PlayListEntryType type)
-        : mTitle(entryTitle)
-        , mId(id)
-        , mIsValid(true)
-        , mEntryType(type)
-    {
-    }
-
-    QVariant mTitle;
-
-    QVariant mAlbum;
-
-    QVariant mArtist;
-
-    QVariant mTrackUrl;
-
-    QVariant mTrackNumber;
-
-    QVariant mDiscNumber;
-
-    qulonglong mId = 0;
-
-    bool mIsValid = false;
-
-    ElisaUtils::PlayListEntryType mEntryType = ElisaUtils::PlayListEntryType::Unknown;
-
-    MediaPlayList::PlayState mIsPlaying = MediaPlayList::NotPlaying;
-};
-
-QDebug operator<<(const QDebug &stream, const MediaPlayListEntry &data);
 
 static_assert(static_cast<int>(MediaPlayList::TitleRole) == static_cast<int>(DataTypes::TitleRole));
 static_assert(static_cast<int>(MediaPlayList::SecondaryTextRole) == static_cast<int>(DataTypes::SecondaryTextRole));

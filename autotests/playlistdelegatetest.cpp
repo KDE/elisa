@@ -26,8 +26,6 @@ private:
     {
         DataTypes::EntryDataList entries;
         entries.reserve(count);
-        QList<DataTypes::TrackDataType> tracks;
-        tracks.reserve(count);
 
         for (int i = 1; i <= count; ++i) {
             const QUrl url = QUrl::fromLocalFile(QStringLiteral("/music/track%1.mp3").arg(i));
@@ -40,13 +38,9 @@ private:
             td[DataTypes::ResourceRole] = url;
             td[DataTypes::ElementTypeRole] = QVariant::fromValue(ElisaUtils::Track);
             entries.append(DataTypes::EntryData{td, title, url});
-            tracks.append(td);
         }
 
         playlist.enqueueMultipleEntries(entries);
-        for (const auto &track : tracks) {
-            playlist.trackChanged(track);
-        }
     }
 
     static std::unique_ptr<QQuickView> createDelegateView(MediaPlayListProxyModel &proxy, bool reuseItems)

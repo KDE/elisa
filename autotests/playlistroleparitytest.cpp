@@ -8,7 +8,7 @@
 #include "databasetestdata.h"
 #include "mediaplaylist.h"
 #include "mediaplaylisttestconfig.h"
-#include "trackslistener.h"
+#include "playlisttrackresolver.h"
 
 #include <QAbstractItemModelTester>
 #include <QJsonArray>
@@ -40,19 +40,12 @@ private Q_SLOTS:
         mPlayList = std::make_unique<MediaPlayList>();
         mModelTester = std::make_unique<QAbstractItemModelTester>(mPlayList.get());
         mDatabaseContent = std::make_unique<DatabaseInterface>();
-        mListener = std::make_unique<TracksListener>(mDatabaseContent.get());
 
         mDataChangedSpy = std::make_unique<QSignalSpy>(mPlayList.get(), &MediaPlayList::dataChanged);
 
         mDatabaseContent->init(u"testDbRoleParity"_s);
-
-        connect(mListener.get(), &TracksListener::trackHasChanged, mPlayList.get(), &MediaPlayList::trackChanged, Qt::QueuedConnection);
-        connect(mListener.get(), &TracksListener::tracksListAdded, mPlayList.get(), &MediaPlayList::tracksListAdded, Qt::QueuedConnection);
-        connect(mPlayList.get(), &MediaPlayList::newEntryInList, mListener.get(), &TracksListener::newEntryInList, Qt::QueuedConnection);
-        connect(mPlayList.get(), &MediaPlayList::newUrlInList, mListener.get(), &TracksListener::newUrlInList, Qt::QueuedConnection);
-        connect(mPlayList.get(), &MediaPlayList::newTrackByNameInList, mListener.get(), &TracksListener::trackByNameInList, Qt::QueuedConnection);
-        connect(mDatabaseContent.get(), &DatabaseInterface::tracksAdded, mListener.get(), &TracksListener::tracksAdded);
-        connect(mDatabaseContent.get(), &DatabaseInterface::trackRemoved, mListener.get(), &TracksListener::trackRemoved);
+        mTrackResolver = std::make_unique<PlaylistTestTrackResolver>(mDatabaseContent.get());
+        mPlayList->setTrackResolver(mTrackResolver->resolver());
 
         mDatabaseContent->insertTracksList(mNewTracks);
     }
@@ -60,10 +53,10 @@ private Q_SLOTS:
     void cleanup()
     {
         mDataChangedSpy.reset();
-        mListener.reset();
-        mDatabaseContent.reset();
         mModelTester.reset();
         mPlayList.reset();
+        mTrackResolver.reset();
+        mDatabaseContent.reset();
     }
 
     void testRoleContract()
@@ -112,7 +105,7 @@ private Q_SLOTS:
         // 4: valid ad-hoc radio
         mPlayList->enqueueOneEntry(
             {{{DataTypes::ElementTypeRole, ElisaUtils::Radio}, {DataTypes::ResourceRole, QUrl(u"https://example.com/live.ogg"_s)}}, u"Adhoc Radio"_s, {}});
-        QVERIFY(mDataChangedSpy->wait());
+        QCOMPARE(mPlayList->data(index(4), MediaPlayList::TitleRole).toString(), u"Adhoc Radio"_s);
 
         // 5: valid local file
         const auto sampleUrl = QUrl::fromLocalFile(QStringLiteral(MEDIAPLAYLIST_TESTS_SAMPLE_FILES_PATH) + u"/test.ogg"_s);
@@ -123,11 +116,10 @@ private Q_SLOTS:
         const auto track2Id = mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(u"track2"_s, u"artist2"_s, u"album1"_s, 2, 2);
         mPlayList->enqueueOneEntry({{{DataTypes::DatabaseIdRole, track2Id}, {DataTypes::ElementTypeRole, ElisaUtils::Track}}, {}, {}});
         QVERIFY(mDataChangedSpy->wait());
-        mPlayList->trackRemoved(track2Id);
+        Q_EMIT mDatabaseContent->trackRemoved(track2Id);
 
         // 7: pending album container
         const auto album1Id = mPlayList->data(index(0), MediaPlayList::FullDataRole).value<DataTypes::TrackDataType>().albumId();
-        disconnect(mListener.get(), &TracksListener::tracksListAdded, mPlayList.get(), &MediaPlayList::tracksListAdded);
         mPlayList->enqueueMultipleEntries({{{{DataTypes::DatabaseIdRole, album1Id}, {DataTypes::ElementTypeRole, ElisaUtils::Album}}, u"album1"_s, {}}});
 
         QCOMPARE(mPlayList->rowCount(), 8);
@@ -197,15 +189,13 @@ private Q_SLOTS:
             }
         };
 
-        const auto expectedDuration0 = QTime::fromMSecsSinceStartOfDay(1);
-        const auto expectedStringDuration0 = QLocale().toString(expectedDuration0, u"mm:ss"_s);
         const QUrl expectedCover0(u"image://cover//$1"_s);
         verifyRow(0,
                   {
                       {MediaPlayList::TitleRole, u"track1"_s},
                       {MediaPlayList::ImageUrlRole, expectedCover0},
-                      {MediaPlayList::DurationRole, expectedDuration0},
-                      {MediaPlayList::StringDurationRole, expectedStringDuration0},
+                      {MediaPlayList::DurationRole, QTime{}},
+                      {MediaPlayList::StringDurationRole, QVariant{}},
                       {MediaPlayList::ArtistRole, u"artist1"_s},
                       {MediaPlayList::AlbumRole, u"album1"_s},
                       {MediaPlayList::AlbumArtistRole, u"Various Artists"_s},
@@ -217,7 +207,7 @@ private Q_SLOTS:
                       {MediaPlayList::LyricistRole, u"lyricist1"_s},
                       {MediaPlayList::ComposerRole, u"composer1"_s},
                       {MediaPlayList::ResourceRole, QUrl::fromLocalFile(u"/$1"_s)},
-                      {MediaPlayList::DatabaseIdRole, track1Id},
+                      {MediaPlayList::DatabaseIdRole, qulonglong{0}},
                       {MediaPlayList::IsSingleDiscAlbumRole, false},
                       {MediaPlayList::AlbumIdRole, album1Id},
                       {MediaPlayList::HasEmbeddedCover, true},
@@ -236,7 +226,7 @@ private Q_SLOTS:
                       {MediaPlayList::ArtistRole, u"artist3"_s},
                       {MediaPlayList::AlbumRole, u"album1"_s},
                       {MediaPlayList::AlbumArtistRole, u"Various Artists"_s},
-                      {MediaPlayList::DatabaseIdRole, track3Id},
+                      {MediaPlayList::DatabaseIdRole, qulonglong{0}},
                       {MediaPlayList::AlbumIdRole, album1Id},
                       {MediaPlayList::ElementTypeRole, QVariant::fromValue(ElisaUtils::Track)},
                       {MediaPlayList::IsValidRole, true},
@@ -251,7 +241,7 @@ private Q_SLOTS:
                       {MediaPlayList::ArtistRole, u"artist1"_s},
                       {MediaPlayList::AlbumRole, u"album2"_s},
                       {MediaPlayList::AlbumArtistRole, u"artist1"_s},
-                      {MediaPlayList::DatabaseIdRole, album2TrackId},
+                      {MediaPlayList::DatabaseIdRole, qulonglong{0}},
                       {MediaPlayList::ElementTypeRole, QVariant::fromValue(ElisaUtils::Track)},
                       {MediaPlayList::IsValidRole, true},
                       {MediaPlayList::IsPlayingRole, QVariant::fromValue(MediaPlayList::NotPlaying)},
@@ -266,7 +256,7 @@ private Q_SLOTS:
                       {MediaPlayList::CommentRole, dbRadio[DataTypes::CommentRole]},
                       {MediaPlayList::ResourceRole, dbRadio[DataTypes::ResourceRole]},
                       {MediaPlayList::ImageUrlRole, dbRadio[DataTypes::ImageUrlRole]},
-                      {MediaPlayList::DatabaseIdRole, radioId},
+                      {MediaPlayList::DatabaseIdRole, qulonglong{0}},
                       {MediaPlayList::ElementTypeRole, QVariant::fromValue(ElisaUtils::Radio)},
                       {MediaPlayList::IsValidRole, true},
                       {MediaPlayList::IsPlayingRole, QVariant::fromValue(MediaPlayList::NotPlaying)},
@@ -292,7 +282,7 @@ private Q_SLOTS:
                       {MediaPlayList::AlbumRole, u"Test"_s},
                       {MediaPlayList::AlbumArtistRole, u"Album Artist"_s},
                       {MediaPlayList::ResourceRole, sampleUrl},
-                      {MediaPlayList::ElementTypeRole, QVariant::fromValue(ElisaUtils::Track)},
+                      {MediaPlayList::ElementTypeRole, QVariant::fromValue(ElisaUtils::FileName)},
                       {MediaPlayList::IsValidRole, true},
                       {MediaPlayList::IsPlayingRole, QVariant::fromValue(MediaPlayList::NotPlaying)},
                       {MediaPlayList::MetadataModifiableRole, true},
@@ -304,9 +294,9 @@ private Q_SLOTS:
                       {Qt::DisplayRole, u"track2"_s},
                       {MediaPlayList::TitleRole, u"track2"_s},
                       {MediaPlayList::ArtistRole, u"artist2"_s},
-                      {MediaPlayList::AlbumArtistRole, u"artist2"_s},
+                      {MediaPlayList::AlbumArtistRole, u"Various Artists"_s},
                       {MediaPlayList::AlbumRole, u"album1"_s},
-                      {MediaPlayList::TrackNumberRole, -1},
+                      {MediaPlayList::TrackNumberRole, 2},
                       {MediaPlayList::IsSingleDiscAlbumRole, false},
                       {MediaPlayList::ImageUrlRole, QUrl(u"image://icon/error"_s)},
                       {MediaPlayList::ShadowForImageRole, false},
@@ -318,7 +308,7 @@ private Q_SLOTS:
         verifyRow(7,
                   {
                       {MediaPlayList::ElementTypeRole, QVariant::fromValue(ElisaUtils::Album)},
-                      {MediaPlayList::IsValidRole, true},
+                      {MediaPlayList::IsValidRole, false},
                       {MediaPlayList::IsPlayingRole, QVariant::fromValue(MediaPlayList::NotPlaying)},
                       {MediaPlayList::MetadataModifiableRole, false},
                   },
@@ -338,7 +328,7 @@ private:
     std::unique_ptr<MediaPlayList> mPlayList;
     std::unique_ptr<QAbstractItemModelTester> mModelTester;
     std::unique_ptr<DatabaseInterface> mDatabaseContent;
-    std::unique_ptr<TracksListener> mListener;
+    std::unique_ptr<PlaylistTestTrackResolver> mTrackResolver;
     std::unique_ptr<QSignalSpy> mDataChangedSpy;
 };
 

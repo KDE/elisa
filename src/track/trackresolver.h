@@ -31,7 +31,7 @@ public:
 
     [[nodiscard]] static TrackResolver *create(DatabaseInterface &database, AudioWrapper &audioWrapper, QObject *parent = nullptr);
 
-    [[nodiscard]] TrackNotifier *notifier() const override;
+    [[nodiscard]] TrackNotifier &notifier() const override;
 
     [[nodiscard]] TrackPtr trackForEntry(const DataTypes::EntryData &entry) override;
     [[nodiscard]] TrackPtr trackForRestore(const TrackRestoreData &data) override;

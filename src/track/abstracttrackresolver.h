@@ -24,7 +24,7 @@ public:
     explicit AbstractTrackResolver(QObject *parent = nullptr);
     ~AbstractTrackResolver() override = default;
 
-    [[nodiscard]] virtual TrackNotifier *notifier() const = 0;
+    [[nodiscard]] virtual TrackNotifier &notifier() const = 0;
 
     [[nodiscard]] virtual TrackPtr trackForEntry(const DataTypes::EntryData &entry) = 0;
     [[nodiscard]] virtual TrackPtr trackForRestore(const TrackRestoreData &data) = 0;

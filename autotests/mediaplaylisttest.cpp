@@ -11,6 +11,7 @@
 #include "manageaudioplayer.h"
 #include "mediaplaylist.h"
 #include "playlisttrackresolver.h"
+#include "track/database/databasetrack.h"
 
 #include "config-upnp-qt.h"
 
@@ -56,9 +57,11 @@ void MediaPlayListTest::initTestCase()
 
 void MediaPlayListTest::init()
 {
-    mPlayList = new MediaPlayList;
-    mModelTester = new QAbstractItemModelTester(mPlayList);
     mDatabaseContent = new DatabaseInterface;
+    mDatabaseContent->init(QStringLiteral("testDbDirectContent"));
+    mTrackResolver = new PlaylistTestTrackResolver(mDatabaseContent);
+    mPlayList = new MediaPlayList(*mTrackResolver->resolver());
+    mModelTester = new QAbstractItemModelTester(mPlayList);
 
     mRowsAboutToBeMovedSpy = new QSignalSpy(mPlayList, &MediaPlayList::rowsAboutToBeMoved);
     mRowsAboutToBeRemovedSpy = new QSignalSpy(mPlayList, &MediaPlayList::rowsAboutToBeRemoved);
@@ -83,10 +86,6 @@ void MediaPlayListTest::init()
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 0);
-
-    mDatabaseContent->init(QStringLiteral("testDbDirectContent"));
-    mTrackResolver = new PlaylistTestTrackResolver(mDatabaseContent);
-    mPlayList->setTrackResolver(mTrackResolver->resolver());
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
@@ -2020,29 +2019,28 @@ void MediaPlayListTest::testAlbumGroupKeyWithDatabaseId()
 
 void MediaPlayListTest::testAlbumGroupKeyFallback()
 {
-    mPlayList->setTrackResolver(nullptr);
     const auto album2Track1 =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album2"), 1, 1);
 
-    const auto fallbackEntry = [this, album2Track1](const QString &title, const QString &artist, const QString &album, const QString &albumArtist) {
+    const auto fallbackTrack = [this, album2Track1](const QString &title, const QString &artist, const QString &album, const QString &albumArtist) -> TrackPtr {
         auto trackData = mDatabaseContent->trackDataFromDatabaseId(album2Track1);
         trackData.remove(DataTypes::AlbumIdRole);
         trackData[DataTypes::TitleRole] = title;
         trackData[DataTypes::ArtistRole] = artist;
         trackData[DataTypes::AlbumRole] = album;
         trackData[DataTypes::AlbumArtistRole] = albumArtist;
-        return DataTypes::EntryData{trackData, title, {}};
+        return std::make_shared<DatabaseTrack>(album2Track1, std::move(trackData));
     };
 
-    mPlayList->enqueueMultipleEntries({
-        fallbackEntry(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("albumX"), QStringLiteral("albumArtist1")),
-        fallbackEntry(QStringLiteral("track2"), QStringLiteral("artist2"), QStringLiteral("albumX"), QStringLiteral("albumArtist1")),
-        fallbackEntry(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("albumX"), QStringLiteral("albumArtist2")),
-        fallbackEntry(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("  ALBUMX  "), QStringLiteral(" albumartist1 ")),
-        fallbackEntry(QStringLiteral("track5"), QStringLiteral("artist1"), QString(), QStringLiteral("albumArtist1")),
-        fallbackEntry(QStringLiteral("track6"), QStringLiteral("artist1"), QStringLiteral("albumY"), QStringLiteral("albumArtist1")),
-        fallbackEntry(QStringLiteral("track7"), QStringLiteral("artist1"), QStringLiteral("   "), QStringLiteral("albumArtist1")),
-        fallbackEntry(QStringLiteral("track8"), QStringLiteral("artist1"), QStringLiteral("albumZ"), QString()),
+    mPlayList->enqueueTracks({
+        fallbackTrack(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("albumX"), QStringLiteral("albumArtist1")),
+        fallbackTrack(QStringLiteral("track2"), QStringLiteral("artist2"), QStringLiteral("albumX"), QStringLiteral("albumArtist1")),
+        fallbackTrack(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("albumX"), QStringLiteral("albumArtist2")),
+        fallbackTrack(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("  ALBUMX  "), QStringLiteral(" albumartist1 ")),
+        fallbackTrack(QStringLiteral("track5"), QStringLiteral("artist1"), QString(), QStringLiteral("albumArtist1")),
+        fallbackTrack(QStringLiteral("track6"), QStringLiteral("artist1"), QStringLiteral("albumY"), QStringLiteral("albumArtist1")),
+        fallbackTrack(QStringLiteral("track7"), QStringLiteral("artist1"), QStringLiteral("   "), QStringLiteral("albumArtist1")),
+        fallbackTrack(QStringLiteral("track8"), QStringLiteral("artist1"), QStringLiteral("albumZ"), QString()),
     });
 
     QCOMPARE(mPlayList->rowCount(), 8);
@@ -2556,7 +2554,7 @@ void MediaPlayListTest::testGetEntriesForRestoreRetainsUnavailableRows()
     const auto restored = mPlayList->getEntriesForRestore();
     QCOMPARE(restored.size(), 1);
 
-    MediaPlayList restoredList;
+    MediaPlayList restoredList(*mTrackResolver->resolver());
     restoredList.enqueueRestoredEntries(restored);
     QCOMPARE(restoredList.rowCount(), 1);
     QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));

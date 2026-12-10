@@ -8,14 +8,9 @@
 
 #include "playListLogging.h"
 #include "track/abstracttrackresolver.h"
-#include "track/database/databasetrack.h"
-#include "track/database/radiotrack.h"
-#include "track/file/filetrack.h"
 #include "track/pendingcontainertrack.h"
 #include "track/track.h"
 #include "track/trackrestoredata.h"
-#include "track/trackutils.h"
-#include "track/unresolvedtrack.h"
 
 #include <QDebug>
 #include <QFileInfo>
@@ -23,13 +18,14 @@
 #include <QJsonDocument>
 #include <QList>
 #include <QLocale>
-#include <QMap>
 #include <QPersistentModelIndex>
 #include <QPointer>
 #include <QTime>
 #include <QUrl>
 
 #include <algorithm>
+#include <map>
+#include <ranges>
 #include <utility>
 
 namespace
@@ -48,119 +44,41 @@ QString albumGroupKey(const QString &album, const QString &albumArtist, qulonglo
     return QStringLiteral("tag:") + normalizedAlbum + QChar(0x1f) + albumArtist.simplified().toCaseFolded();
 }
 
-struct RowRoleMask {
-    bool allRoles = false;
-    QList<int> roles;
-};
-
-using RowRoleChanges = QMap<int, RowRoleMask>;
+using RowRoleChanges = std::map<int, QList<int>>;
 
 void addRowRoleChange(RowRoleChanges &changes, int row, const ChangedRoles &roles)
 {
-    auto &change = changes[row];
+    const auto [it, inserted] = changes.try_emplace(row);
+    auto &existing = it->second;
     if (roles.isEmpty()) {
-        change.allRoles = true;
-        change.roles.clear();
+        existing.clear();
         return;
     }
-    if (change.allRoles) {
+    if (!inserted && existing.isEmpty()) {
         return;
     }
     for (const int role : roles) {
-        if (!change.roles.contains(role)) {
-            change.roles.append(role);
+        const auto pos = std::ranges::lower_bound(existing, role);
+        if (pos == existing.end() || *pos != role) {
+            existing.insert(pos, role);
         }
     }
 }
 
-void emitRowRoleChanges(MediaPlayList *playlist, const RowRoleChanges &changes)
+void emitRowRoleChanges(MediaPlayList &playlist, const RowRoleChanges &changes)
 {
-    auto first = -1;
-    auto last = -1;
-    auto previousRoles = QList<int>{};
-    auto flush = [&] {
-        if (first < 0) {
-            return;
-        }
-        Q_EMIT playlist->dataChanged(playlist->index(first, 0), playlist->index(last, 0), previousRoles);
-        first = -1;
-        last = -1;
+    constexpr auto contiguousSameRoles = [](const auto &lhs, const auto &rhs) {
+        return rhs.first == lhs.first + 1 && rhs.second == lhs.second;
     };
-
-    for (auto it = changes.cbegin(); it != changes.cend(); ++it) {
-        auto roles = it->allRoles ? QList<int>{} : it->roles;
-        std::ranges::sort(roles);
-        if (first >= 0 && (it.key() != last + 1 || roles != previousRoles)) {
-            flush();
-        }
-        if (first < 0) {
-            first = it.key();
-            previousRoles = std::move(roles);
-        }
-        last = it.key();
+    for (auto run : changes | std::views::chunk_by(contiguousSameRoles)) {
+        const auto &[firstRow, roles] = run.front();
+        const auto lastRow = run.back().first;
+        Q_EMIT playlist.dataChanged(playlist.index(firstRow, 0), playlist.index(lastRow, 0), roles);
     }
-    flush();
 }
 
-TrackPtr fallbackTrackForEntry(const DataTypes::EntryData &entry)
-{
-    auto metadata = trackDataFromEntry(entry);
-    const auto type = entry.musicData.hasElementType() ? entry.musicData.elementType() : ElisaUtils::FileName;
-    const auto id = entry.musicData.databaseId();
-    if (type == ElisaUtils::Album || type == ElisaUtils::Artist || type == ElisaUtils::Genre) {
-        return std::make_shared<PendingContainerTrack>(type,
-                                                       entry.title.isEmpty() ? metadata.title() : entry.title,
-                                                       id != 0 ? QString::number(id) : QString{},
-                                                       metadata.resourceURI());
-    }
-    if (type == ElisaUtils::Radio) {
-        return std::make_shared<RadioTrack>(std::move(metadata), id != 0 ? std::optional<qulonglong>{id} : std::nullopt);
-    }
-    if (type == ElisaUtils::Track && id != 0) {
-        return std::make_shared<DatabaseTrack>(id, std::move(metadata));
-    }
-    const auto url = entry.url.isValid() ? entry.url : metadata.resourceURI();
-    if (type == ElisaUtils::FileName && url.isValid()) {
-        auto track = std::make_shared<FileTrack>(url, metadata.title());
-        track->setMetadata(std::move(metadata));
-        return track;
-    }
-    auto track = std::make_shared<UnresolvedTrack>(std::move(metadata), type, id != 0 ? QString::number(id) : QString{});
-    if (!entry.url.isValid() && !entry.musicData[DataTypes::ResourceRole].toUrl().isValid() && id == 0) {
-        track->setAvailable(false);
-    }
-    return track;
-}
-
-TrackPtr fallbackTrackForRestore(const TrackRestoreData &restore)
-{
-    DataTypes::TrackDataType metadata;
-    if (!restore.title.isEmpty()) {
-        metadata[DataTypes::TitleRole] = restore.title;
-    }
-    if (!restore.artist.isEmpty()) {
-        metadata[DataTypes::ArtistRole] = restore.artist;
-    }
-    if (!restore.album.isEmpty()) {
-        metadata[DataTypes::AlbumRole] = restore.album;
-    }
-    if (restore.trackNumber.has_value()) {
-        metadata[DataTypes::TrackNumberRole] = *restore.trackNumber;
-    }
-    if (restore.discNumber.has_value()) {
-        metadata[DataTypes::DiscNumberRole] = *restore.discNumber;
-    }
-    if (restore.resourceUrl.isValid()) {
-        metadata[DataTypes::ResourceRole] = restore.resourceUrl;
-    }
-    return std::make_shared<UnresolvedTrack>(std::move(metadata), restore.entryType, restore.providerRestoreId);
-}
-
-QCoro::Task<void> expandPendingContainer(QPointer<MediaPlayList> playlist,
-                                         QPersistentModelIndex rowIndex,
-                                         TrackPtr container,
-                                         QPointer<AbstractTrackResolver> resolver,
-                                         std::weak_ptr<int> generation);
+QCoro::Task<void>
+expandPendingContainer(QPointer<MediaPlayList> playlist, QPersistentModelIndex rowIndex, TrackPtr container, QPointer<AbstractTrackResolver> resolver);
 } // namespace
 
 struct PlayListRow {
@@ -321,20 +239,50 @@ private:
 class MediaPlayListPrivate
 {
 public:
+    explicit MediaPlayListPrivate(AbstractTrackResolver &resolver)
+        : mResolver(&resolver)
+    {
+    }
+
     PlayListRowStore mRowStore;
     QPointer<AbstractTrackResolver> mResolver;
-    std::shared_ptr<int> mExpansionGeneration = std::make_shared<int>();
-    QMetaObject::Connection mTracksChangedConnection;
-    QMetaObject::Connection mTracksReplacedConnection;
 };
 
-MediaPlayList::MediaPlayList(QObject *parent)
+MediaPlayList::MediaPlayList(AbstractTrackResolver &resolver, QObject *parent)
     : QAbstractListModel(parent)
-    , d(new MediaPlayListPrivate)
+    , d(new MediaPlayListPrivate(resolver))
 {
+    auto &notifier = resolver.notifier();
+    connect(&notifier, &TrackNotifier::tracksChanged, this, &MediaPlayList::onTracksChanged);
+    connect(&notifier, &TrackNotifier::tracksReplaced, this, &MediaPlayList::onTracksReplaced);
 }
 
 MediaPlayList::~MediaPlayList() = default;
+
+void MediaPlayList::onTracksChanged(const QList<TrackChange> &changes)
+{
+    RowRoleChanges rows;
+    for (const auto &change : changes) {
+        if (!change.track) {
+            continue;
+        }
+        for (const int row : d->mRowStore.rowsFor(change.track.get())) {
+            addRowRoleChange(rows, row, change.roles);
+        }
+    }
+    emitRowRoleChanges(*this, rows);
+}
+
+void MediaPlayList::onTracksReplaced(const QList<TrackReplacement> &replacements)
+{
+    RowRoleChanges rows;
+    for (const auto &replacement : replacements) {
+        for (const int row : d->mRowStore.replace(replacement.oldTrack.get(), replacement.newTrack)) {
+            addRowRoleChange(rows, row, {});
+        }
+    }
+    emitRowRoleChanges(*this, rows);
+}
 
 int MediaPlayList::rowCount(const QModelIndex &parent) const
 {
@@ -343,43 +291,6 @@ int MediaPlayList::rowCount(const QModelIndex &parent) const
     }
 
     return d->mRowStore.size();
-}
-
-void MediaPlayList::setTrackResolver(AbstractTrackResolver *resolver)
-{
-    if (d->mResolver == resolver) {
-        return;
-    }
-    QObject::disconnect(d->mTracksChangedConnection);
-    QObject::disconnect(d->mTracksReplacedConnection);
-    d->mExpansionGeneration = std::make_shared<int>();
-    d->mResolver = resolver;
-    if (!resolver || !resolver->notifier()) {
-        return;
-    }
-
-    auto *notifier = resolver->notifier();
-    d->mTracksChangedConnection = connect(notifier, &TrackNotifier::tracksChanged, this, [this](const QList<TrackChange> &changes) {
-        RowRoleChanges rows;
-        for (const auto &change : changes) {
-            if (!change.track) {
-                continue;
-            }
-            for (const int row : d->mRowStore.rowsFor(change.track.get())) {
-                addRowRoleChange(rows, row, change.roles);
-            }
-        }
-        emitRowRoleChanges(this, rows);
-    });
-    d->mTracksReplacedConnection = connect(notifier, &TrackNotifier::tracksReplaced, this, [this](const QList<TrackReplacement> &replacements) {
-        RowRoleChanges rows;
-        for (const auto &replacement : replacements) {
-            for (const int row : d->mRowStore.replace(replacement.oldTrack.get(), replacement.newTrack)) {
-                addRowRoleChange(rows, row, {});
-            }
-        }
-        emitRowRoleChanges(this, rows);
-    });
 }
 
 void MediaPlayList::enqueueTracks(const QList<TrackPtr> &tracks, int insertAt)
@@ -417,10 +328,9 @@ void MediaPlayList::startPendingExpansions(int firstRow, int count)
         }
     }
     const auto resolver = d->mResolver;
-    const std::weak_ptr<int> generation = d->mExpansionGeneration;
     for (auto &[rowIndex, track] : pending) {
-        if (!generation.expired() && rowIndex.isValid()) {
-            expandPendingContainer(this, rowIndex, std::move(track), resolver, generation);
+        if (rowIndex.isValid()) {
+            expandPendingContainer(this, rowIndex, std::move(track), resolver);
         }
     }
 }
@@ -595,7 +505,7 @@ bool MediaPlayList::moveRows(const QModelIndex &sourceParent, int sourceRow, int
 
 void MediaPlayList::enqueueRestoredEntries(const QVariantList &newEntries)
 {
-    if (newEntries.isEmpty()) {
+    if (newEntries.isEmpty() || !d->mResolver) {
         return;
     }
 
@@ -606,9 +516,12 @@ void MediaPlayList::enqueueRestoredEntries(const QVariantList &newEntries)
         if (!restore.has_value()) {
             continue;
         }
+        auto track = d->mResolver->trackForRestore(*restore);
+        if (!track) {
+            continue;
+        }
         restoreData.append(*restore);
-        auto track = d->mResolver ? d->mResolver->trackForRestore(*restore) : fallbackTrackForRestore(*restore);
-        tracks.append(track ? std::move(track) : fallbackTrackForRestore(*restore));
+        tracks.append(std::move(track));
     }
     if (tracks.isEmpty()) {
         return;
@@ -659,6 +572,9 @@ void MediaPlayList::enqueueOneEntry(const DataTypes::EntryData &entryData, int i
 void MediaPlayList::enqueueMultipleEntries(const DataTypes::EntryDataList &entriesData, int insertAt)
 {
     qCDebug(orgKdeElisaPlayList()) << "MediaPlayList::enqueueMultipleEntries" << entriesData.size() << insertAt;
+    if (!d->mResolver) {
+        return;
+    }
 
     QList<DataTypes::EntryData> validEntries;
     QList<TrackPtr> tracks;
@@ -668,9 +584,12 @@ void MediaPlayList::enqueueMultipleEntries(const DataTypes::EntryDataList &entri
         if (!entryData.isValid()) {
             continue;
         }
+        auto track = d->mResolver->trackForEntry(entryData);
+        if (!track) {
+            continue;
+        }
         validEntries.append(entryData);
-        auto track = d->mResolver ? d->mResolver->trackForEntry(entryData) : fallbackTrackForEntry(entryData);
-        tracks.append(track ? std::move(track) : fallbackTrackForEntry(entryData));
+        tracks.append(std::move(track));
     }
     if (validEntries.isEmpty()) {
         return;
@@ -723,11 +642,8 @@ QVariantList MediaPlayList::getEntriesForRestore() const
 
 namespace
 {
-QCoro::Task<void> expandPendingContainer(QPointer<MediaPlayList> playlist,
-                                         QPersistentModelIndex rowIndex,
-                                         TrackPtr container,
-                                         QPointer<AbstractTrackResolver> resolver,
-                                         std::weak_ptr<int> generation)
+QCoro::Task<void>
+expandPendingContainer(QPointer<MediaPlayList> playlist, QPersistentModelIndex rowIndex, TrackPtr container, QPointer<AbstractTrackResolver> resolver)
 {
     auto *pending = dynamic_cast<PendingContainerTrack *>(container.get());
     if (!pending || !resolver) {
@@ -735,7 +651,7 @@ QCoro::Task<void> expandPendingContainer(QPointer<MediaPlayList> playlist,
     }
 
     auto result = co_await resolver->expandContainer(container->toRestoreData());
-    if (!playlist || !resolver || generation.expired() || !rowIndex.isValid() || playlist->trackAt(rowIndex.row()) != container) {
+    if (!playlist || !resolver || !rowIndex.isValid() || playlist->trackAt(rowIndex.row()) != container) {
         co_return;
     }
     if (!result.has_value()) {

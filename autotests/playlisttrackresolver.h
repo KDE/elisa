@@ -21,9 +21,9 @@ public:
     explicit PlaylistTestTrackResolver(DatabaseInterface *database)
         : mBridge(std::make_unique<DatabaseTrackBridge>(database))
         , mResolver(std::make_unique<TrackResolver>())
-        , mDatabaseProvider(std::make_unique<DatabaseTrackProvider>(mBridge.get(), mResolver->notifier()))
-        , mRadioProvider(std::make_unique<RadioTrackProvider>(mBridge.get(), mResolver->notifier()))
-        , mFileProvider(std::make_unique<FileTrackProvider>(mResolver->notifier()))
+        , mDatabaseProvider(std::make_unique<DatabaseTrackProvider>(mBridge.get(), &mResolver->notifier()))
+        , mRadioProvider(std::make_unique<RadioTrackProvider>(mBridge.get(), &mResolver->notifier()))
+        , mFileProvider(std::make_unique<FileTrackProvider>(&mResolver->notifier()))
     {
         mResolver->registerProvider(mDatabaseProvider.get());
         mResolver->registerProvider(mRadioProvider.get());

@@ -9359,6 +9359,86 @@ void ManageAudioPlayerTest::gaplessDisarmOnClearPlayListCase()
     QCOMPARE(myPlayer.currentTrack(), QPersistentModelIndex());
 }
 
+void ManageAudioPlayerTest::playerErrorEmitsDisplayTrackErrorWithTitle()
+{
+    Elisa::ElisaConfiguration::self()->setDefaults();
+    ManageAudioPlayer myPlayer;
+    QStandardItemModel myPlayList;
+
+    auto *item = new QStandardItem;
+    const QUrl trackUrl = QUrl::fromLocalFile(QStringLiteral("/music/song.mp3"));
+    const QString trackTitle = QStringLiteral("My Favorite Song");
+    item->setData(trackUrl, ManageAudioPlayerTest::ResourceRole);
+    item->setData(trackTitle, ManageAudioPlayerTest::TitleRole);
+    myPlayList.appendRow(item);
+
+    myPlayer.setPlayListModel(&myPlayList);
+    myPlayer.setUrlRole(ManageAudioPlayerTest::ResourceRole);
+    myPlayer.setTitleRole(ManageAudioPlayerTest::TitleRole);
+    myPlayer.setCurrentTrack(QPersistentModelIndex(myPlayList.index(0, 0)));
+
+    QSignalSpy sourceInErrorSpy(&myPlayer, &ManageAudioPlayer::sourceInError);
+    QSignalSpy displayTrackErrorSpy(&myPlayer, &ManageAudioPlayer::displayTrackError);
+
+    myPlayer.setPlayerError(Elisa::Error::ResourceError);
+
+    QCOMPARE(sourceInErrorSpy.count(), 1);
+    QCOMPARE(sourceInErrorSpy.at(0).at(0).toUrl(), trackUrl);
+    QCOMPARE(sourceInErrorSpy.at(0).at(1).value<Elisa::Error>(), Elisa::Error::ResourceError);
+    QCOMPARE(displayTrackErrorSpy.count(), 1);
+    QCOMPARE(displayTrackErrorSpy.at(0).at(0).toString(), trackTitle);
+
+    // Resetting to NoError must not emit another notification.
+    myPlayer.setPlayerError(Elisa::Error::NoError);
+    QCOMPARE(displayTrackErrorSpy.count(), 1);
+}
+
+void ManageAudioPlayerTest::playerErrorFallsBackToUrlWhenTitleEmpty()
+{
+    Elisa::ElisaConfiguration::self()->setDefaults();
+    ManageAudioPlayer myPlayer;
+    QStandardItemModel myPlayList;
+
+    const QString localFileName = QStringLiteral("untagged.flac");
+    auto *localItem = new QStandardItem;
+    localItem->setData(QUrl::fromLocalFile(QStringLiteral("/music/") + localFileName), ManageAudioPlayerTest::ResourceRole);
+    myPlayList.appendRow(localItem);
+
+    const QString remoteStreamUrl = QStringLiteral("https://example.org/radio/stream");
+    auto *remoteItem = new QStandardItem;
+    remoteItem->setData(QUrl(remoteStreamUrl), ManageAudioPlayerTest::ResourceRole);
+    myPlayList.appendRow(remoteItem);
+
+    myPlayer.setPlayListModel(&myPlayList);
+    myPlayer.setUrlRole(ManageAudioPlayerTest::ResourceRole);
+    myPlayer.setTitleRole(ManageAudioPlayerTest::TitleRole);
+
+    QSignalSpy displayTrackErrorSpy(&myPlayer, &ManageAudioPlayer::displayTrackError);
+
+    myPlayer.setCurrentTrack(QPersistentModelIndex(myPlayList.index(0, 0)));
+    myPlayer.setPlayerError(Elisa::Error::ResourceError);
+    QCOMPARE(displayTrackErrorSpy.count(), 1);
+    QCOMPARE(displayTrackErrorSpy.at(0).at(0).toString(), localFileName);
+
+    myPlayer.setCurrentTrack(QPersistentModelIndex(myPlayList.index(1, 0)));
+    myPlayer.setPlayerError(Elisa::Error::NetworkError);
+    QCOMPARE(displayTrackErrorSpy.count(), 2);
+    QCOMPARE(displayTrackErrorSpy.at(1).at(0).toString(), remoteStreamUrl);
+}
+
+void ManageAudioPlayerTest::playerErrorWithInvalidTrackDoesNotEmitEmptyTitle()
+{
+    Elisa::ElisaConfiguration::self()->setDefaults();
+    ManageAudioPlayer myPlayer;
+
+    QSignalSpy displayTrackErrorSpy(&myPlayer, &ManageAudioPlayer::displayTrackError);
+
+    myPlayer.setCurrentTrack(QPersistentModelIndex());
+    myPlayer.setPlayerError(Elisa::Error::ResourceError);
+
+    QCOMPARE(displayTrackErrorSpy.count(), 0);
+}
+
 QTEST_GUILESS_MAIN(ManageAudioPlayerTest)
 
 #include "moc_manageaudioplayertest.cpp"

@@ -150,7 +150,7 @@ Q_SIGNALS:
 
     void sourceInError(const QUrl &source, Elisa::Error playerError);
 
-    void displayTrackError(const QString &fileName);
+    void displayTrackError(const QString &title);
 
     void startedPlayingTrack(const QUrl &fileName, const QDateTime &time);
 

@@ -406,10 +406,12 @@ void ManageAudioPlayer::setPlayerError(Elisa::Error playerError)
 
         Q_EMIT sourceInError(currentSource, mPlayerError);
 
-        if (currentSource.isLocalFile()) {
-            Q_EMIT displayTrackError(currentSource.toLocalFile());
-        } else {
-            Q_EMIT displayTrackError(currentSource.toString());
+        QString trackTitle = mCurrentTrack.isValid() ? mCurrentTrack.data(mTitleRole).toString() : QString{};
+        if (trackTitle.isEmpty() && currentSource.isValid()) {
+            trackTitle = currentSource.isLocalFile() ? currentSource.fileName() : currentSource.toDisplayString();
+        }
+        if (!trackTitle.isEmpty()) {
+            Q_EMIT displayTrackError(trackTitle);
         }
     }
 }

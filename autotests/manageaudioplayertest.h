@@ -90,6 +90,12 @@ private Q_SLOTS:
     void gaplessDisarmWhenNextTrackRemovedCase();
 
     void gaplessDisarmOnClearPlayListCase();
+
+    void playerErrorEmitsDisplayTrackErrorWithTitle();
+
+    void playerErrorFallsBackToUrlWhenTitleEmpty();
+
+    void playerErrorWithInvalidTrackDoesNotEmitEmptyTitle();
 };
 
 #endif // MANAGEAUDIOPLAYERTEST_H

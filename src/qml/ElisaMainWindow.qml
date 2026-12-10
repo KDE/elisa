@@ -37,6 +37,13 @@ Kirigami.ApplicationWindow {
     }
 
     Connections {
+        target: ElisaApplication.audioControl
+        function onDisplayTrackError(title) {
+            mainWindow.showPassiveNotification(KI18n.i18nc("@info:status", "“%1” could not be played; make sure it has not been deleted or renamed", title))
+        }
+    }
+
+    Connections {
         target: ElisaApplication
 
         function onOpenAboutKDEPage() {

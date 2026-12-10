@@ -85,6 +85,12 @@ if (Qt6DBus_FOUND)
     target_link_libraries(mediaplaylistproxymodelTest Qt::DBus)
 endif()
 
+ecm_add_test(playlistdelegatetest.cpp
+    TEST_NAME "playlistDelegateTest"
+    LINK_LIBRARIES
+        Qt::Test Qt::Quick elisaLib
+)
+
 set(trackslistenertest_SOURCES
     trackslistenertest.cpp
 )

@@ -7,14 +7,16 @@
 #include "manageaudioplayer.h"
 
 #include "mediaplaylist.h"
+#include "track/abstracttrackresolver.h"
 
 #include "elisa_settings.h"
 
 #include "playerLogging.h"
 
 #include <QDateTime>
-#include <QTime>
 #include <QTimer>
+
+#include <chrono>
 
 ManageAudioPlayer::ManageAudioPlayer(QObject *parent)
     : QObject(parent)
@@ -152,6 +154,7 @@ void ManageAudioPlayer::setCurrentTrack(const QPersistentModelIndex &currentTrac
     }
 
     if (mGaplessHandoffInProgress) {
+        updateActiveTrack();
         // The audio backend already switched to the next source: only keep the
         // playing marks of the play list in sync, stopping or reloading the
         // source would defeat the gapless transition.
@@ -168,11 +171,15 @@ void ManageAudioPlayer::setCurrentTrack(const QPersistentModelIndex &currentTrac
 
     switch (mPlayerPlaybackState) {
     case Elisa::PlaybackState::StoppedState:
+        updateActiveTrack();
         mOldPlayerSource = mCurrentTrack.data(mUrlRole);
         Q_EMIT playerSourceChanged(mCurrentTrack.data(mUrlRole).toUrl());
         break;
     case Elisa::PlaybackState::PlayingState:
     case Elisa::PlaybackState::PausedState:
+        if (mTrackResolver) {
+            mTrackResolver->setActiveTrack(nullptr);
+        }
         triggerStop();
         if (mPlayingState && !mCurrentTrack.isValid()) {
             mPlayingState = false;
@@ -283,6 +290,18 @@ void ManageAudioPlayer::setPlayListModel(QAbstractItemModel *aPlayListModel)
     Q_EMIT playListModelChanged();
 }
 
+void ManageAudioPlayer::setTrackResolver(AbstractTrackResolver *resolver)
+{
+    if (mTrackResolver == resolver) {
+        return;
+    }
+    if (mTrackResolver) {
+        mTrackResolver->setActiveTrack(nullptr);
+    }
+    mTrackResolver = resolver;
+    updateActiveTrack();
+}
+
 void ManageAudioPlayer::setUrlRole(int value)
 {
     mUrlRole = value;
@@ -341,6 +360,13 @@ void ManageAudioPlayer::setPlayerPlaybackState(Elisa::PlaybackState playerPlayba
     }
 
     mPlayerPlaybackState = playerPlaybackState;
+    if (!mSkippingCurrentTrack) {
+        if (mPlayerPlaybackState == Elisa::PlaybackState::StoppedState && mTrackResolver) {
+            mTrackResolver->setActiveTrack(nullptr);
+        } else if (mPlayerPlaybackState == Elisa::PlaybackState::PlayingState) {
+            updateActiveTrack();
+        }
+    }
     Q_EMIT playerPlaybackStateChanged();
 
     if (!mSkippingCurrentTrack) {
@@ -399,14 +425,16 @@ void ManageAudioPlayer::setPlayerError(Elisa::Error playerError)
     }
 
     mPlayerError = playerError;
+    const auto track = mCurrentTrack.data(MediaPlayList::TrackObjectRole).value<TrackPtr>();
+    const auto currentSource = playerSource();
+    QString trackTitle = mCurrentTrack.data(mTitleRole).toString();
     Q_EMIT playerErrorChanged();
 
-    if (mPlayerError != Elisa::Error::NoError) {
-        auto currentSource = playerSource();
-
-        Q_EMIT sourceInError(currentSource, mPlayerError);
-
-        QString trackTitle = mCurrentTrack.isValid() ? mCurrentTrack.data(mTitleRole).toString() : QString{};
+    if (playerError != Elisa::Error::NoError) {
+        if (track) {
+            track->notifyPlaybackError(playerError);
+        }
+        Q_EMIT sourceInError(currentSource, playerError);
         if (trackTitle.isEmpty() && currentSource.isValid()) {
             trackTitle = currentSource.isLocalFile() ? currentSource.fileName() : currentSource.toDisplayString();
         }
@@ -440,6 +468,9 @@ void ManageAudioPlayer::requestPlay()
 void ManageAudioPlayer::stop()
 {
     mPlayingState = false;
+    if (mTrackResolver) {
+        mTrackResolver->setActiveTrack(nullptr);
+    }
     triggerStop();
 }
 
@@ -474,21 +505,17 @@ void ManageAudioPlayer::playPause()
 
 void ManageAudioPlayer::setAudioDuration(qint64 audioDuration)
 {
-    if (mAudioDuration == audioDuration) {
-        return;
+    const auto index = mCurrentTrack;
+    if (mAudioDuration != audioDuration) {
+        mAudioDuration = audioDuration;
+        Q_EMIT audioDurationChanged();
     }
 
-    mAudioDuration = audioDuration;
-    Q_EMIT audioDurationChanged();
-
-    if (mPlayListModel && mCurrentTrack.isValid() && audioDuration > 0) {
-        const auto type = mCurrentTrack.data(MediaPlayList::ElementTypeRole).value<ElisaUtils::PlayListEntryType>();
-        if (type != ElisaUtils::Radio) {
-            const auto currentDuration = mCurrentTrack.data(MediaPlayList::DurationRole).toTime();
-            if (!currentDuration.isValid() || currentDuration <= QTime::fromMSecsSinceStartOfDay(1)) {
-                Q_EMIT updateData(mCurrentTrack, QTime::fromMSecsSinceStartOfDay(audioDuration), MediaPlayList::DurationRole);
-            }
-        }
+    if (audioDuration <= 1 || audioDuration >= std::chrono::milliseconds{std::chrono::hours{24}}.count() || !index.isValid()) {
+        return;
+    }
+    if (const auto track = index.data(MediaPlayList::TrackObjectRole).value<TrackPtr>()) {
+        track->setRuntimeDuration(std::chrono::milliseconds{audioDuration});
     }
 }
 
@@ -513,17 +540,6 @@ void ManageAudioPlayer::setPlayerPosition(qint64 playerPosition)
     QTimer::singleShot(0, this, [this]() {
         Q_EMIT playControlPositionChanged();
     });
-}
-
-void ManageAudioPlayer::setCurrentPlayingForRadios(const QString &title, const QString &artistOrStation)
-{
-    if (mPlayListModel && mCurrentTrack.isValid()) {
-        const auto type = mCurrentTrack.data(MediaPlayList::ElementTypeRole).value<ElisaUtils::PlayListEntryType>();
-        if (type == ElisaUtils::Radio) {
-            Q_EMIT updateData(mCurrentTrack, title, MediaPlayList::TitleRole);
-            Q_EMIT updateData(mCurrentTrack, artistOrStation, MediaPlayList::ArtistRole);
-        }
-    }
 }
 
 void ManageAudioPlayer::setPlayControlPosition(int playerPosition)
@@ -644,9 +660,17 @@ void ManageAudioPlayer::notifyPlayerSourceProperty()
 {
     auto newUrlValue = mCurrentTrack.data(mUrlRole);
     if (mSkippingCurrentTrack || mOldPlayerSource != newUrlValue) {
+        updateActiveTrack();
         Q_EMIT playerSourceChanged(mCurrentTrack.data(mUrlRole).toUrl());
 
         mOldPlayerSource = newUrlValue;
+    }
+}
+
+void ManageAudioPlayer::updateActiveTrack()
+{
+    if (mTrackResolver) {
+        mTrackResolver->setActiveTrack(mCurrentTrack.data(MediaPlayList::TrackObjectRole).value<TrackPtr>());
     }
 }
 
@@ -661,6 +685,7 @@ void ManageAudioPlayer::triggerPlay()
         if (mSkippingCurrentTrack) {
             return;
         }
+        updateActiveTrack();
         Q_EMIT playerPlay();
     });
 }
@@ -728,7 +753,7 @@ void ManageAudioPlayer::restorePreviousState()
     }
     auto playerDuration = mPersistentState.find(QStringLiteral("playerDuration"));
     if (playerDuration != mPersistentState.end()) {
-        setAudioDuration(playerDuration->toInt());
+        setAudioDuration(playerDuration->toLongLong());
     }
 
     mPersistentState.clear();

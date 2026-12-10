@@ -9,7 +9,6 @@
 #include "databaseinterface.h"
 #include "manageheaderbar.h"
 #include "mediaplaylist.h"
-#include "trackslistener.h"
 
 #include <QString>
 

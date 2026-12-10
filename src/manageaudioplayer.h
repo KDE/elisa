@@ -14,9 +14,11 @@
 #include <QAbstractItemModel>
 #include <QObject>
 #include <QPersistentModelIndex>
+#include <QPointer>
 #include <QQmlEngine>
 #include <QUrl>
 
+class AbstractTrackResolver;
 class QDateTime;
 
 class ELISALIB_EXPORT ManageAudioPlayer : public QObject
@@ -94,6 +96,8 @@ public:
 
     [[nodiscard]] int albumNameRole() const;
 
+    void setTrackResolver(AbstractTrackResolver *resolver);
+
 Q_SIGNALS:
 
     void currentTrackChanged();
@@ -156,8 +160,6 @@ Q_SIGNALS:
 
     void finishedPlayingTrack(const QUrl &fileName, const QDateTime &time);
 
-    void updateData(const QPersistentModelIndex &index, const QVariant &value, int role);
-
 public Q_SLOTS:
 
     void setCurrentTrack(const QPersistentModelIndex &currentTrack);
@@ -202,8 +204,6 @@ public Q_SLOTS:
 
     void setPlayerPosition(qint64 playerPosition);
 
-    void setCurrentPlayingForRadios(const QString &title, const QString &nowPlaying);
-
     void setPlayControlPosition(int playerPosition);
 
     void setPersistentState(const QVariantMap &persistentStateValue);
@@ -225,6 +225,8 @@ private:
 
     void notifyPlayerSourceProperty();
 
+    void updateActiveTrack();
+
     void triggerPlay();
 
     void triggerPause();
@@ -242,6 +244,8 @@ private:
     QPersistentModelIndex mNextTrack;
 
     QAbstractItemModel *mPlayListModel = nullptr;
+
+    QPointer<AbstractTrackResolver> mTrackResolver;
 
     int mTitleRole = Qt::DisplayRole;
 
@@ -269,7 +273,7 @@ private:
 
     QUrl mPendingNextSource;
 
-    int mAudioDuration = 0;
+    qint64 mAudioDuration = 0;
 
     bool mPlayerIsSeekable = false;
 

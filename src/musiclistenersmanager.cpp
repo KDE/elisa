@@ -23,14 +23,8 @@
 #include "elisaapplication.h"
 #include "file/filelistener.h"
 #include "file/localfilelisting.h"
-#include "mediaplaylist.h"
+#include "filewriter.h"
 #include "modeldataloader.h"
-#include "track/database/databasetrackbridge.h"
-#include "track/database/databasetrackprovider.h"
-#include "track/database/radiotrackprovider.h"
-#include "track/file/filetrackprovider.h"
-#include "track/trackresolver.h"
-#include "trackslistener.h"
 
 #include <KLocalizedString>
 
@@ -39,6 +33,8 @@
 #include <QFileSystemWatcher>
 #include <QStandardPaths>
 #include <QThread>
+
+#include <utility>
 
 class MusicListenersManagerPrivate
 {
@@ -58,18 +54,6 @@ public:
 #endif
 
     DatabaseInterface mDatabaseInterface;
-
-    std::unique_ptr<DatabaseTrackBridge> mDatabaseTrackBridge;
-
-    std::unique_ptr<TrackResolver> mTrackResolver;
-
-    std::unique_ptr<DatabaseTrackProvider> mDatabaseTrackProvider;
-
-    std::unique_ptr<RadioTrackProvider> mRadioTrackProvider;
-
-    std::unique_ptr<FileTrackProvider> mFileTrackProvider;
-
-    std::unique_ptr<TracksListener> mTracksListener;
 
     QFileSystemWatcher mConfigFileWatcher;
 
@@ -105,6 +89,7 @@ MusicListenersManager::MusicListenersManager(QObject *parent)
     connect(&d->mConfigFileWatcher, &QFileSystemWatcher::fileChanged, this, &MusicListenersManager::configChanged);
 
     connect(this, &MusicListenersManager::refreshDatabase, &d->mDatabaseInterface, &DatabaseInterface::askRestoredTracks);
+    connect(this, &MusicListenersManager::removeTracksInError, &d->mDatabaseInterface, &DatabaseInterface::removeTracksList);
 
     d->mListenerThread.start();
     d->mDatabaseThread.start();
@@ -142,23 +127,6 @@ DatabaseInterface *MusicListenersManager::viewDatabase() const
     return &d->mDatabaseInterface;
 }
 
-void MusicListenersManager::subscribeForTracks(MediaPlayList *client)
-{
-    createTracksListener();
-    if (!d->mTrackResolver) {
-        d->mDatabaseTrackBridge = std::make_unique<DatabaseTrackBridge>(&d->mDatabaseInterface);
-        d->mTrackResolver = std::make_unique<TrackResolver>();
-        auto *notifier = d->mTrackResolver->notifier();
-        d->mDatabaseTrackProvider = std::make_unique<DatabaseTrackProvider>(d->mDatabaseTrackBridge.get(), notifier);
-        d->mRadioTrackProvider = std::make_unique<RadioTrackProvider>(d->mDatabaseTrackBridge.get(), notifier);
-        d->mFileTrackProvider = std::make_unique<FileTrackProvider>(notifier);
-        d->mTrackResolver->registerProvider(d->mDatabaseTrackProvider.get());
-        d->mTrackResolver->registerProvider(d->mRadioTrackProvider.get());
-        d->mTrackResolver->registerProvider(d->mFileTrackProvider.get());
-    }
-    client->setTrackResolver(d->mTrackResolver.get());
-}
-
 int MusicListenersManager::importedTracksCount() const
 {
     return d->mImportedTracksCount;
@@ -167,11 +135,6 @@ int MusicListenersManager::importedTracksCount() const
 ElisaApplication *MusicListenersManager::elisaApplication() const
 {
     return d->mElisaApplication;
-}
-
-TracksListener *MusicListenersManager::tracksListener() const
-{
-    return d->mTracksListener.get();
 }
 
 bool MusicListenersManager::indexerBusy() const
@@ -436,35 +399,14 @@ void MusicListenersManager::startAndroidIndexing()
 #endif
 }
 
-void MusicListenersManager::createTracksListener()
-{
-    if (!d->mTracksListener) {
-        d->mTracksListener = std::make_unique<TracksListener>(&d->mDatabaseInterface);
-        d->mTracksListener->moveToThread(&d->mDatabaseThread);
-
-        connect(this, &MusicListenersManager::removeTracksInError, &d->mDatabaseInterface, &DatabaseInterface::removeTracksList);
-
-        connect(&d->mDatabaseInterface, &DatabaseInterface::trackRemoved, d->mTracksListener.get(), &TracksListener::trackRemoved);
-        connect(&d->mDatabaseInterface, &DatabaseInterface::tracksAdded, d->mTracksListener.get(), &TracksListener::tracksAdded);
-        connect(&d->mDatabaseInterface, &DatabaseInterface::trackModified, d->mTracksListener.get(), &TracksListener::trackModified);
-        Q_EMIT tracksListenerChanged();
-    }
-}
-
 void MusicListenersManager::updateSingleFileMetaData(const QUrl &url, DataTypes::ColumnsRoles role, const QVariant &data)
 {
-    auto *listener = tracksListener();
-    if (!listener) {
-        qCWarning(orgKdeElisaIndexersManager) << "cannot update metadata of" << url << "no tracks listener";
-        return;
-    }
-
-    // The listener lives on the database thread and FileWriter does blocking file I/O:
-    // run the write there instead of on the caller's (GUI) thread.
+    // FileWriter performs blocking I/O. Use the database interface as the worker-thread context.
     QMetaObject::invokeMethod(
-        listener,
-        [listener, url, role, data]() {
-            listener->updateSingleFileMetaData(url, role, data);
+        &d->mDatabaseInterface,
+        [url, role, data]() {
+            FileWriter writer;
+            writer.writeSingleMetaDataToFile(url, role, data);
         },
         Qt::QueuedConnection);
 }

@@ -6,6 +6,11 @@
 
 #include "trackresolver.h"
 
+#include "audiowrapper.h"
+#include "database/databasetrackbridge.h"
+#include "database/databasetrackprovider.h"
+#include "database/radiotrackprovider.h"
+#include "file/filetrackprovider.h"
 #include "pendingcontainertrack.h"
 #include "trackutils.h"
 #include "unresolvedtrack.h"
@@ -90,6 +95,24 @@ TrackResolver::TrackResolver(QObject *parent)
     : AbstractTrackResolver(parent)
 {
     connect(&mNotifier, &TrackNotifier::tracksReplaced, this, &TrackResolver::onTracksReplaced);
+}
+
+TrackResolver *TrackResolver::create(DatabaseInterface &database, AudioWrapper &audioWrapper, QObject *parent)
+{
+    auto *resolver = new TrackResolver(parent);
+    auto *bridge = new DatabaseTrackBridge(&database, resolver);
+    auto *notifier = resolver->notifier();
+    auto *databaseProvider = new DatabaseTrackProvider(bridge, notifier, resolver);
+    auto *radioProvider = new RadioTrackProvider(bridge, notifier, resolver);
+    auto *fileProvider = new FileTrackProvider(notifier, resolver);
+
+    resolver->registerProvider(databaseProvider);
+    resolver->registerProvider(radioProvider);
+    resolver->registerProvider(fileProvider);
+
+    connect(&audioWrapper, &AudioWrapper::currentPlayingForRadiosChanged, radioProvider, &RadioTrackProvider::onLiveStreamMetadataChanged);
+
+    return resolver;
 }
 
 TrackResolver::~TrackResolver() = default;

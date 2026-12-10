@@ -220,6 +220,10 @@ private Q_SLOTS:
 
     void testRadioStationNamePreservedAcrossRestore();
 
+    void testRuntimeDurationFollowsShuffledSelection();
+
+    void testGaplessDoesNotPrepareLiveStream();
+
 private:
     MediaPlayList *mPlayList = nullptr;
     MediaPlayListProxyModel *mPlayListProxyModel = nullptr;

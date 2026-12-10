@@ -106,16 +106,6 @@ ecm_add_test(playlistdelegatetest.cpp
         Qt::Test Qt::Quick elisaLib
 )
 
-set(trackslistenertest_SOURCES
-    trackslistenertest.cpp
-)
-
-ecm_add_test(${trackslistenertest_SOURCES}
-    TEST_NAME "trackslistenertest"
-    LINK_LIBRARIES
-        Qt::Test elisaLib
-)
-
 set(tracktest_SOURCES
     tracktest.cpp
 )

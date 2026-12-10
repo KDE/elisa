@@ -22,6 +22,11 @@ ElisaUtils::PlayListEntryType UnresolvedTrack::entryType() const
     return mEntryType;
 }
 
+bool UnresolvedTrack::isLiveStream() const
+{
+    return mEntryType == ElisaUtils::Radio;
+}
+
 TrackRestoreData UnresolvedTrack::toRestoreData() const
 {
     auto data = Track::toRestoreData();
@@ -31,7 +36,7 @@ TrackRestoreData UnresolvedTrack::toRestoreData() const
 
 void UnresolvedTrack::setRuntimeDuration(std::chrono::milliseconds runtimeDuration)
 {
-    if (runtimeDuration <= std::chrono::milliseconds{1} || runtimeDuration >= std::chrono::hours{24}) {
+    if (isLiveStream() || runtimeDuration <= std::chrono::milliseconds{1} || runtimeDuration >= std::chrono::hours{24}) {
         return;
     }
     if (!mBufferedRuntimeDuration.has_value()) {

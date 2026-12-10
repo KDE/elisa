@@ -19,6 +19,7 @@
 #include "managemediaplayercontrol.h"
 #include "mediaplaylist.h"
 #include "mediaplaylistproxymodel.h"
+#include "track/trackresolver.h"
 
 #include "elisa_settings.h"
 #include <KAuthorized>
@@ -73,6 +74,8 @@ public:
 #endif
 
     std::unique_ptr<MusicListenersManager> mMusicManager;
+
+    std::unique_ptr<TrackResolver> mTrackResolver;
 
     std::unique_ptr<MediaPlayList> mMediaPlayList;
 
@@ -386,7 +389,6 @@ void ElisaApplication::initializeModels()
     Q_EMIT musicManagerChanged();
 
     d->mMediaPlayList = std::make_unique<MediaPlayList>();
-    d->mMusicManager->subscribeForTracks(d->mMediaPlayList.get());
     Q_EMIT mediaPlayListChanged();
 
     d->mMediaPlayListProxyModel = std::make_unique<MediaPlayListProxyModel>();
@@ -408,7 +410,10 @@ void ElisaApplication::initializePlayer()
 {
     d->mAudioWrapper = std::make_unique<AudioWrapper>();
     Q_EMIT audioPlayerChanged();
+    d->mTrackResolver = std::unique_ptr<TrackResolver>(TrackResolver::create(*d->mMusicManager->viewDatabase(), *d->mAudioWrapper));
+    d->mMediaPlayList->setTrackResolver(d->mTrackResolver.get());
     d->mAudioControl = std::make_unique<ManageAudioPlayer>();
+    d->mAudioControl->setTrackResolver(d->mTrackResolver.get());
     Q_EMIT audioControlChanged();
     d->mPlayerControl = std::make_unique<ManageMediaPlayerControl>();
     Q_EMIT playerControlChanged();
@@ -434,7 +439,6 @@ void ElisaApplication::initializePlayer()
                      &ManageAudioPlayer::skipPreviousTrack,
                      d->mMediaPlayListProxyModel.get(),
                      &MediaPlayListProxyModel::skipPreviousTrack);
-    QObject::connect(d->mAudioControl.get(), &ManageAudioPlayer::sourceInError, d->mMediaPlayListProxyModel.get(), &MediaPlayListProxyModel::trackInError);
 
     QObject::connect(d->mAudioControl.get(), &ManageAudioPlayer::sourceInError, d->mMusicManager.get(), &MusicListenersManager::playBackError);
     QObject::connect(d->mAudioControl.get(), &ManageAudioPlayer::playerSourceChanged, d->mAudioWrapper.get(), &AudioWrapper::setSource);
@@ -457,7 +461,6 @@ void ElisaApplication::initializePlayer()
                      &ManageAudioPlayer::finishedPlayingTrack,
                      d->mMusicManager->viewDatabase(),
                      &DatabaseInterface::trackHasFinishedPlaying);
-    QObject::connect(d->mAudioControl.get(), &ManageAudioPlayer::updateData, d->mMediaPlayList.get(), &MediaPlayList::setData);
 
     QObject::connect(d->mMediaPlayListProxyModel.get(), &MediaPlayListProxyModel::ensurePlay, d->mAudioControl.get(), &ManageAudioPlayer::ensurePlay);
     QObject::connect(d->mMediaPlayListProxyModel.get(), &MediaPlayListProxyModel::requestPlay, d->mAudioControl.get(), &ManageAudioPlayer::requestPlay);
@@ -485,11 +488,6 @@ void ElisaApplication::initializePlayer()
     QObject::connect(d->mAudioWrapper.get(), &AudioWrapper::durationChanged, d->mAudioControl.get(), &ManageAudioPlayer::setAudioDuration);
     QObject::connect(d->mAudioWrapper.get(), &AudioWrapper::seekableChanged, d->mAudioControl.get(), &ManageAudioPlayer::setPlayerIsSeekable);
     QObject::connect(d->mAudioWrapper.get(), &AudioWrapper::positionChanged, d->mAudioControl.get(), &ManageAudioPlayer::setPlayerPosition);
-    QObject::connect(d->mAudioWrapper.get(),
-                     &AudioWrapper::currentPlayingForRadiosChanged,
-                     d->mAudioControl.get(),
-                     &ManageAudioPlayer::setCurrentPlayingForRadios);
-
     QObject::connect(d->mMediaPlayListProxyModel.get(),
                      &MediaPlayListProxyModel::currentTrackChanged,
                      d->mPlayerControl.get(),

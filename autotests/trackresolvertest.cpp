@@ -327,16 +327,30 @@ private Q_SLOTS:
         QVERIFY(track1Id != 0);
         QVERIFY(track2Id != 0);
 
-        const auto track1Data = dbFixture.callSync([track1Id](DatabaseInterface &db) {
-            return db.trackDataFromDatabaseId(track1Id);
-        });
         const auto track2Data = dbFixture.callSync([track2Id](DatabaseInterface &db) {
             return db.trackDataFromDatabaseId(track2Id);
         });
 
-        TrackPtr track1 = resolver.trackForEntry({track1Data, track1Data.title(), {}});
+        QList<TrackReplacement> replacements;
+        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+            replacements.append(batch);
+        });
+
+        TrackPtr pending = resolver.trackForEntry({{{DataTypes::ElementTypeRole, ElisaUtils::Track}, {DataTypes::DatabaseIdRole, track1Id}}, {}, {}});
+        QVERIFY(pending != nullptr);
+        QVERIFY(!pending->isAvailable());
+        QTRY_COMPARE(replacements.size(), 1);
+        QCOMPARE(replacements.constFirst().oldTrack, pending);
+        TrackPtr track1 = replacements.constFirst().newTrack;
         TrackPtr track2 = resolver.trackForEntry({track2Data, track2Data.title(), {}});
         QVERIFY(track1 && track2);
+        QVERIFY(track1->isAvailable());
+        QCOMPARE(track1->displayTitle(), u"track1"_s);
+        QCOMPARE(track1->effectiveArtist(), u"artist1"_s);
+        QCOMPARE(track1->metadata().album(), u"album1"_s);
+        QCOMPARE(track1->metadata().trackNumber(), 1);
+        QCOMPARE(track1->metadata().discNumber(), 1);
+        QCOMPARE(track1->metadata().resourceURI(), QUrl::fromLocalFile(u"/$1"_s));
         // 1 ms sentinel duration on track1 is normalized to nullopt
         QVERIFY(!track1->effectiveDuration().has_value());
         QCOMPARE(track2->effectiveDuration(), std::optional<std::chrono::milliseconds>{2ms});
@@ -382,7 +396,9 @@ private Q_SLOTS:
 
         // Batched tracksAdded emission updates multiple cached tracks in a single coalesced signal
         changeEmissions.clear();
-        DataTypes::TrackDataType batch1 = track1Data;
+        auto batch1 = dbFixture.callSync([track1Id](DatabaseInterface &db) {
+            return db.trackDataFromDatabaseId(track1Id);
+        });
         batch1[DataTypes::DatabaseIdRole] = track1Id;
         batch1[DataTypes::TitleRole] = u"Batch Title 1"_s;
         DataTypes::TrackDataType batch2 = track2Data;
@@ -406,6 +422,8 @@ private Q_SLOTS:
         QCOMPARE(track1->displayTitle(), u"Batch Title 1"_s);
         QCOMPARE(track1->effectiveArtist(), u"artist1"_s);
         QCOMPARE(track1->metadata().album(), u"album1"_s);
+        QCOMPARE(track1->metadata().trackNumber(), 7);
+        QCOMPARE(track1->metadata().discNumber(), 3);
         QCOMPARE(track1->metadata().resourceURI(), QUrl::fromLocalFile(u"/$1"_s));
         QVERIFY(track2->isAvailable());
 
@@ -490,6 +508,11 @@ private Q_SLOTS:
         QCOMPARE(resolvedDup1.get(), resolvedDup2.get());
         QVERIFY(resolvedDup1->isAvailable());
         QCOMPARE(resolvedDup1->displayTitle(), u"track3"_s);
+        QCOMPARE(resolvedDup1->effectiveArtist(), u"artist3"_s);
+        QCOMPARE(resolvedDup1->metadata().album(), u"album1"_s);
+        QCOMPARE(resolvedDup1->metadata().trackNumber(), 3);
+        QCOMPARE(resolvedDup1->metadata().discNumber(), 3);
+        QCOMPARE(resolvedDup1->metadata().resourceURI(), QUrl::fromLocalFile(u"/$3"_s));
         QCOMPARE(resolvedDup1->effectiveDuration(), std::optional<std::chrono::milliseconds>{3ms});
 
         // Buffered runtime duration replayed onto resolved track, and activeTrack forwarded automatically
@@ -497,6 +520,14 @@ private Q_SLOTS:
         QCOMPARE(resolvedByUrl->effectiveDuration(), std::optional<std::chrono::milliseconds>{184000ms});
         QCOMPARE(resolver.activeTrack().get(), resolvedByUrl.get());
         QCOMPARE(resolver.pendingKeyCount(), 0);
+
+        dbFixture.callSync([](DatabaseInterface &db) {
+            db.removeTracksList({QUrl::fromLocalFile(u"/$3"_s)});
+        });
+        QTRY_VERIFY(!resolvedDup1->isAvailable());
+        QVERIFY(!resolvedDup2->isAvailable());
+        QCOMPARE(resolvedDup1->displayTitle(), u"track3"_s);
+        QVERIFY(resolvedByUrl->isAvailable());
     }
 
     void testRadioProviderIcyOverlayAdoptionAndModifiedUrlRestore()
@@ -760,6 +791,12 @@ private Q_SLOTS:
         QVERIFY(!genre3Tracks->isEmpty());
         QVERIFY(emptyTracks->isEmpty());
 
+        const QStringList artistTrackPaths{u"/$1"_s, u"/$5"_s, u"/$6"_s, u"/$7"_s, u"/$8"_s, u"/$9"_s, u"/$10"_s};
+        for (qsizetype i = 0; i < artistTrackPaths.size(); ++i) {
+            QVERIFY(artist1Tracks->at(i)->isAvailable());
+            QCOMPARE(artist1Tracks->at(i)->metadata().resourceURI(), QUrl::fromLocalFile(artistTrackPaths.at(i)));
+        }
+
         auto pendingEmpty = std::dynamic_pointer_cast<PendingContainerTrack>(emptyArtistPlaceholder);
         QVERIFY(pendingEmpty != nullptr);
         pendingEmpty->markEmpty();
@@ -801,6 +838,15 @@ private Q_SLOTS:
 
         QTRY_COMPARE(album2Tracks->at(0)->displayTitle(), u"track1 remastered"_s);
         QVERIFY(!changes.isEmpty());
+
+        dbFixture.callSync([](DatabaseInterface &db) {
+            db.removeTracksList({QUrl::fromLocalFile(u"/$1"_s)});
+        });
+        QTRY_VERIFY(!artist1Tracks->constFirst()->isAvailable());
+        QCOMPARE(artist1Tracks->constFirst()->displayTitle(), u"track1"_s);
+        for (qsizetype i = 1; i < artist1Tracks->size(); ++i) {
+            QVERIFY(artist1Tracks->at(i)->isAvailable());
+        }
     }
 
     void testAbsentElementTypeStaleIdFallbackAndProviderDestruction()

@@ -26,7 +26,6 @@
 #include <QMap>
 #include <QPersistentModelIndex>
 #include <QPointer>
-#include <QSet>
 #include <QTime>
 #include <QUrl>
 
@@ -543,6 +542,9 @@ QVariant MediaPlayList::data(const QModelIndex &index, int role) const
     case ColumnsRoles::TrackObjectRole:
         return QVariant::fromValue(row.track);
     default: {
+        if (role < DataTypes::TitleRole || role > DataTypes::TracksCountRole) {
+            return {};
+        }
         const auto it = metadata.constFind(static_cast<DataTypes::ColumnsRoles>(role));
         return it == metadata.cend() ? QVariant{} : it.value();
     }
@@ -551,52 +553,11 @@ QVariant MediaPlayList::data(const QModelIndex &index, int role) const
 
 bool MediaPlayList::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (!index.isValid() || index.row() < 0 || index.row() >= d->mRowStore.size()) {
+    if (!index.isValid() || index.model() != this || index.row() < 0 || index.row() >= d->mRowStore.size() || role != ColumnsRoles::IsPlayingRole) {
         return false;
     }
-
-    if (role == ColumnsRoles::IsPlayingRole) {
-        d->mRowStore.setPlayState(index.row(), static_cast<PlayState>(value.toInt()));
-        Q_EMIT dataChanged(index, index, {role});
-        return true;
-    }
-
-    if (role != ColumnsRoles::TitleRole && role != ColumnsRoles::ArtistRole && role != ColumnsRoles::DurationRole) {
-        return false;
-    }
-
-    auto track = d->mRowStore.at(index.row()).track;
-    ChangedRoles changedRoles{role};
-    if (auto radio = std::dynamic_pointer_cast<RadioTrack>(track); radio && (role == ColumnsRoles::TitleRole || role == ColumnsRoles::ArtistRole)) {
-        const auto live = radio->liveStreamMetadata();
-        auto title = live ? live->title : QString{};
-        auto artist = live ? live->artist : QString{};
-        if (role == ColumnsRoles::TitleRole) {
-            title = value.toString();
-        } else {
-            artist = value.toString();
-        }
-        radio->setLiveStreamMetadata(title, artist);
-    } else if (role == ColumnsRoles::DurationRole) {
-        const auto duration = value.toTime();
-        if (duration.isValid()) {
-            track->setRuntimeDuration(std::chrono::milliseconds{duration.msecsSinceStartOfDay()});
-        }
-        changedRoles.append(ColumnsRoles::StringDurationRole);
-    } else {
-        auto metadata = track->metadata();
-        metadata[static_cast<DataTypes::ColumnsRoles>(role)] = value;
-        changedRoles = track->setMetadata(std::move(metadata));
-    }
-    if (!d->mResolver) {
-        RowRoleChanges changes;
-        if (!changedRoles.isEmpty()) {
-            for (const int row : d->mRowStore.rowsFor(track.get())) {
-                addRowRoleChange(changes, row, changedRoles);
-            }
-        }
-        emitRowRoleChanges(this, changes);
-    }
+    d->mRowStore.setPlayState(index.row(), static_cast<PlayState>(value.toInt()));
+    Q_EMIT dataChanged(index, index, {role});
     return true;
 }
 
@@ -758,27 +719,6 @@ QVariantList MediaPlayList::getEntriesForRestore() const
         result.append(d->mRowStore.at(row).track->toRestoreData().toStringList());
     }
     return result;
-}
-
-void MediaPlayList::trackInError(const QUrl &sourceInError, Elisa::Error playerError)
-{
-    QSet<const Track *> notifiedTracks;
-    for (auto row = 0; row < d->mRowStore.size(); ++row) {
-        const auto track = d->mRowStore.at(row).track;
-        if (track->metadata().resourceURI() != sourceInError || notifiedTracks.contains(track.get())) {
-            continue;
-        }
-        notifiedTracks.insert(track.get());
-        const bool wasAvailable = track->isAvailable();
-        track->notifyPlaybackError(playerError);
-        if (!d->mResolver && wasAvailable && !track->isAvailable()) {
-            RowRoleChanges changes;
-            for (const int changedRow : d->mRowStore.rowsFor(track.get())) {
-                addRowRoleChange(changes, changedRow, {});
-            }
-            emitRowRoleChanges(this, changes);
-        }
-    }
 }
 
 namespace

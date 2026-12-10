@@ -8,6 +8,7 @@
 #include "mediaplaylisttestconfig.h"
 
 #include "databaseinterface.h"
+#include "manageaudioplayer.h"
 #include "mediaplaylist.h"
 #include "playlisttrackresolver.h"
 
@@ -1741,9 +1742,7 @@ void MediaPlayListTest::restoreRadioStreams()
     QCOMPARE(mNewUrlInListSpy->at(1).at(0).toUrl(), secondStreamUrl);
     QCOMPARE(mNewUrlInListSpy->at(1).at(1).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::FileName);
 
-    while (mDataChangedSpy->count() < 2) {
-        QCOMPARE(mDataChangedSpy->wait(), true);
-    }
+    QTRY_COMPARE(mDataChangedSpy->count(), 3);
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -1751,7 +1750,6 @@ void MediaPlayListTest::restoreRadioStreams()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 3);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 2);
@@ -2576,7 +2574,15 @@ void MediaPlayListTest::testTrackInErrorRetainsMetadataForIdEnqueuedTrack()
     const auto idx = mPlayList->index(0, 0);
     QCOMPARE(mPlayList->data(idx, MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));
 
-    mPlayList->trackInError(QUrl::fromLocalFile(QStringLiteral("/$1")), Elisa::Error::ResourceError);
+    ManageAudioPlayer player;
+    player.setPlayListModel(mPlayList);
+    player.setUrlRole(MediaPlayList::ResourceRole);
+    player.setTitleRole(MediaPlayList::TitleRole);
+    player.setCurrentTrack(idx);
+    QSignalSpy sourceInError(&player, &ManageAudioPlayer::sourceInError);
+    player.setPlayerError(Elisa::Error::ResourceError);
+    QCOMPARE(sourceInError.size(), 1);
+    QCOMPARE(sourceInError.first().first().toUrl(), QUrl::fromLocalFile(u"/$1"_s));
     QCOMPARE(mPlayList->data(idx, MediaPlayList::IsValidRole).toBool(), false);
 
     QCOMPARE(mPlayList->data(idx, MediaPlayList::ArtistRole).toString(), QStringLiteral("artist1"));

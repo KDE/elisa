@@ -135,9 +135,9 @@ struct TestResolverFixture {
     FileTrackProvider *fileProvider = nullptr;
 
     explicit TestResolverFixture(DatabaseTrackBridge *bridge)
-        : databaseProvider(new DatabaseTrackProvider(bridge, resolver.notifier(), &resolver))
-        , radioProvider(new RadioTrackProvider(bridge, resolver.notifier(), &resolver))
-        , fileProvider(new FileTrackProvider(resolver.notifier(), &resolver))
+        : databaseProvider(new DatabaseTrackProvider(bridge, &resolver.notifier(), &resolver))
+        , radioProvider(new RadioTrackProvider(bridge, &resolver.notifier(), &resolver))
+        , fileProvider(new FileTrackProvider(&resolver.notifier(), &resolver))
     {
         resolver.registerProvider(databaseProvider);
         resolver.registerProvider(radioProvider);
@@ -183,7 +183,7 @@ private Q_SLOTS:
         QVERIFY(!fullTrackData.isEmpty());
 
         QList<TrackReplacement> replacements;
-        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
             replacements.append(batch);
         });
 
@@ -332,7 +332,7 @@ private Q_SLOTS:
         });
 
         QList<TrackReplacement> replacements;
-        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
             replacements.append(batch);
         });
 
@@ -356,7 +356,7 @@ private Q_SLOTS:
         QCOMPARE(track2->effectiveDuration(), std::optional<std::chrono::milliseconds>{2ms});
 
         QList<QList<TrackChange>> changeEmissions;
-        connect(resolver.notifier(), &TrackNotifier::tracksChanged, this, [&changeEmissions](const QList<TrackChange> &changes) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksChanged, this, [&changeEmissions](const QList<TrackChange> &changes) {
             changeEmissions.append(changes);
         });
 
@@ -443,7 +443,7 @@ private Q_SLOTS:
         auto &resolver = fixture.resolver;
 
         QList<QList<TrackReplacement>> replacementBatches;
-        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
             replacementBatches.append(batch);
         });
 
@@ -563,7 +563,7 @@ private Q_SLOTS:
 
         // Live ICY overlay updates effective/display title non-destructively and clears on active-track switch
         QList<TrackChange> radioChanges;
-        connect(resolver.notifier(), &TrackNotifier::tracksChanged, this, [&radioChanges](const QList<TrackChange> &changes) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksChanged, this, [&radioChanges](const QList<TrackChange> &changes) {
             radioChanges.append(changes);
         });
 
@@ -602,7 +602,7 @@ private Q_SLOTS:
         QCOMPARE(fixture.radioProvider->cachedRadioByUrlCount(), 0);
 
         QList<TrackReplacement> replacements;
-        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
             replacements.append(batch);
         });
 
@@ -659,7 +659,7 @@ private Q_SLOTS:
         auto &resolver = fixture.resolver;
 
         QList<TrackReplacement> replacements;
-        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
             replacements.append(batch);
         });
 
@@ -809,7 +809,7 @@ private Q_SLOTS:
         // Regression fix (§2.2): album-expanded tracks are registered in DatabaseTrackProvider::mCache
         // and receive subsequent trackModified / trackRemoved updates
         QList<TrackChange> changes;
-        connect(resolver.notifier(), &TrackNotifier::tracksChanged, this, [&changes](const QList<TrackChange> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksChanged, this, [&changes](const QList<TrackChange> &batch) {
             changes.append(batch);
         });
 
@@ -869,7 +869,7 @@ private Q_SLOTS:
 
         // 2. Restore with a stale numeric ID immediately falls back to its valid URL on initial lookup
         QList<TrackReplacement> replacements;
-        connect(resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
             replacements.append(batch);
         });
 

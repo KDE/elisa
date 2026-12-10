@@ -37,15 +37,13 @@ private Q_SLOTS:
 
     void init()
     {
-        mPlayList = std::make_unique<MediaPlayList>();
-        mModelTester = std::make_unique<QAbstractItemModelTester>(mPlayList.get());
         mDatabaseContent = std::make_unique<DatabaseInterface>();
-
-        mDataChangedSpy = std::make_unique<QSignalSpy>(mPlayList.get(), &MediaPlayList::dataChanged);
-
         mDatabaseContent->init(u"testDbRoleParity"_s);
         mTrackResolver = std::make_unique<PlaylistTestTrackResolver>(mDatabaseContent.get());
-        mPlayList->setTrackResolver(mTrackResolver->resolver());
+        mPlayList = std::make_unique<MediaPlayList>(*mTrackResolver->resolver());
+        mModelTester = std::make_unique<QAbstractItemModelTester>(mPlayList.get());
+
+        mDataChangedSpy = std::make_unique<QSignalSpy>(mPlayList.get(), &MediaPlayList::dataChanged);
 
         mDatabaseContent->insertTracksList(mNewTracks);
     }

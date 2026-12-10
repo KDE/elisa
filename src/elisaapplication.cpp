@@ -75,13 +75,13 @@ public:
 
     std::unique_ptr<MusicListenersManager> mMusicManager;
 
+    std::unique_ptr<AudioWrapper> mAudioWrapper;
+
     std::unique_ptr<TrackResolver> mTrackResolver;
 
     std::unique_ptr<MediaPlayList> mMediaPlayList;
 
     std::unique_ptr<MediaPlayListProxyModel> mMediaPlayListProxyModel;
-
-    std::unique_ptr<AudioWrapper> mAudioWrapper;
 
     std::unique_ptr<ManageAudioPlayer> mAudioControl;
 
@@ -388,7 +388,12 @@ void ElisaApplication::initializeModels()
     d->mMusicManager = std::make_unique<MusicListenersManager>();
     Q_EMIT musicManagerChanged();
 
-    d->mMediaPlayList = std::make_unique<MediaPlayList>();
+    d->mAudioWrapper = std::make_unique<AudioWrapper>();
+    Q_EMIT audioPlayerChanged();
+
+    d->mTrackResolver = std::unique_ptr<TrackResolver>(TrackResolver::create(*d->mMusicManager->viewDatabase(), *d->mAudioWrapper));
+
+    d->mMediaPlayList = std::make_unique<MediaPlayList>(*d->mTrackResolver);
     Q_EMIT mediaPlayListChanged();
 
     d->mMediaPlayListProxyModel = std::make_unique<MediaPlayListProxyModel>();
@@ -408,10 +413,6 @@ void ElisaApplication::initializeModels()
 
 void ElisaApplication::initializePlayer()
 {
-    d->mAudioWrapper = std::make_unique<AudioWrapper>();
-    Q_EMIT audioPlayerChanged();
-    d->mTrackResolver = std::unique_ptr<TrackResolver>(TrackResolver::create(*d->mMusicManager->viewDatabase(), *d->mAudioWrapper));
-    d->mMediaPlayList->setTrackResolver(d->mTrackResolver.get());
     d->mAudioControl = std::make_unique<ManageAudioPlayer>();
     d->mAudioControl->setTrackResolver(d->mTrackResolver.get());
     Q_EMIT audioControlChanged();

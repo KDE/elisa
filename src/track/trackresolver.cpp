@@ -101,7 +101,7 @@ TrackResolver *TrackResolver::create(DatabaseInterface &database, AudioWrapper &
 {
     auto *resolver = new TrackResolver(parent);
     auto *bridge = new DatabaseTrackBridge(&database, resolver);
-    auto *notifier = resolver->notifier();
+    auto *notifier = &resolver->notifier();
     auto *databaseProvider = new DatabaseTrackProvider(bridge, notifier, resolver);
     auto *radioProvider = new RadioTrackProvider(bridge, notifier, resolver);
     auto *fileProvider = new FileTrackProvider(notifier, resolver);
@@ -117,9 +117,9 @@ TrackResolver *TrackResolver::create(DatabaseInterface &database, AudioWrapper &
 
 TrackResolver::~TrackResolver() = default;
 
-TrackNotifier *TrackResolver::notifier() const
+TrackNotifier &TrackResolver::notifier() const
 {
-    return &mNotifier;
+    return mNotifier;
 }
 
 TrackPtr TrackResolver::trackForEntry(const DataTypes::EntryData &entry)

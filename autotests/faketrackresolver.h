@@ -38,9 +38,9 @@ public:
         }
     }
 
-    [[nodiscard]] TrackNotifier *notifier() const override
+    [[nodiscard]] TrackNotifier &notifier() const override
     {
-        return &mNotifier;
+        return mNotifier;
     }
 
     [[nodiscard]] TrackPtr trackForEntry(const DataTypes::EntryData &entry) override
@@ -60,7 +60,26 @@ public:
 
     [[nodiscard]] TrackPtr trackForRestore(const TrackRestoreData &data) override
     {
-        return std::make_shared<UnresolvedTrack>(DataTypes::TrackDataType{}, data.entryType, data.providerRestoreId, &mNotifier);
+        DataTypes::TrackDataType metadata;
+        if (!data.title.isEmpty()) {
+            metadata[DataTypes::TitleRole] = data.title;
+        }
+        if (!data.artist.isEmpty()) {
+            metadata[DataTypes::ArtistRole] = data.artist;
+        }
+        if (!data.album.isEmpty()) {
+            metadata[DataTypes::AlbumRole] = data.album;
+        }
+        if (data.trackNumber.has_value()) {
+            metadata[DataTypes::TrackNumberRole] = *data.trackNumber;
+        }
+        if (data.discNumber.has_value()) {
+            metadata[DataTypes::DiscNumberRole] = *data.discNumber;
+        }
+        if (data.resourceUrl.isValid()) {
+            metadata[DataTypes::ResourceRole] = data.resourceUrl;
+        }
+        return std::make_shared<UnresolvedTrack>(std::move(metadata), data.entryType, data.providerRestoreId, &mNotifier);
     }
 
     [[nodiscard]] bool isContainerType(ElisaUtils::PlayListEntryType type) const override

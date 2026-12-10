@@ -128,7 +128,8 @@ private Q_SLOTS:
     {
         QFETCH(bool, reuseItems);
 
-        MediaPlayList playlist;
+        FakeTrackResolver resolver;
+        MediaPlayList playlist(resolver);
         MediaPlayListProxyModel proxy;
         proxy.setPlayListModel(&playlist);
 
@@ -154,7 +155,8 @@ private Q_SLOTS:
 
     void removeRowsDoesNotEmitNotifications()
     {
-        MediaPlayList playlist;
+        FakeTrackResolver resolver;
+        MediaPlayList playlist(resolver);
         MediaPlayListProxyModel proxy;
         proxy.setPlayListModel(&playlist);
 
@@ -177,8 +179,7 @@ private Q_SLOTS:
     void trackInErrorUpdatesDelegateValidityWithoutDelegateNotification()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
-        playlist.setTrackResolver(&resolver);
+        MediaPlayList playlist(resolver);
         MediaPlayListProxyModel proxy;
         proxy.setPlayListModel(&playlist);
 

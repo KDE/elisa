@@ -76,12 +76,14 @@ void MediaPlayListProxyModelTest::initTestCase()
 
 void MediaPlayListProxyModelTest::init()
 {
-    mPlayList = new MediaPlayList;
+    mDatabaseContent = new DatabaseInterface;
+    mDatabaseContent->init(QStringLiteral("testDbDirectContent"));
+    mTrackResolver = new PlaylistTestTrackResolver(mDatabaseContent);
+    mPlayList = new MediaPlayList(*mTrackResolver->resolver());
     mPlayListProxyModel = new MediaPlayListProxyModel;
     mPlayListProxyModel->setPlayListModel(mPlayList);
     mModelTester = new QAbstractItemModelTester(mPlayList);
     mProxyModelTester = new QAbstractItemModelTester(mPlayListProxyModel);
-    mDatabaseContent = new DatabaseInterface;
 
     mRowsAboutToBeMovedSpy = new QSignalSpy(mPlayListProxyModel, &MediaPlayListProxyModel::rowsAboutToBeMoved);
     mRowsAboutToBeRemovedSpy = new QSignalSpy(mPlayListProxyModel, &MediaPlayListProxyModel::rowsAboutToBeRemoved);
@@ -134,10 +136,6 @@ void MediaPlayListProxyModelTest::init()
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 0);
-
-    mDatabaseContent->init(QStringLiteral("testDbDirectContent"));
-    mTrackResolver = new PlaylistTestTrackResolver(mDatabaseContent);
-    mPlayList->setTrackResolver(mTrackResolver->resolver());
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
@@ -871,7 +869,7 @@ void MediaPlayListProxyModelTest::enqueueRemoteFileUrlFromM3uFile()
 
 void MediaPlayListProxyModelTest::testCanOpenLoadedPlaylist()
 {
-    MediaPlayList playList;
+    MediaPlayList playList(*mTrackResolver->resolver());
     MediaPlayListProxyModel model;
     model.setPlayListModel(&playList);
 
@@ -902,7 +900,7 @@ void MediaPlayListProxyModelTest::testCanOpenLoadedPlaylist()
     const QUrl remoteKioUrl(QStringLiteral("smb://nas/music/kio_can_open.m3u"));
     scopedKioFuse.setMountMapping(remoteKioUrl.toString(), kioMountedFile.toLocalFile());
 
-    MediaPlayList kioPlayList;
+    MediaPlayList kioPlayList(*mTrackResolver->resolver());
     MediaPlayListProxyModel kioModel;
     kioModel.setPlayListModel(&kioPlayList);
 
@@ -1173,11 +1171,10 @@ void MediaPlayListProxyModelTest::removeFirstTrackOfAlbum()
 
 void MediaPlayListProxyModelTest::testSaveLoadPlayList()
 {
-    MediaPlayList myPlayListRestore;
+    MediaPlayList myPlayListRestore(*mTrackResolver->resolver());
     MediaPlayListProxyModel myPlayListProxyModelRestore;
     myPlayListProxyModelRestore.setPlayListModel(&myPlayListRestore);
     QAbstractItemModelTester testModelRestore(&myPlayListProxyModelRestore);
-    myPlayListRestore.setTrackResolver(mTrackResolver->resolver());
 
     QSignalSpy currentTrackChangedRestoreSpy(&myPlayListProxyModelRestore, &MediaPlayListProxyModel::currentTrackChanged);
     QSignalSpy shuffleModeChangedRestoreSpy(&myPlayListProxyModelRestore, &MediaPlayListProxyModel::shuffleModeChanged);
@@ -1269,12 +1266,11 @@ void MediaPlayListProxyModelTest::testSaveLoadPlayList()
 
 void MediaPlayListProxyModelTest::testSavePersistentState()
 {
-    MediaPlayList myPlayListRead;
+    MediaPlayList myPlayListRead(*mTrackResolver->resolver());
     QAbstractItemModelTester testModelRead(&myPlayListRead);
     MediaPlayListProxyModel myPlayListReadProxyModel;
     myPlayListReadProxyModel.setPlayListModel(&myPlayListRead);
     QAbstractItemModelTester testProxyModelRead(&myPlayListReadProxyModel);
-    myPlayListRead.setTrackResolver(mTrackResolver->resolver());
 
     QSignalSpy rowsAboutToBeMovedSpyRead(&myPlayListReadProxyModel, &MediaPlayListProxyModel::rowsAboutToBeMoved);
     QSignalSpy rowsAboutToBeRemovedSpyRead(&myPlayListReadProxyModel, &MediaPlayListProxyModel::rowsAboutToBeRemoved);
@@ -1620,12 +1616,11 @@ void MediaPlayListProxyModelTest::testRestoreSettings()
 
 void MediaPlayListProxyModelTest::testSaveAndRestoreSettings()
 {
-    MediaPlayList myPlayListRestore;
+    MediaPlayList myPlayListRestore(*mTrackResolver->resolver());
     QAbstractItemModelTester testModelRestore(&myPlayListRestore);
     MediaPlayListProxyModel myPlayListRestoreProxyModel;
     myPlayListRestoreProxyModel.setPlayListModel(&myPlayListRestore);
     QAbstractItemModelTester testProxyModelRestore(&myPlayListRestoreProxyModel);
-    myPlayListRestore.setTrackResolver(mTrackResolver->resolver());
 
     QSignalSpy currentTrackChangedRestoreSpy(&myPlayListRestoreProxyModel, &MediaPlayListProxyModel::currentTrackChanged);
     QSignalSpy shuffleModeChangedRestoreSpy(&myPlayListRestoreProxyModel, &MediaPlayListProxyModel::shuffleModeChanged);
@@ -6738,14 +6733,15 @@ void MediaPlayListProxyModelTest::testRadioStationNamePreservedAcrossRestore()
     const auto restored = mPlayList->getEntriesForRestore();
     QCOMPARE(restored.size(), 1);
 
-    MediaPlayList restoredList;
+    PlaylistTestTrackResolver restoredResolver(mDatabaseContent);
+    MediaPlayList restoredList(*restoredResolver.resolver());
     restoredList.enqueueRestoredEntries(restored);
     QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("My Station"));
 }
 
 void MediaPlayListProxyModelTest::testRuntimeDurationFollowsShuffledSelection()
 {
-    auto *notifier = mTrackResolver->resolver()->notifier();
+    auto *notifier = &mTrackResolver->resolver()->notifier();
     const auto first = std::make_shared<DatabaseTrack>(
         1,
         DataTypes::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/first.mp3"_s)}, {DataTypes::TitleRole, u"First"_s}},
@@ -6776,7 +6772,7 @@ void MediaPlayListProxyModelTest::testRuntimeDurationFollowsShuffledSelection()
 
 void MediaPlayListProxyModelTest::testGaplessDoesNotPrepareLiveStream()
 {
-    auto *notifier = mTrackResolver->resolver()->notifier();
+    auto *notifier = &mTrackResolver->resolver()->notifier();
     const auto first = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/first.mp3"_s), u"First"_s, notifier);
     const auto nextFileUrl = QUrl::fromLocalFile(u"/next.mp3"_s);
     const auto nextFile = std::make_shared<FileTrack>(nextFileUrl, u"Next"_s, notifier);

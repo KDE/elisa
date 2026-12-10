@@ -25,22 +25,21 @@ private Q_SLOTS:
     void duplicateRowsAndReplacement()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
+        MediaPlayList playlist(resolver);
         QAbstractItemModelTester tester(&playlist);
-        playlist.setTrackResolver(&resolver);
-        auto first = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/first"_s), u"first"_s, resolver.notifier());
-        auto second = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/second"_s), u"second"_s, resolver.notifier());
+        auto first = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/first"_s), u"first"_s, &resolver.notifier());
+        auto second = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/second"_s), u"second"_s, &resolver.notifier());
         playlist.enqueueTracks({first, second, first});
         QSignalSpy changed(&playlist, &MediaPlayList::dataChanged);
 
-        resolver.notifier()->notify(first, {MediaPlayList::TitleRole});
+        resolver.notifier().notify(first, {MediaPlayList::TitleRole});
         QCOMPARE(changed.size(), 2);
         QCOMPARE(changed.at(0).at(0).value<QModelIndex>().row(), 0);
         QCOMPARE(changed.at(1).at(0).value<QModelIndex>().row(), 2);
         QCOMPARE(changed.at(0).at(2).value<QList<int>>(), QList<int>{MediaPlayList::TitleRole});
         QVERIFY(playlist.moveRows({}, 0, 1, {}, 3));
         QVERIFY(playlist.removeRows(0, 1));
-        resolver.notifier()->notifyReplaced(first, second);
+        resolver.notifier().notifyReplaced(first, second);
         QCOMPARE(playlist.trackAt(0), TrackPtr(second));
         QCOMPARE(playlist.trackAt(1), TrackPtr(second));
         QCOMPARE(playlist.data(playlist.index(0), MediaPlayList::TrackObjectRole).value<TrackPtr>(), TrackPtr(second));
@@ -49,12 +48,11 @@ private Q_SLOTS:
     void expandAndCancel()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
+        MediaPlayList playlist(resolver);
         QAbstractItemModelTester tester(&playlist);
-        playlist.setTrackResolver(&resolver);
-        auto container = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"album"_s, u"1"_s, QUrl{}, resolver.notifier());
-        auto other = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/other"_s), u"other"_s, resolver.notifier());
-        auto child = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/child"_s), u"child"_s, resolver.notifier());
+        auto container = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"album"_s, u"1"_s, QUrl{}, &resolver.notifier());
+        auto other = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/other"_s), u"other"_s, &resolver.notifier());
+        auto child = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/child"_s), u"child"_s, &resolver.notifier());
         playlist.enqueueTracks({container, other});
         QCOMPARE(resolver.pendingContainerCount(), 1);
         QVERIFY(playlist.moveRows({}, 0, 1, {}, 2));
@@ -73,16 +71,15 @@ private Q_SLOTS:
     void batchedMasksRemainSpecific()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
-        playlist.setTrackResolver(&resolver);
-        auto first = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/first"_s), u"first"_s, resolver.notifier());
-        auto second = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/second"_s), u"second"_s, resolver.notifier());
+        MediaPlayList playlist(resolver);
+        auto first = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/first"_s), u"first"_s, &resolver.notifier());
+        auto second = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/second"_s), u"second"_s, &resolver.notifier());
         playlist.enqueueTracks({first, first, second, first});
         QSignalSpy changed(&playlist, &MediaPlayList::dataChanged);
-        resolver.notifier()->runBatched([&] {
-            resolver.notifier()->notify(first, {MediaPlayList::TitleRole});
-            resolver.notifier()->notify(first, {MediaPlayList::ArtistRole});
-            resolver.notifier()->notify(second, {MediaPlayList::DurationRole});
+        resolver.notifier().runBatched([&] {
+            resolver.notifier().notify(first, {MediaPlayList::TitleRole});
+            resolver.notifier().notify(first, {MediaPlayList::ArtistRole});
+            resolver.notifier().notify(second, {MediaPlayList::DurationRole});
         });
         QCOMPARE(changed.size(), 3);
         QCOMPARE(changed.at(0).at(0).value<QModelIndex>().row(), 0);
@@ -96,7 +93,8 @@ private Q_SLOTS:
 
     void invalidRestoreDoesNotInsert()
     {
-        MediaPlayList playlist;
+        FakeTrackResolver resolver;
+        MediaPlayList playlist(resolver);
         QAbstractItemModelTester tester(&playlist);
         QSignalSpy inserted(&playlist, &MediaPlayList::rowsInserted);
         playlist.enqueueRestoredEntries({QStringList{u"invalid"_s}, QStringList{u"0"_s, u"title"_s, u"artist"_s, u"album"_s, {}, {}, u"0"_s}});
@@ -110,8 +108,7 @@ private Q_SLOTS:
     void restoreRoundTripPreservesAllRows()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
-        playlist.setTrackResolver(&resolver);
+        MediaPlayList playlist(resolver);
         DataTypes::TrackDataType metadata;
         metadata[DataTypes::TitleRole] = u"Song"_s;
         metadata[DataTypes::ArtistRole] = u"Artist"_s;
@@ -119,9 +116,9 @@ private Q_SLOTS:
         metadata[DataTypes::TrackNumberRole] = 4;
         metadata[DataTypes::DiscNumberRole] = 2;
         metadata[DataTypes::ResourceRole] = QUrl::fromLocalFile(u"/song"_s);
-        auto databaseTrack = std::make_shared<DatabaseTrack>(42, metadata, resolver.notifier());
-        auto missing = std::make_shared<UnresolvedTrack>(metadata, ElisaUtils::Track, u"42"_s, resolver.notifier());
-        auto pending = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"Album"_s, u"7"_s, QUrl{}, resolver.notifier());
+        auto databaseTrack = std::make_shared<DatabaseTrack>(42, metadata, &resolver.notifier());
+        auto missing = std::make_shared<UnresolvedTrack>(metadata, ElisaUtils::Track, u"42"_s, &resolver.notifier());
+        auto pending = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"Album"_s, u"7"_s, QUrl{}, &resolver.notifier());
         playlist.enqueueTracks({databaseTrack, missing, pending});
         QCOMPARE(playlist.data(playlist.index(0), MediaPlayList::IsValidRole).toBool(), true);
         QCOMPARE(playlist.data(playlist.index(1), MediaPlayList::IsValidRole).toBool(), false);
@@ -129,7 +126,7 @@ private Q_SLOTS:
         const auto saved = playlist.getEntriesForRestore();
         QCOMPARE(saved.size(), 3);
 
-        MediaPlayList restored;
+        MediaPlayList restored(resolver);
         QAbstractItemModelTester tester(&restored);
         restored.enqueueRestoredEntries(saved);
         QCOMPARE(restored.rowCount(), 3);
@@ -139,14 +136,13 @@ private Q_SLOTS:
     void containersCompleteOutOfOrder()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
+        MediaPlayList playlist(resolver);
         QAbstractItemModelTester tester(&playlist);
-        playlist.setTrackResolver(&resolver);
-        auto first = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"first"_s, u"1"_s, QUrl{}, resolver.notifier());
-        auto second = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"second"_s, u"2"_s, QUrl{}, resolver.notifier());
-        auto child1 = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/1"_s), u"1"_s, resolver.notifier());
-        auto child2 = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/2"_s), u"2"_s, resolver.notifier());
-        auto child3 = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/3"_s), u"3"_s, resolver.notifier());
+        auto first = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"first"_s, u"1"_s, QUrl{}, &resolver.notifier());
+        auto second = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"second"_s, u"2"_s, QUrl{}, &resolver.notifier());
+        auto child1 = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/1"_s), u"1"_s, &resolver.notifier());
+        auto child2 = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/2"_s), u"2"_s, &resolver.notifier());
+        auto child3 = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/3"_s), u"3"_s, &resolver.notifier());
         playlist.enqueueTracks({first, second});
         QCOMPARE(resolver.pendingContainerCount(), 2);
         resolver.completeContainer(1, {child2, child3});
@@ -157,29 +153,11 @@ private Q_SLOTS:
         QCOMPARE(playlist.trackAt(2), TrackPtr(child3));
     }
 
-    void resolverReplacementCancelsExpansion()
-    {
-        FakeTrackResolver oldResolver;
-        FakeTrackResolver newResolver;
-        MediaPlayList playlist;
-        playlist.setTrackResolver(&oldResolver);
-        auto container = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"album"_s, u"1"_s, QUrl{}, oldResolver.notifier());
-        auto child = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/child"_s), u"child"_s, oldResolver.notifier());
-        playlist.enqueueTracks({container});
-        QCOMPARE(oldResolver.pendingContainerCount(), 1);
-        playlist.setTrackResolver(&newResolver);
-        oldResolver.completeContainer(0, {child});
-        QCoreApplication::processEvents();
-        QCOMPARE(playlist.rowCount(), 1);
-        QCOMPARE(playlist.trackAt(0), TrackPtr(container));
-    }
-
     void destructionDuringExpansion()
     {
         FakeTrackResolver resolver;
-        auto playlist = std::make_unique<MediaPlayList>();
-        playlist->setTrackResolver(&resolver);
-        auto container = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"album"_s, u"1"_s, QUrl{}, resolver.notifier());
+        auto playlist = std::make_unique<MediaPlayList>(resolver);
+        auto container = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"album"_s, u"1"_s, QUrl{}, &resolver.notifier());
         playlist->enqueueTracks({container});
         QCOMPARE(resolver.pendingContainerCount(), 1);
         playlist.reset();
@@ -187,9 +165,8 @@ private Q_SLOTS:
         QCoreApplication::processEvents();
 
         auto destroyedResolver = std::make_unique<FakeTrackResolver>();
-        MediaPlayList survivingPlaylist;
-        survivingPlaylist.setTrackResolver(destroyedResolver.get());
-        auto other = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"other"_s, u"2"_s, QUrl{}, destroyedResolver->notifier());
+        MediaPlayList survivingPlaylist(*destroyedResolver);
+        auto other = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"other"_s, u"2"_s, QUrl{}, &destroyedResolver->notifier());
         survivingPlaylist.enqueueTracks({other});
         QCOMPARE(destroyedResolver->pendingContainerCount(), 1);
         destroyedResolver.reset();
@@ -201,11 +178,10 @@ private Q_SLOTS:
     void emptyAndFailedContainersRemainVisible()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
+        MediaPlayList playlist(resolver);
         QAbstractItemModelTester tester(&playlist);
-        playlist.setTrackResolver(&resolver);
-        auto empty = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"empty"_s, u"1"_s, QUrl{}, resolver.notifier());
-        auto failed = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"failed"_s, u"2"_s, QUrl{}, resolver.notifier());
+        auto empty = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"empty"_s, u"1"_s, QUrl{}, &resolver.notifier());
+        auto failed = std::make_shared<PendingContainerTrack>(ElisaUtils::Album, u"failed"_s, u"2"_s, QUrl{}, &resolver.notifier());
         playlist.enqueueTracks({empty, failed});
         QSignalSpy changed(&playlist, &MediaPlayList::dataChanged);
         resolver.completeContainer(0, {});
@@ -221,12 +197,11 @@ private Q_SLOTS:
     void legacyRadioMetadataKeepsStationName()
     {
         FakeTrackResolver resolver;
-        MediaPlayList playlist;
-        playlist.setTrackResolver(&resolver);
+        MediaPlayList playlist(resolver);
         DataTypes::TrackDataType metadata;
         metadata[DataTypes::TitleRole] = u"Station"_s;
         metadata[DataTypes::ResourceRole] = QUrl(u"https://example.com/stream"_s);
-        auto radio = std::make_shared<RadioTrack>(metadata, std::nullopt, resolver.notifier());
+        auto radio = std::make_shared<RadioTrack>(metadata, std::nullopt, &resolver.notifier());
         playlist.enqueueTracks({radio});
         radio->setLiveStreamMetadata(u"Song"_s, u"Artist"_s);
         QCOMPARE(playlist.data(playlist.index(0), MediaPlayList::TitleRole).toString(), u"Song"_s);
@@ -237,9 +212,10 @@ private Q_SLOTS:
 
     void largeBatchAndMidListBenchmark()
     {
+        FakeTrackResolver resolver;
         auto track = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/track"_s), u"track"_s);
         QList<TrackPtr> tracks(10000, track);
-        MediaPlayList playlist;
+        MediaPlayList playlist(resolver);
         QBENCHMARK {
             playlist.enqueueTracks(tracks);
             QVERIFY(playlist.removeRows(2500, 5000));

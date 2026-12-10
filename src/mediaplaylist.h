@@ -27,6 +27,7 @@ class ELISALIB_EXPORT MediaPlayList : public QAbstractListModel
     Q_OBJECT
 
     QML_ELEMENT
+    QML_UNCREATABLE("")
 
 public:
     enum ColumnsRoles {
@@ -97,7 +98,7 @@ public:
 
     using TrackDataType = DataTypes::TrackDataType;
 
-    explicit MediaPlayList(QObject *parent = nullptr);
+    explicit MediaPlayList(AbstractTrackResolver &resolver, QObject *parent = nullptr);
 
     ~MediaPlayList() override;
 
@@ -114,8 +115,6 @@ public:
     bool moveRows(const QModelIndex &sourceParent, int sourceRow, int count, const QModelIndex &destinationParent, int destinationChild) override;
 
     void clearPlayList();
-
-    void setTrackResolver(AbstractTrackResolver *resolver);
 
     void enqueueTracks(const QList<TrackPtr> &tracks, int insertAt = -1);
 
@@ -144,6 +143,10 @@ public Q_SLOTS:
      * will be enqueued at the end of the playlist.
      */
     void enqueueMultipleEntries(const DataTypes::EntryDataList &entriesData, int insertAt = -1);
+
+private Q_SLOTS:
+    void onTracksChanged(const QList<TrackChange> &changes);
+    void onTracksReplaced(const QList<TrackReplacement> &replacements);
 
 private:
     void startPendingExpansions(int firstRow, int count);

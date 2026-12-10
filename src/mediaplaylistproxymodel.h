@@ -15,6 +15,7 @@
 #include "elisautils.h"
 
 #include "playlistparser.h"
+#include "track/track.h"
 #include <QAbstractProxyModel>
 #include <QFileInfo>
 #include <QMimeType>
@@ -138,6 +139,10 @@ public:
 
     [[nodiscard]] QPersistentModelIndex currentTrack() const;
 
+    [[nodiscard]] TrackPtr trackAt(int proxyRow) const;
+
+    [[nodiscard]] TrackPtr currentTrackObject() const;
+
     [[nodiscard]] QPersistentModelIndex nextTrack() const;
 
     [[nodiscard]] Repeat repeatMode() const;
@@ -180,8 +185,6 @@ public Q_SLOTS:
     void setRepeatMode(Repeat value);
 
     void setShuffleMode(Shuffle value);
-
-    void trackInError(const QUrl &sourceInError, Elisa::Error playerError);
 
     void skipNextTrack(ElisaUtils::SkipReason reason = ElisaUtils::SkipReason::Automatic);
 

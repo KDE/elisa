@@ -15,6 +15,9 @@
 #include "mediaplaylistproxymodel.h"
 #include "playlistparser.h"
 #include "playlisttrackresolver.h"
+#include "track/database/databasetrack.h"
+#include "track/database/radiotrack.h"
+#include "track/file/filetrack.h"
 
 #include "elisa_settings.h"
 
@@ -806,8 +809,8 @@ void MediaPlayListProxyModelTest::enqueueRadioStreamsFromM3uFile()
     const auto firstIndex = mPlayListProxyModel->index(0, 0);
     const auto secondIndex = mPlayListProxyModel->index(1, 0);
 
-    QTRY_COMPARE(mPlayListProxyModel->data(firstIndex, MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
-    QTRY_COMPARE(mPlayListProxyModel->data(secondIndex, MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
+    QCOMPARE(mPlayListProxyModel->data(firstIndex, MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
+    QCOMPARE(mPlayListProxyModel->data(secondIndex, MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
 
     QCOMPARE(mPlayListProxyModel->data(firstIndex, MediaPlayList::ColumnsRoles::ElementTypeRole).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::Radio);
     QCOMPARE(mPlayListProxyModel->data(firstIndex, MediaPlayList::ColumnsRoles::ResourceRole).toUrl(), firstStreamUrl);
@@ -836,7 +839,7 @@ void MediaPlayListProxyModelTest::enqueueRadioStreamFromPlsFile()
 
     const auto index = mPlayListProxyModel->index(0, 0);
 
-    QTRY_COMPARE(mPlayListProxyModel->data(index, MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
+    QCOMPARE(mPlayListProxyModel->data(index, MediaPlayList::ColumnsRoles::IsValidRole).toBool(), true);
     QCOMPARE(mDataChangedSpy->count(), 0);
 
     QCOMPARE(mPlayListProxyModel->data(index, MediaPlayList::ColumnsRoles::ElementTypeRole).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::Radio);
@@ -1190,19 +1193,12 @@ void MediaPlayListProxyModelTest::testSaveLoadPlayList()
     QCOMPARE(playListLoadedRestoreSpy.count(), 0);
     QCOMPARE(playListLoadFailedRestoreSpy.count(), 0);
 
-    mPlayListProxyModel->enqueue(
-        {{{{DataTypes::ElementTypeRole, ElisaUtils::Track},
-           {DataTypes::ResourceRole, QUrl::fromLocalFile(QStringLiteral(MEDIAPLAYLIST_TESTS_SAMPLE_FILES_PATH) + QStringLiteral("/test.ogg"))}},
-          {},
-          {}},
-         {{{DataTypes::ElementTypeRole, ElisaUtils::Track},
-           {DataTypes::ResourceRole, QUrl::fromLocalFile(QStringLiteral(MEDIAPLAYLIST_TESTS_SAMPLE_FILES_PATH) + QStringLiteral("/test2.ogg"))}},
-          {},
-          {}}},
-        {},
-        {});
-
-    QVERIFY(mDataChangedSpy->wait());
+    const auto firstUrl = QUrl::fromLocalFile(QStringLiteral(MEDIAPLAYLIST_TESTS_SAMPLE_FILES_PATH) + QStringLiteral("/test.ogg"));
+    const auto secondUrl = QUrl::fromLocalFile(QStringLiteral(MEDIAPLAYLIST_TESTS_SAMPLE_FILES_PATH) + QStringLiteral("/test2.ogg"));
+    mPlayListProxyModel->enqueue({{{{DataTypes::ElementTypeRole, ElisaUtils::Track}, {DataTypes::ResourceRole, firstUrl}}, {}, {}}}, {}, {});
+    QTRY_VERIFY(mPlayListProxyModel->index(0, 0).data(MediaPlayList::IsValidRole).toBool());
+    mPlayListProxyModel->enqueue({{{{DataTypes::ElementTypeRole, ElisaUtils::Track}, {DataTypes::ResourceRole, secondUrl}}, {}, {}}}, {}, {});
+    QTRY_VERIFY(mPlayListProxyModel->index(1, 0).data(MediaPlayList::IsValidRole).toBool());
 
     QCOMPARE(mCurrentTrackChangedSpy->count(), 1);
     QCOMPARE(mShuffleModeChangedSpy->count(), 0);
@@ -1266,6 +1262,9 @@ void MediaPlayListProxyModelTest::testSaveLoadPlayList()
     QCOMPARE(playListLoadFailedRestoreSpy.count(), 0);
 
     QCOMPARE(myPlayListProxyModelRestore.currentTrack(), QPersistentModelIndex(myPlayListProxyModelRestore.index(0, 0)));
+    QCOMPARE(myPlayListProxyModelRestore.rowCount(), 2);
+    QCOMPARE(myPlayListProxyModelRestore.index(0, 0).data(MediaPlayList::ResourceRole).toUrl(), firstUrl);
+    QCOMPARE(myPlayListProxyModelRestore.index(1, 0).data(MediaPlayList::ResourceRole).toUrl(), secondUrl);
 }
 
 void MediaPlayListProxyModelTest::testSavePersistentState()
@@ -6700,13 +6699,19 @@ void MediaPlayListProxyModelTest::testShuffleIcyUpdateTargetsCurrentRow()
     player.setIsPlayingRole(MediaPlayList::IsPlayingRole);
     player.setPlayListModel(mPlayListProxyModel);
     connect(mPlayListProxyModel, &MediaPlayListProxyModel::currentTrackChanged, &player, &ManageAudioPlayer::setCurrentTrack);
-    connect(&player, &ManageAudioPlayer::updateData, mPlayList, &MediaPlayList::setData);
+    player.setTrackResolver(mTrackResolver->resolver());
 
     mPlayListProxyModel->switchTo(0);
-    player.setCurrentPlayingForRadios(QStringLiteral("Current Song"), QStringLiteral("Current Artist"));
+    QCOMPARE(mPlayListProxyModel->currentTrackObject(), mPlayList->trackAt(2));
+    mTrackResolver->radioProvider()->onLiveStreamMetadataChanged(u"Current Song"_s, u"Current Artist"_s);
 
-    QEXPECT_FAIL("", "ManageAudioPlayer::updateData passes proxy index to MediaPlayList::setData until the track refactor", Abort);
     QCOMPARE(mPlayListProxyModel->data(mPlayListProxyModel->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("Current Song"));
+    QCOMPARE(mPlayListProxyModel->index(0, 0).data(MediaPlayList::ArtistRole).toString(), u"Current Artist"_s);
+    QCOMPARE(mPlayList->index(0, 0).data(MediaPlayList::TitleRole).toString(), u"track1"_s);
+
+    player.stop();
+    mTrackResolver->radioProvider()->onLiveStreamMetadataChanged(u"Late Song"_s, {});
+    QCOMPARE(mPlayListProxyModel->index(0, 0).data(MediaPlayList::TitleRole).toString(), u"My Station"_s);
 }
 
 void MediaPlayListProxyModelTest::testRadioStationNamePreservedAcrossRestore()
@@ -6724,10 +6729,10 @@ void MediaPlayListProxyModelTest::testRadioStationNamePreservedAcrossRestore()
     player.setIsPlayingRole(MediaPlayList::IsPlayingRole);
     player.setPlayListModel(mPlayListProxyModel);
     connect(mPlayListProxyModel, &MediaPlayListProxyModel::currentTrackChanged, &player, &ManageAudioPlayer::setCurrentTrack);
-    connect(&player, &ManageAudioPlayer::updateData, mPlayList, &MediaPlayList::setData);
+    player.setTrackResolver(mTrackResolver->resolver());
 
     mPlayListProxyModel->switchTo(0);
-    player.setCurrentPlayingForRadios(QStringLiteral("Current Song"), QStringLiteral("Current Artist"));
+    mTrackResolver->radioProvider()->onLiveStreamMetadataChanged(u"Current Song"_s, u"Current Artist"_s);
     QCOMPARE(mPlayListProxyModel->data(mPlayListProxyModel->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("Current Song"));
 
     const auto restored = mPlayList->getEntriesForRestore();
@@ -6736,6 +6741,59 @@ void MediaPlayListProxyModelTest::testRadioStationNamePreservedAcrossRestore()
     MediaPlayList restoredList;
     restoredList.enqueueRestoredEntries(restored);
     QCOMPARE(restoredList.data(restoredList.index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("My Station"));
+}
+
+void MediaPlayListProxyModelTest::testRuntimeDurationFollowsShuffledSelection()
+{
+    auto *notifier = mTrackResolver->resolver()->notifier();
+    const auto first = std::make_shared<DatabaseTrack>(
+        1,
+        DataTypes::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/first.mp3"_s)}, {DataTypes::TitleRole, u"First"_s}},
+        notifier);
+    const auto second = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/second.mp3"_s), u"Second"_s, notifier);
+    mPlayList->enqueueTracks({first, second, second});
+    mPlayListProxyModel->setShuffleMode(MediaPlayListProxyModel::Shuffle::Track);
+    mPlayListProxyModel->moveRowTo(mPlayListProxyModel->mapRowFromSource(1), 0);
+    QCOMPARE(mPlayListProxyModel->mapRowToSource(0), 1);
+
+    ManageAudioPlayer player;
+    player.setUrlRole(MediaPlayList::ResourceRole);
+    player.setIsPlayingRole(MediaPlayList::IsPlayingRole);
+    player.setPlayListModel(mPlayListProxyModel);
+    connect(mPlayListProxyModel, &MediaPlayListProxyModel::currentTrackChanged, &player, &ManageAudioPlayer::setCurrentTrack);
+    mPlayListProxyModel->switchTo(0);
+    player.setAudioDuration(64000);
+
+    const auto duration = QTime::fromMSecsSinceStartOfDay(64000);
+    QCOMPARE(mPlayList->index(0).data(MediaPlayList::DurationRole).toTime(), QTime{});
+    QCOMPARE(mPlayList->index(1).data(MediaPlayList::DurationRole).toTime(), duration);
+    QCOMPARE(mPlayList->index(2).data(MediaPlayList::DurationRole).toTime(), duration);
+
+    mPlayListProxyModel->switchTo(mPlayListProxyModel->mapRowFromSource(0));
+    player.setAudioDuration(64000);
+    QCOMPARE(mPlayList->index(0).data(MediaPlayList::DurationRole).toTime(), duration);
+}
+
+void MediaPlayListProxyModelTest::testGaplessDoesNotPrepareLiveStream()
+{
+    auto *notifier = mTrackResolver->resolver()->notifier();
+    const auto first = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/first.mp3"_s), u"First"_s, notifier);
+    const auto nextFileUrl = QUrl::fromLocalFile(u"/next.mp3"_s);
+    const auto nextFile = std::make_shared<FileTrack>(nextFileUrl, u"Next"_s, notifier);
+    const auto radio =
+        std::make_shared<RadioTrack>(DataTypes::TrackDataType{{DataTypes::ResourceRole, QUrl(u"https://example.com/stream"_s)}}, std::nullopt, notifier);
+    mPlayList->enqueueTracks({first, radio, nextFile});
+    mPlayListProxyModel->switchTo(0);
+    QCOMPARE(mPlayListProxyModel->nextTrack().row(), 1);
+    QSignalSpy sourceReady(mPlayListProxyModel, &MediaPlayListProxyModel::gaplessNextSourceReady);
+
+    mPlayListProxyModel->prepareGaplessNextSource();
+    QCOMPARE(sourceReady.size(), 0);
+
+    mPlayListProxyModel->removeRow(1);
+    mPlayListProxyModel->prepareGaplessNextSource();
+    QCOMPARE(sourceReady.size(), 1);
+    QCOMPARE(sourceReady.first().first().toUrl(), nextFileUrl);
 }
 
 QTEST_GUILESS_MAIN(MediaPlayListProxyModelTest)

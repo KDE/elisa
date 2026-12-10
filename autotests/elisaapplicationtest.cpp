@@ -6,8 +6,10 @@
  */
 
 #include "elisaapplication.h"
+#include "audiowrapper.h"
 #include "config-upnp-qt.h"
 #include "kiofusehelper.h"
+#include "manageaudioplayer.h"
 #include "mediaplaylist.h"
 #include "mediaplaylistproxymodel.h"
 #include "mockkiofuse.h"
@@ -108,6 +110,29 @@ private Q_SLOTS:
 
         const auto triggerPlay = enqueueSpy.at(0).at(2).value<ElisaUtils::PlayListEnqueueTriggerPlay>();
         QCOMPARE(triggerPlay, ElisaUtils::PlayListEnqueueTriggerPlay::TriggerPlay);
+    }
+
+    void testLiveRadioMetadataWiring()
+    {
+        ElisaApplication app;
+        app.initialize();
+
+        auto *playlist = app.mediaPlayListProxyModel();
+        const QUrl url(QStringLiteral("https://radio.example.com/stream"));
+        playlist->enqueue({{DataTypes::ElementTypeRole, ElisaUtils::Radio}, {DataTypes::ResourceRole, url}},
+                          QStringLiteral("Test Station"),
+                          ElisaUtils::ReplacePlayList,
+                          ElisaUtils::DoNotTriggerPlay);
+        QCOMPARE(playlist->rowCount(), 1);
+        const auto index = playlist->index(0, 0);
+        QCOMPARE(index.data(MediaPlayList::TitleRole).toString(), QStringLiteral("Test Station"));
+
+        Q_EMIT app.audioPlayer()->currentPlayingForRadiosChanged(QStringLiteral("Live Title"), QStringLiteral("Live Artist"));
+        QCOMPARE(index.data(MediaPlayList::TitleRole).toString(), QStringLiteral("Live Title"));
+        QCOMPARE(index.data(MediaPlayList::ArtistRole).toString(), QStringLiteral("Live Artist"));
+
+        app.audioControl()->stop();
+        QCOMPARE(index.data(MediaPlayList::TitleRole).toString(), QStringLiteral("Test Station"));
     }
 
     void testOpenFilesLocalAudio()

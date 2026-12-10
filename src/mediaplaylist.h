@@ -135,8 +135,6 @@ Q_SIGNALS:
 
 public Q_SLOTS:
 
-    void trackInError(const QUrl &sourceInError, Elisa::Error playerError);
-
     void enqueueOneEntry(const DataTypes::EntryData &entryData, int insertAt = -1);
 
     /**

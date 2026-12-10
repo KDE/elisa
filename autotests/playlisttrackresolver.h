@@ -35,6 +35,11 @@ public:
         return mResolver.get();
     }
 
+    [[nodiscard]] RadioTrackProvider *radioProvider() const
+    {
+        return mRadioProvider.get();
+    }
+
 private:
     std::unique_ptr<DatabaseTrackBridge> mBridge;
     std::unique_ptr<TrackResolver> mResolver;

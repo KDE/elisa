@@ -18,6 +18,8 @@
 #include <memory>
 
 class UnresolvedTrack;
+class AudioWrapper;
+class DatabaseInterface;
 
 class ELISALIB_EXPORT TrackResolver : public AbstractTrackResolver
 {
@@ -26,6 +28,8 @@ class ELISALIB_EXPORT TrackResolver : public AbstractTrackResolver
 public:
     explicit TrackResolver(QObject *parent = nullptr);
     ~TrackResolver() override;
+
+    [[nodiscard]] static TrackResolver *create(DatabaseInterface &database, AudioWrapper &audioWrapper, QObject *parent = nullptr);
 
     [[nodiscard]] TrackNotifier *notifier() const override;
 

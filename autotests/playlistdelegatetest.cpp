@@ -5,6 +5,8 @@
  */
 
 #include "datatypes.h"
+#include "faketrackresolver.h"
+#include "manageaudioplayer.h"
 #include "mediaplaylist.h"
 #include "mediaplaylistproxymodel.h"
 
@@ -174,7 +176,9 @@ private Q_SLOTS:
 
     void trackInErrorUpdatesDelegateValidityWithoutDelegateNotification()
     {
+        FakeTrackResolver resolver;
         MediaPlayList playlist;
+        playlist.setTrackResolver(&resolver);
         MediaPlayListProxyModel proxy;
         proxy.setPlayListModel(&playlist);
 
@@ -186,8 +190,11 @@ private Q_SLOTS:
         QVERIFY(root);
         QTRY_COMPARE(root->property("createdCount").toInt(), 3);
 
-        const QUrl failingUrl = QUrl::fromLocalFile(QStringLiteral("/music/track1.mp3"));
-        proxy.trackInError(failingUrl, Elisa::Error::ResourceError);
+        ManageAudioPlayer player;
+        player.setPlayListModel(&proxy);
+        player.setUrlRole(MediaPlayList::ResourceRole);
+        player.setCurrentTrack(proxy.index(0, 0));
+        player.setPlayerError(Elisa::Error::ResourceError);
         QCoreApplication::processEvents();
 
         QCOMPARE(proxy.data(proxy.index(0, 0), MediaPlayList::IsValidRole).toBool(), false);

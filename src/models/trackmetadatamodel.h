@@ -13,7 +13,6 @@
 #include "elisautils.h"
 #include "filescanner.h"
 #include "modeldataloader.h"
-#include "trackslistener.h"
 
 #include <QAbstractListModel>
 #include <QFutureWatcher>

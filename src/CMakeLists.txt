@@ -17,7 +17,6 @@ set(elisaLib_SOURCES
     managemediaplayercontrol.cpp
     manageheaderbar.cpp
     manageaudioplayer.cpp
-    trackslistener.cpp
     elisaapplication.cpp
     elisafiledialog.cpp
     modeldataloader.cpp

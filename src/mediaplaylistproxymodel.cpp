@@ -233,6 +233,19 @@ QPersistentModelIndex MediaPlayListProxyModel::currentTrack() const
     return d->mCurrentTrack;
 }
 
+TrackPtr MediaPlayListProxyModel::trackAt(int proxyRow) const
+{
+    if (!d->mPlayListModel || proxyRow < 0 || proxyRow >= rowCount()) {
+        return {};
+    }
+    return d->mPlayListModel->trackAt(mapRowToSource(proxyRow));
+}
+
+TrackPtr MediaPlayListProxyModel::currentTrackObject() const
+{
+    return trackAt(currentTrackRow());
+}
+
 QPersistentModelIndex MediaPlayListProxyModel::nextTrack() const
 {
     return d->mNextTrack;
@@ -729,7 +742,7 @@ int MediaPlayListProxyModel::radioCount() const
 {
     int count = 0;
     for (int i = 0; i < rowCount(); i++) {
-        if (data(index(i, 0), MediaPlayList::ElementTypeRole) == ElisaUtils::Radio) {
+        if (const auto track = trackAt(i); track && track->isLiveStream()) {
             count++;
         }
     }
@@ -780,11 +793,6 @@ void MediaPlayListProxyModel::enqueue(const DataTypes::EntryDataList &newEntries
     d->mPlayListModel->enqueueMultipleEntries(newEntries, enqueueIndex);
 }
 
-void MediaPlayListProxyModel::trackInError(const QUrl &sourceInError, Elisa::Error playerError)
-{
-    d->mPlayListModel->trackInError(sourceInError, playerError);
-}
-
 void MediaPlayListProxyModel::skipNextTrack(ElisaUtils::SkipReason reason /*= ElisaUtils::SkipReason::Automatic*/)
 {
     if (!d->mCurrentTrack.isValid()) {
@@ -820,7 +828,8 @@ void MediaPlayListProxyModel::prepareGaplessNextSource()
         return;
     }
 
-    if (d->mNextTrack.data(MediaPlayList::ElementTypeRole).value<ElisaUtils::PlayListEntryType>() == ElisaUtils::Radio) {
+    const auto nextTrack = trackAt(d->mNextTrack.row());
+    if (!nextTrack || nextTrack->isLiveStream()) {
         return;
     }
 

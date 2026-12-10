@@ -228,8 +228,7 @@ private Q_SLOTS:
         metadata[DataTypes::ResourceRole] = QUrl(u"https://example.com/stream"_s);
         auto radio = std::make_shared<RadioTrack>(metadata, std::nullopt, resolver.notifier());
         playlist.enqueueTracks({radio});
-        QVERIFY(playlist.setData(playlist.index(0), u"Song"_s, MediaPlayList::TitleRole));
-        QVERIFY(playlist.setData(playlist.index(0), u"Artist"_s, MediaPlayList::ArtistRole));
+        radio->setLiveStreamMetadata(u"Song"_s, u"Artist"_s);
         QCOMPARE(playlist.data(playlist.index(0), MediaPlayList::TitleRole).toString(), u"Song"_s);
         QCOMPARE(playlist.data(playlist.index(0), MediaPlayList::ArtistRole).toString(), u"Artist"_s);
         QCOMPARE(radio->toRestoreData().title, u"Station"_s);

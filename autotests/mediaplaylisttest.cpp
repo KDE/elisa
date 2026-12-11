@@ -12,6 +12,7 @@
 #include "mediaplaylist.h"
 #include "playlisttrackresolver.h"
 #include "track/database/databasetrack.h"
+#include "track/unresolvedtrack.h"
 
 #include "config-upnp-qt.h"
 
@@ -352,7 +353,8 @@ void MediaPlayListTest::enqueueTracksByUrl()
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 2);
 
-    QCOMPARE(mDataChangedSpy->wait(), true);
+    QTRY_VERIFY(dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(0).get()) == nullptr);
+    QTRY_VERIFY(dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(1).get()) == nullptr);
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -360,7 +362,7 @@ void MediaPlayListTest::enqueueTracksByUrl()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 2);
+    QVERIFY(mDataChangedSpy->count() >= 1);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 2);
@@ -391,7 +393,7 @@ void MediaPlayListTest::enqueueFiles()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 2);
+    QVERIFY(mDataChangedSpy->count() >= 1);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 2);
@@ -428,9 +430,8 @@ void MediaPlayListTest::enqueueSampleFiles()
 
     QCOMPARE(mPlayList->rowCount(), 2);
 
-    while (mDataChangedSpy->count() < 2) {
-        QCOMPARE(mDataChangedSpy->wait(), true);
-    }
+    QTRY_VERIFY(dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(0).get()) == nullptr);
+    QTRY_VERIFY(dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(1).get()) == nullptr);
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -438,7 +439,7 @@ void MediaPlayListTest::enqueueSampleFiles()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 2);
+    QVERIFY(mDataChangedSpy->count() >= 1);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 2);
@@ -537,6 +538,14 @@ void MediaPlayListTest::enqueueEmpty()
 
 void MediaPlayListTest::enqueueAtIndex()
 {
+    const auto rowsResolved = [this](int firstRow, int count) {
+        for (auto row = firstRow; row < firstRow + count; ++row) {
+            if (dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(row).get())) {
+                return false;
+            }
+        }
+        return true;
+    };
     const QList<DataTypes::EntryData> trackEntries = {
         {{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/$1"_s)}}, {}, {}},
         {{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/$2"_s)}}, {}, {}},
@@ -556,7 +565,7 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mNewUrlInListSpy->count(), 3);
     QCOMPARE(mPlayList->rowCount(), 3);
 
-    QCOMPARE(mDataChangedSpy->wait(), true);
+    QTRY_VERIFY(rowsResolved(0, 3));
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -564,7 +573,7 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 3);
+    QVERIFY(mDataChangedSpy->count() >= 1);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 3);
@@ -581,6 +590,7 @@ void MediaPlayListTest::enqueueAtIndex()
         {{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/$4"_s)}}, {}, {}},
         {{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/$9"_s)}}, {}, {}},
     };
+    const int changedSignalsBeforeSecondInsert = mDataChangedSpy->count();
     mPlayList->enqueueMultipleEntries(trackEntries2, 2);
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
@@ -589,13 +599,13 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
-    QCOMPARE(mDataChangedSpy->count(), 3);
+    QCOMPARE(mDataChangedSpy->count(), changedSignalsBeforeSecondInsert);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 5);
     QCOMPARE(mPlayList->rowCount(), 5);
 
-    QCOMPARE(mDataChangedSpy->wait(), true);
+    QTRY_VERIFY(rowsResolved(2, 2));
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -603,7 +613,7 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
-    QCOMPARE(mDataChangedSpy->count(), 5);
+    QVERIFY(mDataChangedSpy->count() > changedSignalsBeforeSecondInsert);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 5);
@@ -622,6 +632,7 @@ void MediaPlayListTest::enqueueAtIndex()
         {{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/$10"_s)}}, {}, {}},
         {{{DataTypes::ResourceRole, QUrl::fromLocalFile(u"/$22"_s)}}, {}, {}},
     };
+    const int changedSignalsBeforeThirdInsert = mDataChangedSpy->count();
     mPlayList->enqueueMultipleEntries(trackEntries3, mPlayList->rowCount() + 100);
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
@@ -630,13 +641,13 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
-    QCOMPARE(mDataChangedSpy->count(), 5);
+    QCOMPARE(mDataChangedSpy->count(), changedSignalsBeforeThirdInsert);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 7);
     QCOMPARE(mPlayList->rowCount(), 7);
 
-    QCOMPARE(mDataChangedSpy->wait(), true);
+    QTRY_VERIFY(rowsResolved(5, 2));
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -644,7 +655,7 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
-    QCOMPARE(mDataChangedSpy->count(), 7);
+    QVERIFY(mDataChangedSpy->count() > changedSignalsBeforeThirdInsert);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
     QCOMPARE(mNewUrlInListSpy->count(), 7);
@@ -1261,9 +1272,14 @@ void MediaPlayListTest::testHasHeaderWithRestore()
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
-    while (mDataChangedSpy->count() < 4) {
-        QCOMPARE(mDataChangedSpy->wait(), true);
-    }
+    QTRY_VERIFY([this]() {
+        for (auto row = 0; row < mPlayList->rowCount(); ++row) {
+            if (dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(row).get())) {
+                return false;
+            }
+        }
+        return true;
+    }());
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
@@ -1271,7 +1287,7 @@ void MediaPlayListTest::testHasHeaderWithRestore()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mDataChangedSpy->count(), 4);
+    QVERIFY(mDataChangedSpy->count() >= 1);
     QCOMPARE(mNewTrackByNameInListSpy->count(), 4);
     QCOMPARE(mNewEntryInListSpy->count(), 0);
 
@@ -1601,6 +1617,80 @@ void MediaPlayListTest::restoreMultipleIdenticalTracks()
     QCOMPARE(mPlayList->data(mPlayList->index(3, 0), MediaPlayList::DurationRole).toTime().msecsSinceStartOfDay(), 3);
 }
 
+void MediaPlayListTest::testBatchedTrackReplacementNotifications()
+{
+    auto &notifier = mTrackResolver->resolver()->notifier();
+    const auto unresolvedTrack = [&notifier](const QString &title) {
+        DataTypes::TrackDataType metadata;
+        metadata[DataTypes::TitleRole] = title;
+        return std::make_shared<UnresolvedTrack>(std::move(metadata), ElisaUtils::Track, QString{}, &notifier);
+    };
+    const auto resolvedTrack = [](qulonglong id, const QString &title) {
+        DataTypes::TrackDataType metadata;
+        metadata[DataTypes::TitleRole] = title;
+        return std::make_shared<DatabaseTrack>(id, std::move(metadata));
+    };
+
+    auto repeatedFirst = unresolvedTrack(QStringLiteral("first pending"));
+    auto repeatedSecond = unresolvedTrack(QStringLiteral("second pending"));
+    auto changedTrack = unresolvedTrack(QStringLiteral("changed pending"));
+    auto removedTrack = unresolvedTrack(QStringLiteral("removed pending"));
+    auto resolvedFirst = resolvedTrack(1001, QStringLiteral("first resolved"));
+    auto resolvedSecond = resolvedTrack(1002, QStringLiteral("second resolved"));
+    auto resolvedRemoved = resolvedTrack(1003, QStringLiteral("removed resolved"));
+
+    mPlayList->enqueueTracks({repeatedFirst, repeatedFirst, repeatedSecond, changedTrack, repeatedSecond, repeatedFirst, removedTrack});
+    QCOMPARE(mPlayList->rowCount(), 7);
+    QVERIFY(mPlayList->removeRows(6, 1));
+    QCOMPARE(mPlayList->rowCount(), 6);
+    QCOMPARE(mDataChangedSpy->count(), 0);
+
+    QStringList notifications;
+    connect(mPlayList, &QAbstractItemModel::dataChanged, this, [&notifications](const QModelIndex &, const QModelIndex &, const QList<int> &roles) {
+        notifications.append(roles.isEmpty() ? QStringLiteral("model-replacement") : QStringLiteral("model-change"));
+    });
+    connect(&notifier, &TrackNotifier::tracksReplaced, this, [&notifications](const QList<TrackReplacement> &) {
+        notifications.append(QStringLiteral("replacements"));
+    });
+    connect(&notifier, &TrackNotifier::tracksChanged, this, [&notifications](const QList<TrackChange> &) {
+        notifications.append(QStringLiteral("changes"));
+    });
+
+    ChangedRoles changedRoles{DataTypes::TitleRole, DataTypes::ArtistRole};
+    notifier.runBatched([&]() {
+        notifier.notifyReplaced(repeatedFirst, resolvedFirst);
+        notifier.notifyReplaced(repeatedSecond, resolvedSecond);
+        notifier.notifyReplaced(removedTrack, resolvedRemoved);
+        notifier.notify(changedTrack, std::move(changedRoles));
+    });
+
+    QCOMPARE(mDataChangedSpy->count(), 3);
+    const auto checkDataChanged = [this](int signalIndex, int firstRow, int lastRow, const QList<int> &roles) {
+        const auto signal = mDataChangedSpy->at(signalIndex);
+        QCOMPARE(signal.at(0).value<QModelIndex>().row(), firstRow);
+        QCOMPARE(signal.at(1).value<QModelIndex>().row(), lastRow);
+        QCOMPARE(signal.at(2).value<QList<int>>(), roles);
+    };
+    checkDataChanged(0, 0, 2, {});
+    checkDataChanged(1, 4, 5, {});
+    checkDataChanged(2, 3, 3, {DataTypes::TitleRole, DataTypes::ArtistRole});
+
+    QCOMPARE(notifications,
+             QStringList({QStringLiteral("model-replacement"),
+                          QStringLiteral("model-replacement"),
+                          QStringLiteral("replacements"),
+                          QStringLiteral("model-change"),
+                          QStringLiteral("changes")}));
+
+    QCOMPARE(mPlayList->trackAt(0), resolvedFirst);
+    QCOMPARE(mPlayList->trackAt(1), resolvedFirst);
+    QCOMPARE(mPlayList->trackAt(2), resolvedSecond);
+    QCOMPARE(mPlayList->trackAt(3), changedTrack);
+    QCOMPARE(mPlayList->trackAt(4), resolvedSecond);
+    QCOMPARE(mPlayList->trackAt(5), resolvedFirst);
+    QVERIFY(mPlayList->trackAt(6) == nullptr);
+}
+
 void MediaPlayListTest::restoreTrackWithoutAlbum()
 {
     auto newTrack = DataTypes::TrackDataType{};
@@ -1741,7 +1831,8 @@ void MediaPlayListTest::restoreRadioStreams()
     QCOMPARE(mNewUrlInListSpy->at(1).at(0).toUrl(), secondStreamUrl);
     QCOMPARE(mNewUrlInListSpy->at(1).at(1).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::FileName);
 
-    QTRY_COMPARE(mDataChangedSpy->count(), 3);
+    QTRY_VERIFY(mPlayList->trackAt(0)->isAvailable() && mPlayList->trackAt(1)->isAvailable());
+    QVERIFY(mDataChangedSpy->count() >= 1);
 
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);

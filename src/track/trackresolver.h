@@ -11,7 +11,6 @@
 #include "tracknotifier.h"
 #include "trackprovider.h"
 
-#include <QHash>
 #include <QList>
 #include <QPointer>
 
@@ -49,19 +48,30 @@ public:
 private:
     struct PendingEntry {
         QList<TrackLookupKey> candidates;
-        QList<std::weak_ptr<UnresolvedTrack>> waiting;
-        bool inFlight = false;
+        std::weak_ptr<UnresolvedTrack> unresolved;
+    };
+
+    using PendingRecord = std::shared_ptr<PendingEntry>;
+
+    struct ReadyResult {
+        std::weak_ptr<PendingEntry> pending;
+        TrackPtr resolved;
     };
 
     void enqueuePending(QList<TrackLookupKey> candidates, const std::shared_ptr<UnresolvedTrack> &unresolved);
-    void startResolvePending(const TrackLookupKey &primaryKey);
-    QCoro::Task<void> resolvePendingAsync(TrackLookupKey primaryKey, QList<TrackLookupKey> candidates);
+    void startResolvePending(const std::weak_ptr<PendingEntry> &pending);
+    QCoro::Task<void> resolveInitialPendingAsync(std::weak_ptr<PendingEntry> pending, QList<QPointer<TrackProvider>> providers);
+    QCoro::Task<TrackPtr> resolvePendingAsync(std::weak_ptr<PendingEntry> pending, QList<QPointer<TrackProvider>> providers);
+    void queueReadyResult(std::weak_ptr<PendingEntry> pending, TrackPtr resolved);
+    void drainReadyResults();
+    void applyReadyResult(const ReadyResult &result);
     QCoro::Task<void> recheckPendingWithProvider(QPointer<TrackProvider> provider);
-    void replaceWaitingTracks(const QList<std::weak_ptr<UnresolvedTrack>> &waiting, const TrackPtr &resolved);
+    void replacePendingTrack(const PendingRecord &pending, const TrackPtr &resolved);
     void onTracksReplaced(const QList<TrackReplacement> &replacements);
 
     mutable TrackNotifier mNotifier;
     QList<QPointer<TrackProvider>> mProviders;
-    QHash<TrackLookupKey, PendingEntry> mPendingByKey;
+    QList<PendingRecord> mPending;
+    QList<ReadyResult> mReadyResults;
     WeakTrackPtr mActiveTrack;
 };

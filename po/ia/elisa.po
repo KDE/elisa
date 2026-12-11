@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-05 01:03+0000\n"
+"POT-Creation-Date: 2026-12-11 01:04+0000\n"
 "PO-Revision-Date: 2026-10-27 12:28+0100\n"
 "Last-Translator: giovanni <g.sora@tiscali.it>\n"
 "Language-Team: Interlingua <kde-i18n-doc@kde.org>\n"
@@ -575,7 +575,7 @@ msgctxt "@label"
 msgid "Loading failed"
 msgstr "Il falleva cargar "
 
-#: qml/ElisaMainWindow.qml:31 qml/ElisaMainWindow.qml:335
+#: qml/ElisaMainWindow.qml:31 qml/ElisaMainWindow.qml:342
 #, kde-format
 msgctxt "@action:button"
 msgid "Retry"
@@ -593,19 +593,31 @@ msgctxt "@action:button"
 msgid "Undo"
 msgstr "Annulla"
 
-#: qml/ElisaMainWindow.qml:146
+#: qml/ElisaMainWindow.qml:42
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid ""
+#| "Failed to load some tracks. Make sure that they have not been removed or "
+#| "renamed."
+msgctxt "@info:status"
+msgid "“%1” could not be played; make sure it has not been deleted or renamed"
+msgstr ""
+"Il falleva a cargar alcun tracias. Assecura te que illos non ha essite "
+"removite o renominate."
+
+#: qml/ElisaMainWindow.qml:153
 #, kde-format
 msgctxt "@action:button"
 msgid "Show playlist drawer"
 msgstr "Monstra tiratorio de lista de reproduction"
 
-#: qml/ElisaMainWindow.qml:147
+#: qml/ElisaMainWindow.qml:154
 #, kde-format
 msgctxt "@action:button"
 msgid "Hide playlist drawer"
 msgstr "Cela tiratorio lista de reproduction"
 
-#: qml/ElisaMainWindow.qml:183 qml/ElisaMainWindow.qml:650
+#: qml/ElisaMainWindow.qml:190 qml/ElisaMainWindow.qml:657
 #, kde-format
 msgctxt "@info:status"
 msgid ""
@@ -614,19 +626,19 @@ msgstr ""
 "Non pote cargar alcun files. Elisa pote solmente aperir file audio e de "
 "lista de sonar (playlist)."
 
-#: qml/ElisaMainWindow.qml:242 qml/mobile/MobileSidebar.qml:21
+#: qml/ElisaMainWindow.qml:249 qml/mobile/MobileSidebar.qml:21
 #, kde-format
 msgctxt "@title:window"
 msgid "Elisa"
 msgstr "Elisa"
 
-#: qml/ElisaMainWindow.qml:242
+#: qml/ElisaMainWindow.qml:249
 #, kde-format
 msgctxt "@title:window"
 msgid "%1 — Elisa"
 msgstr "%1 — Elisa"
 
-#: qml/ElisaMainWindow.qml:310
+#: qml/ElisaMainWindow.qml:317
 #, kde-format
 msgctxt ""
 "@option file type (mime type) for m3u, m3u8 playlist file formats; do not "
@@ -634,7 +646,7 @@ msgctxt ""
 msgid "m3u8, m3u Playlist File (*.m3u*)"
 msgstr "m3u8, m3u File de lista de reproduction (*.m3u*)"
 
-#: qml/ElisaMainWindow.qml:310
+#: qml/ElisaMainWindow.qml:317
 #, kde-format
 msgctxt ""
 "@option file type (mime type) for pls playlist file formats; do not "
@@ -642,7 +654,7 @@ msgctxt ""
 msgid "pls Playlist File (*.pls)"
 msgstr "pls File de lista de reproduction (Playlist File) (*.pls)"
 
-#: qml/ElisaMainWindow.qml:321
+#: qml/ElisaMainWindow.qml:328
 #, kde-format
 msgctxt ""
 "@option Allow opening music and playlist files. %1 and %2 are lists of "
@@ -650,7 +662,7 @@ msgctxt ""
 msgid "Playlist files and music files (%1 %2) (%1 %2)"
 msgstr "Files de lista de sonar (Playlist) e files de musica (%1 %2) (%1 %2)"
 
-#: qml/ElisaMainWindow.qml:322
+#: qml/ElisaMainWindow.qml:329
 #, kde-format
 msgctxt ""
 "@option Allow opening playlist files. %1 is an untranslated list of file "
@@ -658,7 +670,7 @@ msgctxt ""
 msgid "Playlist files (%1) (%1)"
 msgstr "Files de lista de reproduction (Playlist Files) (%1)(%1)"
 
-#: qml/ElisaMainWindow.qml:323
+#: qml/ElisaMainWindow.qml:330
 #, kde-format
 msgctxt ""
 "@option Allow opening music files. %1 is an untranslated list of file "
@@ -666,7 +678,7 @@ msgctxt ""
 msgid "Music files (%1) (%1)"
 msgstr "Files de Musica  (%1) (%1)"
 
-#: qml/ElisaMainWindow.qml:335
+#: qml/ElisaMainWindow.qml:342
 #, kde-format
 msgctxt "@label"
 msgid "Saving failed"
@@ -1689,12 +1701,6 @@ msgctxt "@action:button"
 msgid "Add New Location"
 msgstr "Adde nove location"
 
-#: qml/shared/BasePlayListDelegate.qml:70
-#, kde-format
-msgctxt "@info:status"
-msgid "\"%1\" could not be played"
-msgstr "\"%1\" non poteva esser reproducite"
-
 #: qml/SortMenu.qml:24
 #, kde-format
 msgctxt "@title:menu"
@@ -1989,6 +1995,10 @@ msgstr "Files"
 msgctxt "@title:window Title of the file radios browser view"
 msgid "Radio Stations"
 msgstr "Stationes Radio"
+
+#~ msgctxt "@info:status"
+#~ msgid "\"%1\" could not be played"
+#~ msgstr "\"%1\" non poteva esser reproducite"
 
 #~ msgctxt "@action:button Pause current track from playlist"
 #~ msgid "Pause"

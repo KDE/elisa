@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-05 01:03+0000\n"
+"POT-Creation-Date: 2026-12-11 01:04+0000\n"
 "PO-Revision-Date: 2026-10-04 14:48+0200\n"
 "Last-Translator: Igor Dobrača <igor.dobraca@gmail.com>\n"
 "Language-Team: Croatian <kde-i18n-hr@kde.org>\n"
@@ -574,7 +574,7 @@ msgctxt "@label"
 msgid "Loading failed"
 msgstr "Neuspješno učitavanje"
 
-#: qml/ElisaMainWindow.qml:31 qml/ElisaMainWindow.qml:335
+#: qml/ElisaMainWindow.qml:31 qml/ElisaMainWindow.qml:342
 #, kde-format
 msgctxt "@action:button"
 msgid "Retry"
@@ -592,19 +592,31 @@ msgctxt "@action:button"
 msgid "Undo"
 msgstr "Poništi"
 
-#: qml/ElisaMainWindow.qml:146
+#: qml/ElisaMainWindow.qml:42
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid ""
+#| "Failed to load some tracks. Make sure that they have not been removed or "
+#| "renamed."
+msgctxt "@info:status"
+msgid "“%1” could not be played; make sure it has not been deleted or renamed"
+msgstr ""
+"Učitavanje nekih stavki nije uspjelo. Provjerite da nisu već uklonjene ili "
+"preimenovane."
+
+#: qml/ElisaMainWindow.qml:153
 #, kde-format
 msgctxt "@action:button"
 msgid "Show playlist drawer"
 msgstr "Prikaži ladicu popisa za reproduciranje"
 
-#: qml/ElisaMainWindow.qml:147
+#: qml/ElisaMainWindow.qml:154
 #, kde-format
 msgctxt "@action:button"
 msgid "Hide playlist drawer"
 msgstr "Sakrij ladicu popisa za reproduciranje"
 
-#: qml/ElisaMainWindow.qml:183 qml/ElisaMainWindow.qml:650
+#: qml/ElisaMainWindow.qml:190 qml/ElisaMainWindow.qml:657
 #, kde-format
 msgctxt "@info:status"
 msgid ""
@@ -613,19 +625,19 @@ msgstr ""
 "Nije moguće učitati neke datoteke. Elisa može otvoriti samo audiodatoteke i "
 "datoteke popisa za reproduciranje."
 
-#: qml/ElisaMainWindow.qml:242 qml/mobile/MobileSidebar.qml:21
+#: qml/ElisaMainWindow.qml:249 qml/mobile/MobileSidebar.qml:21
 #, kde-format
 msgctxt "@title:window"
 msgid "Elisa"
 msgstr "Elisa"
 
-#: qml/ElisaMainWindow.qml:242
+#: qml/ElisaMainWindow.qml:249
 #, kde-format
 msgctxt "@title:window"
 msgid "%1 — Elisa"
 msgstr "%1 — Elisa"
 
-#: qml/ElisaMainWindow.qml:310
+#: qml/ElisaMainWindow.qml:317
 #, kde-format
 msgctxt ""
 "@option file type (mime type) for m3u, m3u8 playlist file formats; do not "
@@ -633,7 +645,7 @@ msgctxt ""
 msgid "m3u8, m3u Playlist File (*.m3u*)"
 msgstr "m3u8, m3u datoteka popisa za reproduciranje (*.m3u*)"
 
-#: qml/ElisaMainWindow.qml:310
+#: qml/ElisaMainWindow.qml:317
 #, kde-format
 msgctxt ""
 "@option file type (mime type) for pls playlist file formats; do not "
@@ -641,7 +653,7 @@ msgctxt ""
 msgid "pls Playlist File (*.pls)"
 msgstr "pls datoteka popisa za reproduciranje (*.pls)"
 
-#: qml/ElisaMainWindow.qml:321
+#: qml/ElisaMainWindow.qml:328
 #, kde-format
 msgctxt ""
 "@option Allow opening music and playlist files. %1 and %2 are lists of "
@@ -649,7 +661,7 @@ msgctxt ""
 msgid "Playlist files and music files (%1 %2) (%1 %2)"
 msgstr "Datoteke popisa za reproduciranje i audiodatoteke (%1 %2) (%1 %2)"
 
-#: qml/ElisaMainWindow.qml:322
+#: qml/ElisaMainWindow.qml:329
 #, kde-format
 msgctxt ""
 "@option Allow opening playlist files. %1 is an untranslated list of file "
@@ -657,7 +669,7 @@ msgctxt ""
 msgid "Playlist files (%1) (%1)"
 msgstr "Datoteke popisa za reproduciranje (%1) (%1)"
 
-#: qml/ElisaMainWindow.qml:323
+#: qml/ElisaMainWindow.qml:330
 #, kde-format
 msgctxt ""
 "@option Allow opening music files. %1 is an untranslated list of file "
@@ -665,7 +677,7 @@ msgctxt ""
 msgid "Music files (%1) (%1)"
 msgstr "Audiodatoteke (%1) (%1)"
 
-#: qml/ElisaMainWindow.qml:335
+#: qml/ElisaMainWindow.qml:342
 #, kde-format
 msgctxt "@label"
 msgid "Saving failed"
@@ -1690,12 +1702,6 @@ msgctxt "@action:button"
 msgid "Add New Location"
 msgstr "Dodaj novu lokaciju"
 
-#: qml/shared/BasePlayListDelegate.qml:70
-#, kde-format
-msgctxt "@info:status"
-msgid "\"%1\" could not be played"
-msgstr "\"%1\" nije moguće reproducirati"
-
 #: qml/SortMenu.qml:24
 #, kde-format
 msgctxt "@title:menu"
@@ -1991,3 +1997,7 @@ msgstr "Datoteke"
 msgctxt "@title:window Title of the file radios browser view"
 msgid "Radio Stations"
 msgstr "Radijske postaje"
+
+#~ msgctxt "@info:status"
+#~ msgid "\"%1\" could not be played"
+#~ msgstr "\"%1\" nije moguće reproducirati"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-05 01:03+0000\n"
+"POT-Creation-Date: 2026-12-11 01:04+0000\n"
 "PO-Revision-Date: 2026-10-03 23:08+0200\n"
 "Last-Translator: Shinjo Park <kde@peremen.name>\n"
 "Language-Team: Korean <kde-kr@kde.org>\n"
@@ -573,7 +573,7 @@ msgctxt "@label"
 msgid "Loading failed"
 msgstr "불러오기 실패"
 
-#: qml/ElisaMainWindow.qml:31 qml/ElisaMainWindow.qml:335
+#: qml/ElisaMainWindow.qml:31 qml/ElisaMainWindow.qml:342
 #, kde-format
 msgctxt "@action:button"
 msgid "Retry"
@@ -591,19 +591,31 @@ msgctxt "@action:button"
 msgid "Undo"
 msgstr "실행 취소"
 
-#: qml/ElisaMainWindow.qml:146
+#: qml/ElisaMainWindow.qml:42
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid ""
+#| "Failed to load some tracks. Make sure that they have not been removed or "
+#| "renamed."
+msgctxt "@info:status"
+msgid "“%1” could not be played; make sure it has not been deleted or renamed"
+msgstr ""
+"일부 곡을 불러올 수 없습니다. 삭제되거나 이름이 변경되지 않았는지 확인하십시"
+"오."
+
+#: qml/ElisaMainWindow.qml:153
 #, kde-format
 msgctxt "@action:button"
 msgid "Show playlist drawer"
 msgstr "재생 목록 서랍 표시"
 
-#: qml/ElisaMainWindow.qml:147
+#: qml/ElisaMainWindow.qml:154
 #, kde-format
 msgctxt "@action:button"
 msgid "Hide playlist drawer"
 msgstr "재생 목록 서랍 숨기기"
 
-#: qml/ElisaMainWindow.qml:183 qml/ElisaMainWindow.qml:650
+#: qml/ElisaMainWindow.qml:190 qml/ElisaMainWindow.qml:657
 #, kde-format
 msgctxt "@info:status"
 msgid ""
@@ -612,19 +624,19 @@ msgstr ""
 "파일을 불러올 수 없습니다. Elisa에서는 오디오 및 재생 목록 파일만 열 수 있습"
 "니다."
 
-#: qml/ElisaMainWindow.qml:242 qml/mobile/MobileSidebar.qml:21
+#: qml/ElisaMainWindow.qml:249 qml/mobile/MobileSidebar.qml:21
 #, kde-format
 msgctxt "@title:window"
 msgid "Elisa"
 msgstr "Elisa"
 
-#: qml/ElisaMainWindow.qml:242
+#: qml/ElisaMainWindow.qml:249
 #, kde-format
 msgctxt "@title:window"
 msgid "%1 — Elisa"
 msgstr "%1 — Elisa"
 
-#: qml/ElisaMainWindow.qml:310
+#: qml/ElisaMainWindow.qml:317
 #, kde-format
 msgctxt ""
 "@option file type (mime type) for m3u, m3u8 playlist file formats; do not "
@@ -632,7 +644,7 @@ msgctxt ""
 msgid "m3u8, m3u Playlist File (*.m3u*)"
 msgstr "m3u8, m3u 재생 목록 파일 (*.m3u*)"
 
-#: qml/ElisaMainWindow.qml:310
+#: qml/ElisaMainWindow.qml:317
 #, kde-format
 msgctxt ""
 "@option file type (mime type) for pls playlist file formats; do not "
@@ -640,7 +652,7 @@ msgctxt ""
 msgid "pls Playlist File (*.pls)"
 msgstr "pls 재생 목록 파일 (*.pls)"
 
-#: qml/ElisaMainWindow.qml:321
+#: qml/ElisaMainWindow.qml:328
 #, kde-format
 msgctxt ""
 "@option Allow opening music and playlist files. %1 and %2 are lists of "
@@ -648,7 +660,7 @@ msgctxt ""
 msgid "Playlist files and music files (%1 %2) (%1 %2)"
 msgstr "재생 목록 파일과 음악 파일 (%1 %2) (%1 %2)"
 
-#: qml/ElisaMainWindow.qml:322
+#: qml/ElisaMainWindow.qml:329
 #, kde-format
 msgctxt ""
 "@option Allow opening playlist files. %1 is an untranslated list of file "
@@ -656,7 +668,7 @@ msgctxt ""
 msgid "Playlist files (%1) (%1)"
 msgstr "재생 목록 파일 (%1) (%1)"
 
-#: qml/ElisaMainWindow.qml:323
+#: qml/ElisaMainWindow.qml:330
 #, kde-format
 msgctxt ""
 "@option Allow opening music files. %1 is an untranslated list of file "
@@ -664,7 +676,7 @@ msgctxt ""
 msgid "Music files (%1) (%1)"
 msgstr "음악 파일 (%1) (%1)"
 
-#: qml/ElisaMainWindow.qml:335
+#: qml/ElisaMainWindow.qml:342
 #, kde-format
 msgctxt "@label"
 msgid "Saving failed"
@@ -1679,12 +1691,6 @@ msgctxt "@action:button"
 msgid "Add New Location"
 msgstr "새 위치 추가"
 
-#: qml/shared/BasePlayListDelegate.qml:70
-#, kde-format
-msgctxt "@info:status"
-msgid "\"%1\" could not be played"
-msgstr "\"%1\"을(를) 재생할 수 없음"
-
 #: qml/SortMenu.qml:24
 #, kde-format
 msgctxt "@title:menu"
@@ -1978,6 +1984,10 @@ msgstr "파일"
 msgctxt "@title:window Title of the file radios browser view"
 msgid "Radio Stations"
 msgstr "라디오 방송국"
+
+#~ msgctxt "@info:status"
+#~ msgid "\"%1\" could not be played"
+#~ msgstr "\"%1\"을(를) 재생할 수 없음"
 
 #~ msgctxt "@action:button Pause current track from playlist"
 #~ msgid "Pause"

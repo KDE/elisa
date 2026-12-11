@@ -26,6 +26,7 @@
 #include "track/trackrestoredata.h"
 #include "track/unresolvedtrack.h"
 
+#include <QCoreApplication>
 #include <QCoroTest>
 #include <QFile>
 #include <QList>
@@ -40,7 +41,9 @@
 #include <QUrl>
 
 #include <chrono>
+#include <coroutine>
 #include <memory>
+#include <utility>
 
 using namespace Qt::Literals::StringLiterals;
 using namespace std::chrono_literals;
@@ -143,6 +146,95 @@ struct TestResolverFixture {
         resolver.registerProvider(radioProvider);
         resolver.registerProvider(fileProvider);
     }
+};
+
+class TestTrack final : public Track
+{
+public:
+    TestTrack(QString title, TrackNotifier *notifier)
+        : Track(DataTypes::TrackDataType{{DataTypes::TitleRole, std::move(title)}}, notifier)
+    {
+    }
+
+    [[nodiscard]] ElisaUtils::PlayListEntryType entryType() const override
+    {
+        return ElisaUtils::Track;
+    }
+};
+
+class ControllableTrackProvider final : public TrackProvider
+{
+    struct LookupCall {
+        TrackLookupKey key;
+        std::optional<LookupResult> result;
+        std::coroutine_handle<> continuation;
+    };
+
+    struct PendingLookup {
+        std::shared_ptr<LookupCall> call;
+
+        [[nodiscard]] bool await_ready() const noexcept
+        {
+            return false;
+        }
+
+        void await_suspend(std::coroutine_handle<> continuation) const noexcept
+        {
+            call->continuation = continuation;
+        }
+
+        LookupResult await_resume() const
+        {
+            return std::move(*call->result);
+        }
+    };
+
+public:
+    explicit ControllableTrackProvider(TrackNotifier *notifier, QObject *parent = nullptr)
+        : TrackProvider(notifier, parent)
+    {
+    }
+
+    [[nodiscard]] ResolveDecision resolveRestore(const TrackRestoreData &data) override
+    {
+        QList<TrackLookupKey> candidates;
+        TrackMatchCriteria primary;
+        primary.title = data.title.isEmpty() ? u"shared-primary"_s : data.title;
+        candidates.append(primary);
+        candidates.append(TrackUrlKey{.url = data.resourceUrl});
+        return DeferredLookup{.candidates = std::move(candidates)};
+    }
+
+    [[nodiscard]] QCoro::Task<LookupResult> lookupTrack(TrackLookupKey key) override
+    {
+        auto call = std::make_shared<LookupCall>();
+        call->key = std::move(key);
+        mCalls.append(call);
+        co_return co_await PendingLookup{std::move(call)};
+    }
+
+    [[nodiscard]] qsizetype requestCount() const
+    {
+        return mCalls.size();
+    }
+
+    [[nodiscard]] const TrackLookupKey &requestKey(qsizetype index) const
+    {
+        return mCalls.at(index)->key;
+    }
+
+    void completeRequest(qsizetype index, LookupResult result)
+    {
+        const auto call = mCalls.at(index);
+        call->result.emplace(std::move(result));
+        const auto continuation = std::exchange(call->continuation, {});
+        if (continuation) {
+            continuation.resume();
+        }
+    }
+
+private:
+    QList<std::shared_ptr<LookupCall>> mCalls;
 };
 } // namespace
 
@@ -528,6 +620,329 @@ private Q_SLOTS:
         QVERIFY(!resolvedDup2->isAvailable());
         QCOMPARE(resolvedDup1->displayTitle(), u"track3"_s);
         QVERIFY(resolvedByUrl->isAvailable());
+    }
+
+    void testPendingRequestsKeepLateFallbackCandidatesIndependent()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<QList<TrackReplacement>> replacementBatches;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+        });
+
+        const auto restoreForUrl = [](const QUrl &url) {
+            TrackRestoreData restore;
+            restore.entryType = ElisaUtils::Track;
+            restore.resourceUrl = url;
+            return restore;
+        };
+
+        TrackMatchCriteria primaryCriteria;
+        primaryCriteria.title = u"shared-primary"_s;
+        const TrackLookupKey primary = primaryCriteria;
+        const QUrl firstUrl(u"file:///first-fallback"_s);
+        const QUrl secondUrl(u"file:///second-fallback"_s);
+        TrackPtr firstPending = resolver.trackForRestore(restoreForUrl(firstUrl));
+        QVERIFY(firstPending != nullptr);
+        QTRY_COMPARE(provider.requestCount(), 1);
+        QVERIFY(provider.requestKey(0) == primary);
+
+        // This request joins the same primary key only after the first lookup has started.
+        TrackPtr secondPending = resolver.trackForRestore(restoreForUrl(secondUrl));
+        QVERIFY(secondPending != nullptr);
+        QCOMPARE(resolver.pendingKeyCount(), 1);
+        QTRY_COMPARE(provider.requestCount(), 2);
+        QVERIFY(provider.requestKey(1) == primary);
+
+        provider.completeRequest(0, std::unexpected(ResolveError::NotFound));
+        provider.completeRequest(1, std::unexpected(ResolveError::NotFound));
+        QTRY_COMPARE(provider.requestCount(), 4);
+        QVERIFY(provider.requestKey(2) == TrackLookupKey{TrackUrlKey{.url = firstUrl}});
+        QVERIFY(provider.requestKey(3) == TrackLookupKey{TrackUrlKey{.url = secondUrl}});
+
+        auto firstResolved = std::make_shared<TestTrack>(u"first"_s, &resolver.notifier());
+        auto secondResolved = std::make_shared<TestTrack>(u"second"_s, &resolver.notifier());
+        provider.completeRequest(2, firstResolved);
+        provider.completeRequest(3, secondResolved);
+
+        QTRY_COMPARE(replacementBatches.size(), 1);
+        QCOMPARE(replacementBatches.constFirst().size(), 2);
+        QCOMPARE(replacementBatches.constFirst().at(0).oldTrack, firstPending);
+        QCOMPARE(replacementBatches.constFirst().at(0).newTrack, firstResolved);
+        QCOMPARE(replacementBatches.constFirst().at(1).oldTrack, secondPending);
+        QCOMPARE(replacementBatches.constFirst().at(1).newTrack, secondResolved);
+        QCOMPARE(resolver.pendingKeyCount(), 0);
+    }
+
+    void testInitialCompletionDrainDoesNotWaitForSlowerLookup()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<QList<TrackReplacement>> replacementBatches;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+        });
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.resourceUrl = QUrl(u"file:///ready-first"_s);
+        TrackPtr firstPending = resolver.trackForRestore(restore);
+        restore.resourceUrl = QUrl(u"file:///delayed-second"_s);
+        TrackPtr secondPending = resolver.trackForRestore(restore);
+        QTRY_COMPARE(provider.requestCount(), 2);
+
+        auto firstResolved = std::make_shared<TestTrack>(u"ready"_s, &resolver.notifier());
+        provider.completeRequest(0, firstResolved);
+        QTRY_COMPARE(replacementBatches.size(), 1);
+        QCOMPARE(replacementBatches.constFirst().size(), 1);
+        QCOMPARE(replacementBatches.constFirst().constFirst().oldTrack, firstPending);
+        QCOMPARE(resolver.pendingKeyCount(), 1);
+
+        auto secondResolved = std::make_shared<TestTrack>(u"delayed"_s, &resolver.notifier());
+        provider.completeRequest(1, secondResolved);
+        QTRY_COMPARE(replacementBatches.size(), 2);
+        QCOMPARE(replacementBatches.at(1).size(), 1);
+        QCOMPARE(replacementBatches.at(1).constFirst().oldTrack, secondPending);
+        QCOMPARE(replacementBatches.at(1).constFirst().newTrack, secondResolved);
+    }
+
+    void testReentrantReadyResultSchedulesAnotherDrain()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.resourceUrl = QUrl(u"file:///reentrant-first"_s);
+        TrackPtr firstPending = resolver.trackForRestore(restore);
+        restore.resourceUrl = QUrl(u"file:///reentrant-second"_s);
+        TrackPtr secondPending = resolver.trackForRestore(restore);
+        QTRY_COMPARE(provider.requestCount(), 2);
+
+        auto firstResolved = std::make_shared<TestTrack>(u"first"_s, &resolver.notifier());
+        auto secondResolved = std::make_shared<TestTrack>(u"second"_s, &resolver.notifier());
+        QList<QList<TrackReplacement>> replacementBatches;
+        bool completedSecondDuringBatch = false;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+            if (!completedSecondDuringBatch && batch.constFirst().oldTrack == firstPending) {
+                completedSecondDuringBatch = true;
+                provider.completeRequest(1, secondResolved);
+            }
+        });
+
+        provider.completeRequest(0, firstResolved);
+        QTRY_COMPARE(replacementBatches.size(), 2);
+        QVERIFY(completedSecondDuringBatch);
+        QCOMPARE(replacementBatches.at(0).size(), 1);
+        QCOMPARE(replacementBatches.at(0).constFirst().oldTrack, firstPending);
+        QCOMPARE(replacementBatches.at(0).constFirst().newTrack, firstResolved);
+        QCOMPARE(replacementBatches.at(1).size(), 1);
+        QCOMPARE(replacementBatches.at(1).constFirst().oldTrack, secondPending);
+        QCOMPARE(replacementBatches.at(1).constFirst().newTrack, secondResolved);
+        QCOMPARE(resolver.pendingKeyCount(), 0);
+    }
+
+    void testInitialAndProviderRecheckSuccessOverlap()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<QList<TrackReplacement>> replacementBatches;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+        });
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.resourceUrl = QUrl(u"file:///overlap-success"_s);
+        TrackPtr pending = resolver.trackForRestore(restore);
+        QTRY_COMPARE(provider.requestCount(), 1);
+
+        Q_EMIT provider.tracksAvailable();
+        QTRY_COMPARE(provider.requestCount(), 2);
+
+        auto initialResult = std::make_shared<TestTrack>(u"initial"_s, &resolver.notifier());
+        auto recheckResult = std::make_shared<TestTrack>(u"recheck"_s, &resolver.notifier());
+        provider.completeRequest(0, initialResult);
+        QTRY_COMPARE(replacementBatches.size(), 1);
+        QCOMPARE(replacementBatches.constFirst().constFirst().newTrack, initialResult);
+
+        provider.completeRequest(1, recheckResult);
+        QCoreApplication::processEvents();
+        QCOMPARE(replacementBatches.size(), 1);
+        QCOMPARE(resolver.pendingKeyCount(), 0);
+    }
+
+    void testProviderRecheckRetriesInitialFailure()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<QList<TrackReplacement>> replacementBatches;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+        });
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.resourceUrl = QUrl(u"file:///retry-after-failure"_s);
+        TrackPtr pending = resolver.trackForRestore(restore);
+        QTRY_COMPARE(provider.requestCount(), 1);
+        provider.completeRequest(0, std::unexpected(ResolveError::NotFound));
+        QTRY_COMPARE(provider.requestCount(), 2);
+        provider.completeRequest(1, std::unexpected(ResolveError::NotFound));
+        QTRY_VERIFY(!pending->unavailableReason().isEmpty());
+
+        Q_EMIT provider.tracksAvailable();
+        QTRY_COMPARE(provider.requestCount(), 3);
+        auto recheckResult = std::make_shared<TestTrack>(u"retry"_s, &resolver.notifier());
+        provider.completeRequest(2, recheckResult);
+        QTRY_COMPARE(replacementBatches.size(), 1);
+        QCOMPARE(replacementBatches.constFirst().size(), 1);
+        QCOMPARE(replacementBatches.constFirst().constFirst().oldTrack, pending);
+        QCOMPARE(replacementBatches.constFirst().constFirst().newTrack, recheckResult);
+        QCOMPARE(resolver.pendingKeyCount(), 0);
+    }
+
+    void testProviderSuccessDiscardsQueuedInitialFailure()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<QList<TrackReplacement>> replacementBatches;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+        });
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.resourceUrl = QUrl(u"file:///stale-initial-failure"_s);
+        TrackPtr pending = resolver.trackForRestore(restore);
+        QTRY_COMPARE(provider.requestCount(), 1);
+        Q_EMIT provider.tracksAvailable();
+        QTRY_COMPARE(provider.requestCount(), 2);
+
+        provider.completeRequest(0, std::unexpected(ResolveError::NotFound));
+        QTRY_COMPARE(provider.requestCount(), 3);
+        provider.completeRequest(2, std::unexpected(ResolveError::NotFound));
+
+        auto recheckResult = std::make_shared<TestTrack>(u"recheck wins"_s, &resolver.notifier());
+        provider.completeRequest(1, recheckResult);
+        QCOMPARE(replacementBatches.size(), 1);
+        QCOMPARE(replacementBatches.constFirst().constFirst().newTrack, recheckResult);
+
+        QCoreApplication::processEvents();
+        QCOMPARE(replacementBatches.size(), 1);
+        QVERIFY(pending->unavailableReason().isEmpty());
+        QCOMPARE(resolver.pendingKeyCount(), 0);
+    }
+
+    void testProviderRecheckBatchesIndependentRecords()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<QList<TrackReplacement>> replacementBatches;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacementBatches](const QList<TrackReplacement> &batch) {
+            replacementBatches.append(batch);
+        });
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.title = u"first-recheck-key"_s;
+        restore.resourceUrl = QUrl(u"file:///recheck-first"_s);
+        TrackPtr firstPending = resolver.trackForRestore(restore);
+        restore.title = u"second-recheck-key"_s;
+        restore.resourceUrl = QUrl(u"file:///recheck-second"_s);
+        TrackPtr secondPending = resolver.trackForRestore(restore);
+        QTRY_COMPARE(provider.requestCount(), 2);
+
+        Q_EMIT provider.tracksAvailable();
+        QTRY_COMPARE(provider.requestCount(), 3);
+        auto firstResolved = std::make_shared<TestTrack>(u"first recheck"_s, &resolver.notifier());
+        auto secondResolved = std::make_shared<TestTrack>(u"second recheck"_s, &resolver.notifier());
+        TrackMatchCriteria firstPrimary;
+        firstPrimary.title = u"first-recheck-key"_s;
+        TrackMatchCriteria secondPrimary;
+        secondPrimary.title = u"second-recheck-key"_s;
+        const bool firstRecordRecheckedFirst = provider.requestKey(2) == TrackLookupKey{firstPrimary};
+        QVERIFY(firstRecordRecheckedFirst || provider.requestKey(2) == TrackLookupKey{secondPrimary});
+        provider.completeRequest(2, firstRecordRecheckedFirst ? firstResolved : secondResolved);
+        QTRY_COMPARE(provider.requestCount(), 4);
+        QCOMPARE(replacementBatches.size(), 0);
+
+        provider.completeRequest(3, firstRecordRecheckedFirst ? secondResolved : firstResolved);
+        QTRY_COMPARE(replacementBatches.size(), 1);
+        QCOMPARE(replacementBatches.constFirst().size(), 2);
+        bool firstReplaced = false;
+        bool secondReplaced = false;
+        for (const auto &replacement : replacementBatches.constFirst()) {
+            if (replacement.oldTrack == firstPending) {
+                QCOMPARE(replacement.newTrack, firstResolved);
+                firstReplaced = true;
+            } else if (replacement.oldTrack == secondPending) {
+                QCOMPARE(replacement.newTrack, secondResolved);
+                secondReplaced = true;
+            }
+        }
+        QVERIFY(firstReplaced);
+        QVERIFY(secondReplaced);
+
+        provider.completeRequest(0, std::make_shared<TestTrack>(u"stale initial first"_s, &resolver.notifier()));
+        provider.completeRequest(1, std::make_shared<TestTrack>(u"stale initial second"_s, &resolver.notifier()));
+        QCoreApplication::processEvents();
+        QCOMPARE(replacementBatches.size(), 1);
+    }
+
+    void testPrunedLookupCannotReplaceSameKeyRecreation()
+    {
+        TrackResolver resolver;
+        ControllableTrackProvider provider(&resolver.notifier(), &resolver);
+        resolver.registerProvider(&provider);
+
+        QList<TrackReplacement> replacements;
+        connect(&resolver.notifier(), &TrackNotifier::tracksReplaced, this, [&replacements](const QList<TrackReplacement> &batch) {
+            replacements.append(batch);
+        });
+
+        TrackRestoreData restore;
+        restore.entryType = ElisaUtils::Track;
+        restore.resourceUrl = QUrl(u"file:///recreated-fallback"_s);
+
+        TrackPtr oldPending = resolver.trackForRestore(restore);
+        QVERIFY(oldPending != nullptr);
+        QTRY_COMPARE(provider.requestCount(), 1);
+        oldPending.reset();
+        resolver.prunePending();
+        QCOMPARE(resolver.pendingKeyCount(), 0);
+
+        TrackPtr recreatedPending = resolver.trackForRestore(restore);
+        QVERIFY(recreatedPending != nullptr);
+        QTRY_COMPARE(provider.requestCount(), 2);
+        QCOMPARE(resolver.pendingKeyCount(), 1);
+
+        auto staleResult = std::make_shared<TestTrack>(u"stale"_s, &resolver.notifier());
+        provider.completeRequest(0, staleResult);
+        QCOMPARE(replacements.size(), 0);
+        QCOMPARE(resolver.pendingKeyCount(), 1);
+
+        auto currentResult = std::make_shared<TestTrack>(u"current"_s, &resolver.notifier());
+        provider.completeRequest(1, currentResult);
+        QTRY_COMPARE(replacements.size(), 1);
+        QCOMPARE(replacements.constFirst().oldTrack, recreatedPending);
+        QCOMPARE(replacements.constFirst().newTrack, currentResult);
+        QCOMPARE(resolver.pendingKeyCount(), 0);
     }
 
     void testRadioProviderIcyOverlayAdoptionAndModifiedUrlRestore()

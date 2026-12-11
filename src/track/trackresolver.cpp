@@ -74,13 +74,6 @@ DataTypes::TrackDataType fallbackMetadataFromRestore(const TrackRestoreData &dat
     return fallback;
 }
 
-bool hasAnyLiveTrack(const QList<std::weak_ptr<UnresolvedTrack>> &list)
-{
-    return std::ranges::any_of(list, [](const std::weak_ptr<UnresolvedTrack> &weakTrack) {
-        return !weakTrack.expired();
-    });
-}
-
 void appendUniqueCandidates(QList<TrackLookupKey> &target, const QList<TrackLookupKey> &incoming)
 {
     for (const auto &candidate : incoming) {
@@ -261,17 +254,9 @@ void TrackResolver::registerProvider(TrackProvider *provider)
 
 void TrackResolver::prunePending()
 {
-    for (auto it = mPendingByKey.begin(); it != mPendingByKey.end();) {
-        auto &waiting = it.value().waiting;
-        waiting.removeIf([](const std::weak_ptr<UnresolvedTrack> &weakTrack) {
-            return weakTrack.expired();
-        });
-        if (waiting.isEmpty()) {
-            it = mPendingByKey.erase(it);
-        } else {
-            ++it;
-        }
-    }
+    mPending.removeIf([](const PendingRecord &pending) {
+        return pending->unresolved.expired();
+    });
 }
 
 TrackPtr TrackResolver::activeTrack() const
@@ -281,140 +266,174 @@ TrackPtr TrackResolver::activeTrack() const
 
 int TrackResolver::pendingKeyCount() const
 {
-    return mPendingByKey.size();
+    QList<TrackLookupKey> primaryKeys;
+    for (const auto &pending : mPending) {
+        if (!pending->candidates.isEmpty() && !primaryKeys.contains(pending->candidates.constFirst())) {
+            primaryKeys.append(pending->candidates.constFirst());
+        }
+    }
+    return primaryKeys.size();
 }
 
 void TrackResolver::enqueuePending(QList<TrackLookupKey> candidates, const std::shared_ptr<UnresolvedTrack> &unresolved)
 {
-    if (candidates.isEmpty()) {
+    QList<TrackLookupKey> uniqueCandidates;
+    appendUniqueCandidates(uniqueCandidates, candidates);
+    if (uniqueCandidates.isEmpty()) {
         return;
     }
-    const TrackLookupKey primaryKey = candidates.first();
-    auto &entry = mPendingByKey[primaryKey];
-    appendUniqueCandidates(entry.candidates, candidates);
-    entry.waiting.removeIf([](const std::weak_ptr<UnresolvedTrack> &weakTrack) {
-        return weakTrack.expired();
-    });
-    entry.waiting.append(unresolved);
-    startResolvePending(primaryKey);
+    auto pending = std::make_shared<PendingEntry>(PendingEntry{.candidates = std::move(uniqueCandidates), .unresolved = unresolved});
+    mPending.append(pending);
+    startResolvePending(pending);
 }
 
-void TrackResolver::startResolvePending(const TrackLookupKey &primaryKey)
+void TrackResolver::startResolvePending(const std::weak_ptr<PendingEntry> &pending)
 {
-    const auto it = mPendingByKey.find(primaryKey);
-    if (it == mPendingByKey.end() || it->inFlight || it->candidates.isEmpty()) {
+    const auto record = pending.lock();
+    if (!record || !mPending.contains(record) || record->candidates.isEmpty()) {
         return;
     }
-    it->inFlight = true;
     QMetaObject::invokeMethod(
         this,
-        [this, primaryKey]() {
-            const auto it = mPendingByKey.find(primaryKey);
-            if (it == mPendingByKey.end() || it->candidates.isEmpty()) {
+        [this, pending]() {
+            const auto record = pending.lock();
+            if (!record || !mPending.contains(record) || record->candidates.isEmpty()) {
                 return;
             }
-            resolvePendingAsync(primaryKey, it->candidates);
+            resolveInitialPendingAsync(pending, mProviders);
         },
         Qt::QueuedConnection);
 }
 
-QCoro::Task<void> TrackResolver::resolvePendingAsync(TrackLookupKey primaryKey, QList<TrackLookupKey> candidates)
+QCoro::Task<void> TrackResolver::resolveInitialPendingAsync(std::weak_ptr<PendingEntry> pending, QList<QPointer<TrackProvider>> providers)
 {
     QPointer self(this);
-    const auto providers = mProviders;
-    TrackPtr resolved;
+    auto resolved = co_await resolvePendingAsync(pending, std::move(providers));
+    if (!self) {
+        co_return;
+    }
+    self->queueReadyResult(std::move(pending), std::move(resolved));
+}
+
+QCoro::Task<TrackPtr> TrackResolver::resolvePendingAsync(std::weak_ptr<PendingEntry> pending, QList<QPointer<TrackProvider>> providers)
+{
+    QPointer self(this);
+    auto record = pending.lock();
+    if (!record || !self->mPending.contains(record)) {
+        co_return {};
+    }
+    if (record->unresolved.expired()) {
+        self->mPending.removeOne(record);
+        co_return {};
+    }
+    const auto candidates = record->candidates;
+    record.reset();
 
     for (const auto &candidate : candidates) {
         for (const auto &provider : providers) {
+            if (!self) {
+                co_return {};
+            }
             if (!provider) {
                 continue;
             }
             auto result = co_await provider->lookupTrack(candidate);
             if (!self) {
-                co_return;
+                co_return {};
+            }
+            if (!provider) {
+                continue;
+            }
+            record = pending.lock();
+            if (!record || !self->mPending.contains(record)) {
+                co_return {};
+            }
+            if (record->unresolved.expired()) {
+                self->mPending.removeOne(record);
+                co_return {};
             }
             if (result.has_value() && *result) {
-                resolved = std::move(*result);
-                break;
+                co_return std::move(*result);
             }
         }
-        if (resolved) {
-            break;
-        }
     }
 
-    if (resolved) {
-        const auto entry = self->mPendingByKey.take(primaryKey);
-        if (hasAnyLiveTrack(entry.waiting)) {
-            self->mNotifier.runBatched([&]() {
-                self->replaceWaitingTracks(entry.waiting, resolved);
-            });
-        }
-        co_return;
+    co_return {};
+}
+
+void TrackResolver::queueReadyResult(std::weak_ptr<PendingEntry> pending, TrackPtr resolved)
+{
+    mReadyResults.append({std::move(pending), std::move(resolved)});
+    if (mReadyResults.size() != 1) {
+        return;
     }
 
-    const auto it = self->mPendingByKey.find(primaryKey);
-    if (it == self->mPendingByKey.end()) {
-        co_return;
-    }
-    it->inFlight = false;
+    QMetaObject::invokeMethod(
+        this,
+        [this]() {
+            drainReadyResults();
+        },
+        Qt::QueuedConnection);
+}
 
-    it->waiting.removeIf([](const std::weak_ptr<UnresolvedTrack> &weakTrack) {
-        return weakTrack.expired();
-    });
-    if (it->waiting.isEmpty()) {
-        self->mPendingByKey.erase(it);
-        co_return;
+void TrackResolver::drainReadyResults()
+{
+    const auto results = std::exchange(mReadyResults, {});
+    if (results.isEmpty()) {
+        return;
     }
 
-    const auto stillWaiting = it->waiting;
-    self->mNotifier.runBatched([&]() {
-        for (const auto &weakTrack : stillWaiting) {
-            if (auto unresolved = weakTrack.lock()) {
-                unresolved->setAvailable(false, i18nc("@info:status", "Track not found"));
-            }
+    mNotifier.runBatched([&]() {
+        for (const auto &result : results) {
+            applyReadyResult(result);
         }
     });
+}
+
+void TrackResolver::applyReadyResult(const ReadyResult &result)
+{
+    const auto pending = result.pending.lock();
+    if (!pending || !mPending.contains(pending)) {
+        return;
+    }
+
+    auto unresolved = pending->unresolved.lock();
+    if (!unresolved) {
+        mPending.removeOne(pending);
+        return;
+    }
+
+    if (result.resolved) {
+        replacePendingTrack(pending, result.resolved);
+    } else {
+        unresolved->setAvailable(false, i18nc("@info:status", "Track not found"));
+    }
 }
 
 QCoro::Task<void> TrackResolver::recheckPendingWithProvider(QPointer<TrackProvider> provider)
 {
     prunePending();
-    if (mPendingByKey.isEmpty() || !provider) {
+    if (mPending.isEmpty() || !provider) {
         co_return;
     }
 
     QPointer<TrackResolver> self(this);
-    const auto keys = mPendingByKey.keys();
+    QList<std::weak_ptr<PendingEntry>> pendingRecords;
+    for (const auto &pending : std::as_const(mPending)) {
+        pendingRecords.append(pending);
+    }
 
-    QList<std::pair<TrackLookupKey, TrackPtr>> resolvedBatch;
-    for (const auto &primaryKey : keys) {
+    QList<ReadyResult> resolvedBatch;
+    for (const auto &pending : pendingRecords) {
         if (!self || !provider) {
             co_return;
         }
-        const auto it = self->mPendingByKey.constFind(primaryKey);
-        if (it == self->mPendingByKey.cend()) {
-            continue;
+        auto resolved = co_await self->resolvePendingAsync(pending, {provider});
+        if (!self || !provider) {
+            co_return;
         }
-        const auto candidates = it->candidates;
-
-        TrackPtr resolved;
-        for (const auto &candidate : candidates) {
-            if (!self || !provider) {
-                co_return;
-            }
-            auto result = co_await provider->lookupTrack(candidate);
-            if (!self || !provider) {
-                co_return;
-            }
-            if (result.has_value() && *result) {
-                resolved = std::move(*result);
-                break;
-            }
-        }
-
         if (resolved) {
-            resolvedBatch.append({primaryKey, std::move(resolved)});
+            resolvedBatch.append({pending, std::move(resolved)});
         }
     }
 
@@ -423,26 +442,25 @@ QCoro::Task<void> TrackResolver::recheckPendingWithProvider(QPointer<TrackProvid
     }
 
     self->mNotifier.runBatched([&]() {
-        for (const auto &[primaryKey, resolved] : resolvedBatch) {
-            const auto entry = self->mPendingByKey.take(primaryKey);
-            if (hasAnyLiveTrack(entry.waiting)) {
-                self->replaceWaitingTracks(entry.waiting, resolved);
-            }
+        for (const auto &result : resolvedBatch) {
+            self->applyReadyResult(result);
         }
     });
 }
 
-void TrackResolver::replaceWaitingTracks(const QList<std::weak_ptr<UnresolvedTrack>> &waiting, const TrackPtr &resolved)
+void TrackResolver::replacePendingTrack(const PendingRecord &pending, const TrackPtr &resolved)
 {
-    for (const auto &weakUnresolved : waiting) {
-        auto unresolved = weakUnresolved.lock();
-        if (!unresolved) {
-            continue;
-        }
-
-        unresolved->replayBufferedCalls(*resolved);
-        mNotifier.notifyReplaced(std::move(unresolved), resolved);
+    if (!mPending.removeOne(pending)) {
+        return;
     }
+
+    auto unresolved = pending->unresolved.lock();
+    if (!unresolved) {
+        return;
+    }
+
+    unresolved->replayBufferedCalls(*resolved);
+    mNotifier.notifyReplaced(std::move(unresolved), resolved);
 }
 
 void TrackResolver::onTracksReplaced(const QList<TrackReplacement> &replacements)

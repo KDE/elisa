@@ -70,6 +70,8 @@ private Q_SLOTS:
 
     void restoreMultipleIdenticalTracks();
 
+    void testBatchedTrackReplacementNotifications();
+
     void restoreTrackWithoutAlbum();
 
     void restoreLocalTrack();

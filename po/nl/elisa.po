@@ -6,16 +6,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-11 01:04+0000\n"
-"PO-Revision-Date: 2026-11-24 23:24+0100\n"
-"Last-Translator: freek <freekdekruijf@kde.nl>\n"
+"POT-Creation-Date: 2026-12-12 01:02+0000\n"
+"PO-Revision-Date: 2026-12-11 14:05+0100\n"
+"Last-Translator: Freek de Kruijf <freekdekruijf@kde.nl>\n"
 "Language-Team: \n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Lokalize 26.04.1\n"
+"X-Generator: Lokalize 26.08.3\n"
 
 #, kde-format
 msgctxt "NAME OF TRANSLATORS"
@@ -208,139 +208,139 @@ msgctxt "@label this is a key => value map"
 msgid "%1: %2\n"
 msgstr "%1: %2\n"
 
-#: models/trackmetadatamodel.cpp:101
+#: models/trackmetadatamodel.cpp:96
 #, kde-format
 msgctxt "bit/second"
 msgid "bit/s"
 msgstr "bits/s"
 
-#: models/trackmetadatamodel.cpp:507
+#: models/trackmetadatamodel.cpp:512
 #, kde-format
 msgctxt "@label:textbox Track title for track metadata view"
 msgid "Title"
 msgstr "Titel"
 
-#: models/trackmetadatamodel.cpp:510
+#: models/trackmetadatamodel.cpp:515
 #, kde-format
 msgctxt "@label:textbox Duration label for track metadata view"
 msgid "Duration"
 msgstr "Duur"
 
-#: models/trackmetadatamodel.cpp:513
+#: models/trackmetadatamodel.cpp:518
 #, kde-format
 msgctxt "@label:textbox Track artist for track metadata view"
 msgid "Artist"
 msgstr "Artiest"
 
-#: models/trackmetadatamodel.cpp:516
+#: models/trackmetadatamodel.cpp:521
 #, kde-format
 msgctxt "@label:textbox Album name for track metadata view"
 msgid "Album"
 msgstr "Album"
 
-#: models/trackmetadatamodel.cpp:519
+#: models/trackmetadatamodel.cpp:524
 #, kde-format
 msgctxt "@label:textbox Album artist for track metadata view"
 msgid "Album artist"
 msgstr "Albumartiest"
 
-#: models/trackmetadatamodel.cpp:522
+#: models/trackmetadatamodel.cpp:527
 #, kde-format
 msgctxt "@label:textbox Track number for track metadata view"
 msgid "Track number"
 msgstr "Tracknummer"
 
-#: models/trackmetadatamodel.cpp:525
+#: models/trackmetadatamodel.cpp:530
 #, kde-format
 msgctxt "@label:textbox Disc number for track metadata view"
 msgid "Disc number"
 msgstr "Schijfnummer"
 
-#: models/trackmetadatamodel.cpp:528
+#: models/trackmetadatamodel.cpp:533
 #, kde-format
 msgctxt "@label:textbox Rating label for information panel"
 msgid "Rating"
 msgstr "Waardering"
 
-#: models/trackmetadatamodel.cpp:531
+#: models/trackmetadatamodel.cpp:536
 #, kde-format
 msgctxt "@label:textbox Genre label for track metadata view"
 msgid "Genre"
 msgstr "Genre"
 
-#: models/trackmetadatamodel.cpp:534
+#: models/trackmetadatamodel.cpp:539
 #, kde-format
 msgctxt "@label:textbox Lyricist label for track metadata view"
 msgid "Lyricist"
 msgstr "Maker liedtekst"
 
-#: models/trackmetadatamodel.cpp:537
+#: models/trackmetadatamodel.cpp:542
 #, kde-format
 msgctxt "@label:textbox Composer name for track metadata view"
 msgid "Composer"
 msgstr "Componist"
 
-#: models/trackmetadatamodel.cpp:540
+#: models/trackmetadatamodel.cpp:545
 #, kde-format
 msgctxt "@label:textbox Comment label for track metadata view"
 msgid "Comment"
 msgstr "Toelichting"
 
-#: models/trackmetadatamodel.cpp:543
+#: models/trackmetadatamodel.cpp:548
 #, kde-format
 msgctxt "@label:textbox Year label for track metadata view"
 msgid "Year"
 msgstr "Jaar"
 
-#: models/trackmetadatamodel.cpp:546
+#: models/trackmetadatamodel.cpp:551
 #, kde-format
 msgctxt "@label:textbox Channels label for track metadata view"
 msgid "Channels"
 msgstr "Kanalen"
 
-#: models/trackmetadatamodel.cpp:549
+#: models/trackmetadatamodel.cpp:554
 #, kde-format
 msgctxt "@label:textbox Bit rate label for track metadata view"
 msgid "Bit rate"
 msgstr "Bitsnelheid"
 
-#: models/trackmetadatamodel.cpp:552
+#: models/trackmetadatamodel.cpp:557
 #, kde-format
 msgctxt "@label:textbox Sample Rate label for track metadata view"
 msgid "Sample rate"
 msgstr "Samplesnelheid"
 
-#: models/trackmetadatamodel.cpp:555
+#: models/trackmetadatamodel.cpp:560
 #, kde-format
 msgctxt "@label:textbox Last play date label for track metadata view"
 msgid "Last played"
 msgstr "Laatst afgespeeld"
 
-#: models/trackmetadatamodel.cpp:558
+#: models/trackmetadatamodel.cpp:563
 #, kde-format
 msgctxt "@label:textbox First play date label for track metadata view"
 msgid "First played"
 msgstr "Als eerste afgespeeld"
 
-#: models/trackmetadatamodel.cpp:561
+#: models/trackmetadatamodel.cpp:566
 #, kde-format
 msgctxt "@label:textbox Play counter label for track metadata view"
 msgid "Play count"
 msgstr "Aantal maal afgespeeld"
 
-#: models/trackmetadatamodel.cpp:564
+#: models/trackmetadatamodel.cpp:569
 #, kde-format
 msgctxt "@label:textbox Lyrics label for track metadata view"
 msgid "Lyrics"
 msgstr "Liedtekst"
 
-#: models/trackmetadatamodel.cpp:567
+#: models/trackmetadatamodel.cpp:572
 #, kde-format
 msgctxt "@label:textbox Radio HTTP address for radio metadata view"
 msgid "Stream HTTP address"
 msgstr "HTTP-adres van stream"
 
-#: models/trackmetadatamodel.cpp:570
+#: models/trackmetadatamodel.cpp:575
 #, kde-format
 msgctxt "@label:textbox Image address for radio metadata view"
 msgid "Image address"
@@ -590,16 +590,12 @@ msgid "Undo"
 msgstr "Ongedaan maken"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
 msgstr ""
-"Laden van enige tracks is mislukt. Verzeker u ervan dat ze niet zijn "
-"verwijderd of hernoemd."
+"“%1” kon niet worden afgespeeld; controleer of het bestand niet is "
+"verwijderd of hernoemd"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format

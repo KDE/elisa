@@ -9,8 +9,6 @@
 #include "elisaLib_export.h"
 #include "track.h"
 
-class DatabaseTrackProvider;
-
 class ELISALIB_EXPORT DatabaseTrack : public Track
 {
 public:
@@ -22,9 +20,5 @@ public:
     [[nodiscard]] TrackRestoreData toRestoreData() const override;
 
 private:
-    friend class DatabaseTrackProvider;
-
-    [[nodiscard]] qulonglong databaseId() const;
-
     qulonglong mDatabaseId = 0;
 };

@@ -36,8 +36,3 @@ TrackRestoreData DatabaseTrack::toRestoreData() const
     }
     return data;
 }
-
-qulonglong DatabaseTrack::databaseId() const
-{
-    return mDatabaseId;
-}

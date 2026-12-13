@@ -169,9 +169,8 @@ QCoro::Task<ExpansionResult> DatabaseTrackProvider::expandContainer(TrackRestore
 
     switch (container.entryType) {
     case ElisaUtils::Album: {
-        bool ok = false;
-        const qulonglong albumId = container.providerRestoreId.toULongLong(&ok);
-        if (!ok || albumId == 0) {
+        const qulonglong albumId = DatabaseTrackUtils::parsePositiveId(container.providerRestoreId);
+        if (albumId == 0) {
             co_return std::unexpected(ResolveError::NotFound);
         }
         rows = co_await mBridge->expandAlbum(albumId);

@@ -80,8 +80,6 @@ Q_SIGNALS:
 
     void removeTracksInError(const QList<QUrl> &tracks);
 
-    void displayTrackError(const QString &fileName);
-
     void indexerBusyChanged();
 
     void clearDatabase();

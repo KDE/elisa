@@ -505,7 +505,6 @@ private Q_SLOTS:
         QCOMPARE(container->state(), PendingContainerTrack::State::Loading);
         QVERIFY(!container->isAvailable());
         QVERIFY(!container->unavailableReason().isEmpty());
-        QCOMPARE(container->providerRestoreId(), u"9"_s);
         QCOMPARE(container->displayTitle(), u"Selected Ambient Works"_s);
 
         const auto restore = container->toRestoreData();

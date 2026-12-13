@@ -34,11 +34,6 @@ public:
         mEntries.insert(key, track);
     }
 
-    void erase(const Key &key)
-    {
-        mEntries.remove(key);
-    }
-
     void eraseIfMatches(const Key &key, const std::shared_ptr<TrackT> &track)
     {
         if (const auto it = mEntries.constFind(key); it != mEntries.cend() && it->lock() == track) {
@@ -55,17 +50,6 @@ public:
                 ++it;
             } else {
                 it = mEntries.erase(it);
-            }
-        }
-    }
-
-    void prune()
-    {
-        for (auto it = mEntries.begin(); it != mEntries.end();) {
-            if (it->expired()) {
-                it = mEntries.erase(it);
-            } else {
-                ++it;
             }
         }
     }

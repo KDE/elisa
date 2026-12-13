@@ -2378,17 +2378,6 @@ void MediaPlayListTest::testTrackInErrorRetainsMetadataForIdEnqueuedTrack()
     QCOMPARE(mPlayList->data(idx, MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
 }
 
-CrashEnqueuePlayList::CrashEnqueuePlayList(MediaPlayList *list, QObject *parent)
-    : QObject(parent)
-    , mList(list)
-{
-}
-
-void CrashEnqueuePlayList::crashMediaPlayList()
-{
-    mList->data(mList->index(0, 0), MediaPlayList::ResourceRole);
-}
-
 QTEST_GUILESS_MAIN(MediaPlayListTest)
 
 #include "moc_mediaplaylisttest.cpp"

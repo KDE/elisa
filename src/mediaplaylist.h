@@ -10,7 +10,6 @@
 #include "elisaLib_export.h"
 
 #include "datatypes.h"
-#include "elisa.h"
 #include "elisautils.h"
 #include "track/tracknotifier.h"
 
@@ -93,10 +92,6 @@ public:
     };
 
     Q_ENUM(PlayState)
-
-    using ListTrackDataType = DataTypes::ListTrackDataType;
-
-    using TrackDataType = DataTypes::TrackDataType;
 
     explicit MediaPlayList(AbstractTrackResolver &resolver, QObject *parent = nullptr);
 

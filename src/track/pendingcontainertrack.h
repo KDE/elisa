@@ -32,7 +32,6 @@ public:
     [[nodiscard]] TrackRestoreData toRestoreData() const override;
 
     [[nodiscard]] State state() const;
-    [[nodiscard]] const QString &providerRestoreId() const;
 
     void markEmpty();
     void markFailed(const QString &reason);

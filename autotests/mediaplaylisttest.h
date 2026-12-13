@@ -117,19 +117,4 @@ private:
     QSignalSpy *mDataChangedSpy = nullptr;
 };
 
-class CrashEnqueuePlayList : public QObject
-{
-    Q_OBJECT
-
-public:
-    explicit CrashEnqueuePlayList(MediaPlayList *list, QObject *parent = nullptr);
-
-public Q_SLOTS:
-
-    void crashMediaPlayList();
-
-private:
-    MediaPlayList *mList = nullptr;
-};
-
 #endif // MEDIAPLAYLISTTEST_H

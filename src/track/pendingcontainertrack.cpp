@@ -55,11 +55,6 @@ PendingContainerTrack::State PendingContainerTrack::state() const
     return mState;
 }
 
-const QString &PendingContainerTrack::providerRestoreId() const
-{
-    return mProviderRestoreId;
-}
-
 void PendingContainerTrack::markEmpty()
 {
     if (mState == State::Empty) {

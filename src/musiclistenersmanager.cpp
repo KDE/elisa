@@ -212,12 +212,6 @@ void MusicListenersManager::playBackError(const QUrl &sourceInError, Elisa::Erro
 
     if (playerError == Elisa::Error::ResourceError) {
         Q_EMIT removeTracksInError({sourceInError});
-
-        if (sourceInError.isLocalFile()) {
-            Q_EMIT displayTrackError(sourceInError.toLocalFile());
-        } else {
-            Q_EMIT displayTrackError(sourceInError.toString());
-        }
     }
 }
 

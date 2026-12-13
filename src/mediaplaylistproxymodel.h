@@ -10,7 +10,6 @@
 #define MEDIAPLAYLISTPROXYMODEL_H
 
 #include "datatypes.h"
-#include "elisa.h"
 #include "elisaLib_export.h"
 #include "elisautils.h"
 

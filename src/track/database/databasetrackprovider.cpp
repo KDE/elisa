@@ -99,7 +99,7 @@ QCoro::Task<LookupResult> DatabaseTrackProvider::lookupTrack(TrackLookupKey key)
         if (idKey->entryType != ElisaUtils::Track && idKey->entryType != ElisaUtils::Unknown) {
             co_return std::unexpected(ResolveError::NotFound);
         }
-        const qulonglong id = DatabaseTrackUtils::parseNumericRestoreId(idKey->providerRestoreId);
+        const qulonglong id = DatabaseTrackUtils::parsePositiveId(idKey->providerRestoreId);
         if (id == 0) {
             co_return std::unexpected(ResolveError::NotFound);
         }
@@ -234,7 +234,7 @@ int DatabaseTrackProvider::cachedTrackCount() const
 void DatabaseTrackProvider::onTracksAdded(const DataTypes::ListTrackDataType &allTracks)
 {
     if (!mCache.isEmpty()) {
-        auto updateTracks = [&]() {
+        runBatched([&]() {
             for (const auto &trackData : allTracks) {
                 const qulonglong id = trackData.databaseId();
                 if (id == 0) {
@@ -245,13 +245,7 @@ void DatabaseTrackProvider::onTracksAdded(const DataTypes::ListTrackDataType &al
                     existing->setAvailable(true);
                 }
             }
-        };
-
-        if (notifier()) {
-            notifier()->runBatched(updateTracks);
-        } else {
-            updateTracks();
-        }
+        });
     }
 
     if (!allTracks.isEmpty()) {
@@ -267,15 +261,10 @@ void DatabaseTrackProvider::onTrackModified(const DataTypes::TrackDataType &trac
     }
 
     if (auto existing = mCache.find(id)) {
-        auto applyModify = [&]() {
+        runBatched([&]() {
             existing->setMetadata(track);
             existing->setAvailable(true);
-        };
-        if (notifier()) {
-            notifier()->runBatched(applyModify);
-        } else {
-            applyModify();
-        }
+        });
     }
 }
 
@@ -292,17 +281,11 @@ void DatabaseTrackProvider::onCleanedDatabase()
         return;
     }
 
-    auto markAllUnavailable = [&]() {
+    runBatched([&]() {
         mCache.forEachLive([](const std::shared_ptr<DatabaseTrack> &track) {
             track->setAvailable(false, i18nc("@info:status", "Track removed from library"));
         });
-    };
-
-    if (notifier()) {
-        notifier()->runBatched(markAllUnavailable);
-    } else {
-        markAllUnavailable();
-    }
+    });
 }
 
 #include "moc_databasetrackprovider.cpp"

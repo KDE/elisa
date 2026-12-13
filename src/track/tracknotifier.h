@@ -54,6 +54,16 @@ public:
         std::forward<Fn>(fn)();
     }
 
+    template<typename Fn>
+    static void runBatched(TrackNotifier *notifier, Fn &&fn)
+    {
+        if (notifier) {
+            notifier->runBatched(std::forward<Fn>(fn));
+        } else {
+            std::forward<Fn>(fn)();
+        }
+    }
+
 Q_SIGNALS:
     void tracksChanged(const QList<TrackChange> &changes);
     void tracksReplaced(const QList<TrackReplacement> &replacements);

@@ -13,7 +13,6 @@
 #include "track/trackrestoredata.h"
 
 #include <QDebug>
-#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QList>
@@ -509,59 +508,18 @@ void MediaPlayList::enqueueRestoredEntries(const QVariantList &newEntries)
         return;
     }
 
-    QList<TrackRestoreData> restoreData;
     QList<TrackPtr> tracks;
+    tracks.reserve(newEntries.size());
     for (const auto &oneData : newEntries) {
         const auto restore = TrackRestoreData::fromStringList(oneData.toStringList());
         if (!restore.has_value()) {
             continue;
         }
-        auto track = d->mResolver->trackForRestore(*restore);
-        if (!track) {
-            continue;
-        }
-        restoreData.append(*restore);
-        tracks.append(std::move(track));
-    }
-    if (tracks.isEmpty()) {
-        return;
-    }
-
-    const int firstRow = d->mRowStore.size();
-    QList<PlayListRow> rows;
-    rows.reserve(tracks.size());
-    for (const auto &track : tracks) {
-        rows.append(PlayListRow{.track = track});
-    }
-    beginInsertRows({}, firstRow, firstRow + static_cast<int>(rows.size()) - 1);
-    d->mRowStore.insert(firstRow, std::move(rows));
-    for (int offset = 0; offset < restoreData.size(); ++offset) {
-        const auto &restore = restoreData[offset];
-        const auto restoredId = restore.providerRestoreId.toULongLong();
-        if (restore.entryType == ElisaUtils::Radio && restoredId != 0) {
-            Q_EMIT newEntryInList(restoredId, {}, ElisaUtils::Radio);
-        } else if (restore.resourceUrl.isValid()) {
-            if (restore.resourceUrl.isLocalFile()) {
-                const auto localPath = restore.resourceUrl.toLocalFile();
-                if (QFileInfo::exists(localPath) || restore.title.isEmpty()) {
-                    Q_EMIT newEntryInList(0, localPath, ElisaUtils::FileName);
-                } else {
-                    Q_EMIT newTrackByNameInList(restore.title,
-                                                restore.artist,
-                                                restore.album,
-                                                restore.trackNumber.value_or(-1),
-                                                restore.discNumber.value_or(-1));
-                }
-            } else {
-                Q_EMIT newUrlInList(restore.resourceUrl, restore.entryType);
-            }
-        } else {
-            Q_EMIT newTrackByNameInList(restore.title, restore.artist, restore.album, restore.trackNumber.value_or(-1), restore.discNumber.value_or(-1));
+        if (auto track = d->mResolver->trackForRestore(*restore)) {
+            tracks.append(std::move(track));
         }
     }
-    endInsertRows();
-
-    startPendingExpansions(firstRow, static_cast<int>(tracks.size()));
+    enqueueTracks(tracks);
 }
 
 void MediaPlayList::enqueueOneEntry(const DataTypes::EntryData &entryData, int insertAt)
@@ -576,47 +534,17 @@ void MediaPlayList::enqueueMultipleEntries(const DataTypes::EntryDataList &entri
         return;
     }
 
-    QList<DataTypes::EntryData> validEntries;
     QList<TrackPtr> tracks;
-    validEntries.reserve(entriesData.size());
     tracks.reserve(entriesData.size());
     for (const auto &entryData : entriesData) {
         if (!entryData.isValid()) {
             continue;
         }
-        auto track = d->mResolver->trackForEntry(entryData);
-        if (!track) {
-            continue;
-        }
-        validEntries.append(entryData);
-        tracks.append(std::move(track));
-    }
-    if (validEntries.isEmpty()) {
-        return;
-    }
-
-    const int firstRow = insertAt < 0 || insertAt > d->mRowStore.size() ? d->mRowStore.size() : insertAt;
-    QList<PlayListRow> rows;
-    rows.reserve(tracks.size());
-    for (const auto &track : tracks) {
-        rows.append(PlayListRow{.track = track});
-    }
-    beginInsertRows({}, firstRow, firstRow + static_cast<int>(rows.size()) - 1);
-    d->mRowStore.insert(firstRow, std::move(rows));
-    for (const auto &entryData : std::as_const(validEntries)) {
-        qCDebug(orgKdeElisaPlayList()) << "MediaPlayList::enqueueMultipleEntries" << entryData.musicData;
-        const auto trackUrl = entryData.url.isValid() ? entryData.url : entryData.musicData[DataTypes::ResourceRole].toUrl();
-        if (trackUrl.isValid()) {
-            qCDebug(orgKdeElisaPlayList()) << "MediaPlayList::enqueueMultipleEntries" << "new url" << trackUrl << entryData.musicData.hasElementType()
-                                           << entryData.musicData.elementType();
-            Q_EMIT newUrlInList(trackUrl, entryData.musicData.hasElementType() ? entryData.musicData.elementType() : ElisaUtils::FileName);
-        } else {
-            Q_EMIT newEntryInList(entryData.musicData.databaseId(), entryData.title, entryData.musicData.elementType());
+        if (auto track = d->mResolver->trackForEntry(entryData)) {
+            tracks.append(std::move(track));
         }
     }
-    endInsertRows();
-
-    startPendingExpansions(firstRow, static_cast<int>(tracks.size()));
+    enqueueTracks(tracks, insertAt);
 }
 
 void MediaPlayList::clearPlayList()

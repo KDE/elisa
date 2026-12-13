@@ -36,18 +36,7 @@ struct Overloaded : Ts... {
 QString providerRestoreIdForKey(const TrackLookupKey &key)
 {
     const auto *idKey = std::get_if<TrackProviderIdKey>(&key);
-    if (!idKey) {
-        return {};
-    }
-    return std::visit(Overloaded{
-                          [](qulonglong value) -> QString {
-                              return value != 0 ? QString::number(value) : QString{};
-                          },
-                          [](const QString &value) -> QString {
-                              return value;
-                          },
-                      },
-                      idKey->providerRestoreId);
+    return idKey ? idKey->providerRestoreId : QString{};
 }
 
 DataTypes::TrackDataType fallbackMetadataFromRestore(const TrackRestoreData &data)
@@ -81,6 +70,31 @@ void appendUniqueCandidates(QList<TrackLookupKey> &target, const QList<TrackLook
             target.append(candidate);
         }
     }
+}
+
+template<typename DecideFn>
+TrackPtr resolveProvidersSync(const QList<QPointer<TrackProvider>> &providers, QList<TrackLookupKey> &deferredCandidates, DecideFn &&decideFn)
+{
+    for (const auto &provider : providers) {
+        if (!provider) {
+            continue;
+        }
+        TrackPtr immediate;
+        std::visit(Overloaded{
+                       [](NotHandled) { },
+                       [&immediate](TrackPtr resolved) {
+                           immediate = std::move(resolved);
+                       },
+                       [&deferredCandidates](const DeferredLookup &deferred) {
+                           appendUniqueCandidates(deferredCandidates, deferred.candidates);
+                       },
+                   },
+                   decideFn(*provider));
+        if (immediate) {
+            return immediate;
+        }
+    }
+    return nullptr;
 }
 } // namespace
 
@@ -122,24 +136,10 @@ TrackPtr TrackResolver::trackForEntry(const DataTypes::EntryData &entry)
     }
 
     QList<TrackLookupKey> deferredCandidates;
-    for (const auto &provider : std::as_const(mProviders)) {
-        if (!provider) {
-            continue;
-        }
-        TrackPtr immediate;
-        std::visit(Overloaded{
-                       [](NotHandled) { },
-                       [&immediate](TrackPtr resolved) {
-                           immediate = std::move(resolved);
-                       },
-                       [&deferredCandidates](const DeferredLookup &deferred) {
-                           appendUniqueCandidates(deferredCandidates, deferred.candidates);
-                       },
-                   },
-                   provider->resolveEntry(entry));
-        if (immediate) {
-            return immediate;
-        }
+    if (auto immediate = resolveProvidersSync(mProviders, deferredCandidates, [&entry](TrackProvider &provider) {
+            return provider.resolveEntry(entry);
+        })) {
+        return immediate;
     }
 
     const QUrl url = entry.url.isValid() ? entry.url : entry.musicData[DataTypes::ResourceRole].toUrl();
@@ -165,24 +165,10 @@ TrackPtr TrackResolver::trackForRestore(const TrackRestoreData &data)
     }
 
     QList<TrackLookupKey> deferredCandidates;
-    for (const auto &provider : std::as_const(mProviders)) {
-        if (!provider) {
-            continue;
-        }
-        TrackPtr immediate;
-        std::visit(Overloaded{
-                       [](NotHandled) { },
-                       [&immediate](TrackPtr resolved) {
-                           immediate = std::move(resolved);
-                       },
-                       [&deferredCandidates](const DeferredLookup &deferred) {
-                           appendUniqueCandidates(deferredCandidates, deferred.candidates);
-                       },
-                   },
-                   provider->resolveRestore(data));
-        if (immediate) {
-            return immediate;
-        }
+    if (auto immediate = resolveProvidersSync(mProviders, deferredCandidates, [&data](TrackProvider &provider) {
+            return provider.resolveRestore(data);
+        })) {
+        return immediate;
     }
 
     auto unresolved = std::make_shared<UnresolvedTrack>(fallbackMetadataFromRestore(data), data.entryType, data.providerRestoreId, &mNotifier);
@@ -284,23 +270,15 @@ void TrackResolver::enqueuePending(QList<TrackLookupKey> candidates, const std::
     }
     auto pending = std::make_shared<PendingEntry>(PendingEntry{.candidates = std::move(uniqueCandidates), .unresolved = unresolved});
     mPending.append(pending);
-    startResolvePending(pending);
-}
 
-void TrackResolver::startResolvePending(const std::weak_ptr<PendingEntry> &pending)
-{
-    const auto record = pending.lock();
-    if (!record || !mPending.contains(record) || record->candidates.isEmpty()) {
-        return;
-    }
     QMetaObject::invokeMethod(
         this,
-        [this, pending]() {
-            const auto record = pending.lock();
+        [this, weakPending = std::weak_ptr<PendingEntry>(pending)]() {
+            const auto record = weakPending.lock();
             if (!record || !mPending.contains(record) || record->candidates.isEmpty()) {
                 return;
             }
-            resolveInitialPendingAsync(pending, mProviders);
+            resolveInitialPendingAsync(weakPending, mProviders);
         },
         Qt::QueuedConnection);
 }

@@ -10,6 +10,7 @@
 #include "elisaLib_export.h"
 #include "elisautils.h"
 #include "track.h"
+#include "tracknotifier.h"
 #include "trackrestoredata.h"
 
 #include <QCoroTask>
@@ -21,9 +22,8 @@
 
 #include <expected>
 #include <optional>
+#include <utility>
 #include <variant>
-
-class TrackNotifier;
 
 enum class ResolveError {
     NotFound,
@@ -47,16 +47,12 @@ struct ELISALIB_EXPORT TrackMatchCriteria {
     [[nodiscard]] bool isEmpty() const;
 };
 
-ELISALIB_EXPORT size_t qHash(const TrackMatchCriteria &criteria, size_t seed = 0);
-
 struct ELISALIB_EXPORT TrackProviderIdKey {
     ElisaUtils::PlayListEntryType entryType = ElisaUtils::Unknown;
-    std::variant<qulonglong, QString> providerRestoreId;
+    QString providerRestoreId;
 
     bool operator==(const TrackProviderIdKey &) const = default;
 };
-
-ELISALIB_EXPORT size_t qHash(const TrackProviderIdKey &key, size_t seed = 0);
 
 struct ELISALIB_EXPORT TrackUrlKey {
     QUrl url;
@@ -64,11 +60,7 @@ struct ELISALIB_EXPORT TrackUrlKey {
     bool operator==(const TrackUrlKey &) const = default;
 };
 
-ELISALIB_EXPORT size_t qHash(const TrackUrlKey &key, size_t seed = 0);
-
 using TrackLookupKey = std::variant<TrackProviderIdKey, TrackUrlKey, TrackMatchCriteria>;
-
-ELISALIB_EXPORT size_t qHash(const TrackLookupKey &key, size_t seed = 0);
 
 struct NotHandled { };
 
@@ -100,6 +92,12 @@ Q_SIGNALS:
 
 protected:
     [[nodiscard]] TrackNotifier *notifier() const;
+
+    template<typename Fn>
+    void runBatched(Fn &&fn) const
+    {
+        TrackNotifier::runBatched(mNotifier.data(), std::forward<Fn>(fn));
+    }
 
 private:
     QPointer<TrackNotifier> mNotifier;

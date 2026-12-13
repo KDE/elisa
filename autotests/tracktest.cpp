@@ -545,25 +545,6 @@ private Q_SLOTS:
         QVERIFY(emptyCriteria.isEmpty());
         emptyCriteria.title = u"Track 1"_s;
         QVERIFY(!emptyCriteria.isEmpty());
-
-        QHash<TrackLookupKey, int> map;
-        const TrackLookupKey idKeyNumeric = TrackProviderIdKey{ElisaUtils::Track, qulonglong{10}};
-        const TrackLookupKey idKeyRadio = TrackProviderIdKey{ElisaUtils::Radio, qulonglong{10}};
-        const TrackLookupKey idKeyString = TrackProviderIdKey{ElisaUtils::Track, u"cd:1"_s};
-        const TrackLookupKey urlKey = TrackUrlKey{QUrl::fromLocalFile(u"/music/a.ogg"_s)};
-        const TrackLookupKey tagKey = emptyCriteria;
-
-        map.insert(idKeyNumeric, 1);
-        map.insert(idKeyRadio, 2);
-        map.insert(idKeyString, 3);
-        map.insert(urlKey, 4);
-        map.insert(tagKey, 5);
-        QCOMPARE(map.size(), 5);
-        QCOMPARE(map.value(idKeyNumeric), 1);
-        QCOMPARE(map.value(idKeyRadio), 2);
-        QCOMPARE(map.value(idKeyString), 3);
-        QCOMPARE(map.value(urlKey), 4);
-        QCOMPARE(map.value(tagKey), 5);
     }
 };
 

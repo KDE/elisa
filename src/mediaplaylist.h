@@ -124,14 +124,6 @@ public:
 
     [[nodiscard]] QVariantList getEntriesForRestore() const;
 
-Q_SIGNALS:
-
-    void newTrackByNameInList(const QVariant &title, const QVariant &artist, const QVariant &album, const QVariant &trackNumber, const QVariant &discNumber);
-
-    void newEntryInList(qulonglong newDatabaseId, const QString &entryTitle, ElisaUtils::PlayListEntryType databaseIdType);
-
-    void newUrlInList(const QUrl &entryUrl, ElisaUtils::PlayListEntryType databaseIdType);
-
 public Q_SLOTS:
 
     void enqueueOneEntry(const DataTypes::EntryData &entryData, int insertAt = -1);

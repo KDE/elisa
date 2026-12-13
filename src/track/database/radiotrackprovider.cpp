@@ -88,7 +88,7 @@ QCoro::Task<LookupResult> RadioTrackProvider::lookupTrack(TrackLookupKey key)
         if (!mBridge) {
             co_return std::unexpected(ResolveError::TemporarilyUnavailable);
         }
-        const qulonglong id = DatabaseTrackUtils::parseNumericRestoreId(idKey->providerRestoreId);
+        const qulonglong id = DatabaseTrackUtils::parsePositiveId(idKey->providerRestoreId);
         if (id == 0) {
             co_return std::unexpected(ResolveError::NotFound);
         }
@@ -146,15 +146,10 @@ std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewById(qulonglong id, D
     const QUrl url = metadata.resourceURI();
     if (url.isValid()) {
         if (auto adhoc = mCacheByUrl.find(url); adhoc && !adhoc->databaseId().has_value()) {
-            auto upgrade = [&]() {
+            runBatched([&]() {
                 adhoc->adoptDatabaseIdentity(id, std::move(metadata));
                 adhoc->setAvailable(true);
-            };
-            if (notifier()) {
-                notifier()->runBatched(upgrade);
-            } else {
-                upgrade();
-            }
+            });
             mCacheById.insert(id, adhoc);
             return adhoc;
         }
@@ -193,30 +188,20 @@ void RadioTrackProvider::onRadioAdded(const DataTypes::TrackDataType &radio)
     }
 
     if (auto existing = mCacheById.find(id)) {
-        auto applyUpdate = [&]() {
+        runBatched([&]() {
             existing->setMetadata(radio);
             existing->setAvailable(true);
-        };
-        if (notifier()) {
-            notifier()->runBatched(applyUpdate);
-        } else {
-            applyUpdate();
-        }
+        });
         const QUrl url = existing->metadata().resourceURI();
         if (url.isValid()) {
             mCacheByUrl.insert(url, existing);
         }
     } else if (const QUrl url = radio.resourceURI(); url.isValid()) {
         if (auto adhoc = mCacheByUrl.find(url); adhoc && !adhoc->databaseId().has_value()) {
-            auto adopt = [&]() {
+            runBatched([&]() {
                 adhoc->adoptDatabaseIdentity(id, radio);
                 adhoc->setAvailable(true);
-            };
-            if (notifier()) {
-                notifier()->runBatched(adopt);
-            } else {
-                adopt();
-            }
+            });
             mCacheById.insert(id, adhoc);
         }
     }
@@ -237,15 +222,10 @@ void RadioTrackProvider::onRadioModified(const DataTypes::TrackDataType &radio)
         if (oldUrl != newUrl && oldUrl.isValid()) {
             mCacheByUrl.eraseIfMatches(oldUrl, existing);
         }
-        auto applyUpdate = [&]() {
+        runBatched([&]() {
             existing->setMetadata(radio);
             existing->setAvailable(true);
-        };
-        if (notifier()) {
-            notifier()->runBatched(applyUpdate);
-        } else {
-            applyUpdate();
-        }
+        });
         if (newUrl.isValid()) {
             mCacheByUrl.insert(newUrl, existing);
         }
@@ -265,17 +245,11 @@ void RadioTrackProvider::onCleanedDatabase()
         return;
     }
 
-    auto markAllUnavailable = [&]() {
+    runBatched([&]() {
         mCacheById.forEachLive([](const std::shared_ptr<RadioTrack> &radio) {
             radio->setAvailable(false, i18nc("@info:status", "Radio station removed from library"));
         });
-    };
-
-    if (notifier()) {
-        notifier()->runBatched(markAllUnavailable);
-    } else {
-        markAllUnavailable();
-    }
+    });
 }
 
 std::shared_ptr<RadioTrack> RadioTrackProvider::cachedOrNewAdHoc(const QUrl &url, DataTypes::TrackDataType metadata, bool lookupSavedIdentity)
@@ -328,15 +302,10 @@ QCoro::Task<void> RadioTrackProvider::tryAdoptSavedRadioAsync(QUrl url, std::wea
         co_return;
     }
 
-    auto adopt = [&]() {
+    self->runBatched([&]() {
         track->adoptDatabaseIdentity(radioId, std::move(*data));
         track->setAvailable(true);
-    };
-    if (self->notifier()) {
-        self->notifier()->runBatched(adopt);
-    } else {
-        adopt();
-    }
+    });
     self->mCacheById.insert(radioId, track);
 }
 

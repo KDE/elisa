@@ -222,9 +222,7 @@ target_link_libraries(elisaLib
     LINK_PUBLIC
     DragonMediaBackend::DragonMediaBackend QCoro6::Core Qt::Qml KF6::ConfigGui
     LINK_PRIVATE
-    elisaTrackCore
-    elisaTrackDatabase
-    elisaTrackFile
+    elisaTrack
     Qt::Core Qt::Quick Qt::Sql Qt::Widgets Qt::Concurrent
     KF6::I18n KF6::CoreAddons
     KF6::ConfigCore

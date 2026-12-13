@@ -589,14 +589,10 @@ msgid "Undo"
 msgstr "撤销"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
-msgstr "加载某些曲目失败。请检查它们是否已经被移除或重命名。"
+msgstr "无法播放“%1”；请确保它没有被删除或重命名。"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format
@@ -1972,7 +1968,3 @@ msgstr "文件"
 msgctxt "@title:window Title of the file radios browser view"
 msgid "Radio Stations"
 msgstr "电台"
-
-#~ msgctxt "@info:status"
-#~ msgid "\"%1\" could not be played"
-#~ msgstr "“%1”无法播放"

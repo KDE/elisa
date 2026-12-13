@@ -483,12 +483,10 @@ msgid "Color Scheme"
 msgstr "Farebná schéma"
 
 #: qml/BasicPlayListAlbumHeader.qml:135
-#, fuzzy, kde-format
-#| msgctxt "@action:button Remove current track from play list"
-#| msgid "Remove"
+#, kde-format
 msgctxt "@action:button Remove album from play list"
 msgid "Remove Album"
-msgstr "Odstrániť"
+msgstr "Odstrániť album"
 
 #: qml/ConfigurationDialog.qml:22
 #, kde-format
@@ -595,16 +593,12 @@ msgid "Undo"
 msgstr "Späť"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
 msgstr ""
-"Nepodarilo sa načítať niektoré skladby. Skontrolujte, či neboli odstránené "
-"alebo premenované."
+"„%1“ sa nepodarilo prehrať; skontrolujte, či nebol odstránený alebo "
+"premenovaný"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format

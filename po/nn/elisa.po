@@ -1994,7 +1994,3 @@ msgstr "Filer"
 msgctxt "@title:window Title of the file radios browser view"
 msgid "Radio Stations"
 msgstr "Radiokanalar"
-
-#~ msgctxt "@info:status"
-#~ msgid "\"%1\" could not be played"
-#~ msgstr "Klarte ikkje spela av «%1»"

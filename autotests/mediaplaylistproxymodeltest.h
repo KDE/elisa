@@ -253,10 +253,6 @@ private:
     QSignalSpy *mShuffleModeChangedSpy = nullptr;
     QSignalSpy *mTracksCountChangedSpy = nullptr;
     QSignalSpy *mTrackSeekedSpy = nullptr;
-
-    QSignalSpy *mNewTrackByNameInListSpy = nullptr;
-    QSignalSpy *mNewEntryInListSpy = nullptr;
-    QSignalSpy *mNewUrlInListSpy = nullptr;
 };
 
 #endif // MEDIAPLAYLISTPROXYMODELTEST_H

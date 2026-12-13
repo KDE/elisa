@@ -115,10 +115,6 @@ private:
     QSignalSpy *mRowsRemovedSpy = nullptr;
     QSignalSpy *mRowsInsertedSpy = nullptr;
     QSignalSpy *mDataChangedSpy = nullptr;
-
-    QSignalSpy *mNewEntryInListSpy = nullptr;
-    QSignalSpy *mNewTrackByNameInListSpy = nullptr;
-    QSignalSpy *mNewUrlInListSpy = nullptr;
 };
 
 class CrashEnqueuePlayList : public QObject

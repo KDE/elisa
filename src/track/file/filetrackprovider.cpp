@@ -121,20 +121,14 @@ QCoro::Task<void> FileTrackProvider::scanAsync(QUrl url, std::weak_ptr<FileTrack
         co_return;
     }
 
-    auto applyScan = [&]() {
+    TrackNotifier::runBatched(guardedNotifier.data(), [&]() {
         if (scanned.isValid()) {
             track->setMetadata(std::move(scanned));
             track->setAvailable(true);
         } else {
             track->setAvailable(false, i18nc("@info:status", "File is unavailable"));
         }
-    };
-
-    if (guardedNotifier) {
-        guardedNotifier->runBatched(applyScan);
-    } else {
-        applyScan();
-    }
+    });
 }
 
 int FileTrackProvider::cachedFileCount() const

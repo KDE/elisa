@@ -6,47 +6,9 @@
 
 #include "trackprovider.h"
 
-#include <QHash>
-
 bool TrackMatchCriteria::isEmpty() const
 {
     return title.isEmpty() && artist.isEmpty() && (!album.has_value() || album->isEmpty()) && !trackNumber.has_value() && !discNumber.has_value();
-}
-
-size_t qHash(const TrackMatchCriteria &criteria, size_t seed)
-{
-    return qHashMulti(seed,
-                      criteria.title,
-                      criteria.artist,
-                      criteria.album.has_value(),
-                      criteria.album.value_or(QString{}),
-                      criteria.trackNumber.has_value(),
-                      criteria.trackNumber.value_or(-1),
-                      criteria.discNumber.has_value(),
-                      criteria.discNumber.value_or(-1));
-}
-
-size_t qHash(const TrackProviderIdKey &key, size_t seed)
-{
-    return std::visit(
-        [&key, seed](const auto &idVal) {
-            return qHashMulti(seed, static_cast<int>(key.entryType), key.providerRestoreId.index(), idVal);
-        },
-        key.providerRestoreId);
-}
-
-size_t qHash(const TrackUrlKey &key, size_t seed)
-{
-    return qHash(key.url, seed);
-}
-
-size_t qHash(const TrackLookupKey &key, size_t seed)
-{
-    return std::visit(
-        [&key, seed](const auto &value) {
-            return qHashMulti(seed, key.index(), value);
-        },
-        key);
 }
 
 TrackProvider::TrackProvider(TrackNotifier *notifier, QObject *parent)

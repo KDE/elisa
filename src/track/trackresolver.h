@@ -59,7 +59,6 @@ private:
     };
 
     void enqueuePending(QList<TrackLookupKey> candidates, const std::shared_ptr<UnresolvedTrack> &unresolved);
-    void startResolvePending(const std::weak_ptr<PendingEntry> &pending);
     QCoro::Task<void> resolveInitialPendingAsync(std::weak_ptr<PendingEntry> pending, QList<QPointer<TrackProvider>> providers);
     QCoro::Task<TrackPtr> resolvePendingAsync(std::weak_ptr<PendingEntry> pending, QList<QPointer<TrackProvider>> providers);
     void queueReadyResult(std::weak_ptr<PendingEntry> pending, TrackPtr resolved);

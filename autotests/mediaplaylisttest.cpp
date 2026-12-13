@@ -72,10 +72,6 @@ void MediaPlayListTest::init()
     mRowsInsertedSpy = new QSignalSpy(mPlayList, &MediaPlayList::rowsInserted);
     mDataChangedSpy = new QSignalSpy(mPlayList, &MediaPlayList::dataChanged);
 
-    mNewEntryInListSpy = new QSignalSpy(mPlayList, &MediaPlayList::newEntryInList);
-    mNewTrackByNameInListSpy = new QSignalSpy(mPlayList, &MediaPlayList::newTrackByNameInList);
-    mNewUrlInListSpy = new QSignalSpy(mPlayList, &MediaPlayList::newUrlInList);
-
     QCOMPARE(mRowsAboutToBeMovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeRemovedSpy->count(), 0);
     QCOMPARE(mRowsAboutToBeInsertedSpy->count(), 0);
@@ -83,10 +79,6 @@ void MediaPlayListTest::init()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 0);
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
@@ -97,10 +89,6 @@ void MediaPlayListTest::init()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 0);
 }
 
 void MediaPlayListTest::cleanup()
@@ -117,10 +105,6 @@ void MediaPlayListTest::cleanup()
     delete mRowsRemovedSpy;
     delete mRowsInsertedSpy;
     delete mDataChangedSpy;
-
-    delete mNewTrackByNameInListSpy;
-    delete mNewEntryInListSpy;
-    delete mNewUrlInListSpy;
 }
 
 void MediaPlayListTest::simpleInitialCase()
@@ -137,8 +121,6 @@ void MediaPlayListTest::simpleInitialCase()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -149,8 +131,6 @@ void MediaPlayListTest::simpleInitialCase()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 }
 
 void MediaPlayListTest::enqueueAlbumCase()
@@ -170,8 +150,6 @@ void MediaPlayListTest::enqueueAlbumCase()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->rowCount(), 6);
 
@@ -230,8 +208,6 @@ void MediaPlayListTest::enqueueArtistCase()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->rowCount(), 1);
 
@@ -244,8 +220,6 @@ void MediaPlayListTest::enqueueArtistCase()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->rowCount(), 7);
 
@@ -314,9 +288,6 @@ void MediaPlayListTest::enqueueTrackByUrl()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -327,9 +298,6 @@ void MediaPlayListTest::enqueueTrackByUrl()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 1);
 }
 
 void MediaPlayListTest::enqueueTracksByUrl()
@@ -349,9 +317,6 @@ void MediaPlayListTest::enqueueTracksByUrl()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 
     QTRY_VERIFY(dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(0).get()) == nullptr);
     QTRY_VERIFY(dynamic_cast<UnresolvedTrack *>(mPlayList->trackAt(1).get()) == nullptr);
@@ -363,9 +328,6 @@ void MediaPlayListTest::enqueueTracksByUrl()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QVERIFY(mDataChangedSpy->count() >= 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 }
 
 void MediaPlayListTest::enqueueFiles()
@@ -379,9 +341,6 @@ void MediaPlayListTest::enqueueFiles()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 
     QCOMPARE(mPlayList->rowCount(), 2);
 
@@ -394,9 +353,6 @@ void MediaPlayListTest::enqueueFiles()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QVERIFY(mDataChangedSpy->count() >= 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("album1"));
@@ -424,9 +380,6 @@ void MediaPlayListTest::enqueueSampleFiles()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 
     QCOMPARE(mPlayList->rowCount(), 2);
 
@@ -440,9 +393,6 @@ void MediaPlayListTest::enqueueSampleFiles()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QVERIFY(mDataChangedSpy->count() >= 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 
 #if KFFileMetaData_FOUND
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("Title"));
@@ -484,8 +434,6 @@ void MediaPlayListTest::enqueueEmpty()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mPlayList->enqueueOneEntry(DataTypes::EntryData{});
 
@@ -496,8 +444,6 @@ void MediaPlayListTest::enqueueEmpty()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mPlayList->enqueueOneEntry(DataTypes::EntryData{});
 
@@ -508,8 +454,6 @@ void MediaPlayListTest::enqueueEmpty()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mPlayList->enqueueOneEntry(DataTypes::EntryData{});
 
@@ -520,8 +464,6 @@ void MediaPlayListTest::enqueueEmpty()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mPlayList->enqueueOneEntry(DataTypes::EntryData{});
 
@@ -532,8 +474,6 @@ void MediaPlayListTest::enqueueEmpty()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 }
 
 void MediaPlayListTest::enqueueAtIndex()
@@ -560,9 +500,6 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 3);
     QCOMPARE(mPlayList->rowCount(), 3);
 
     QTRY_VERIFY(rowsResolved(0, 3));
@@ -574,9 +511,6 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QVERIFY(mDataChangedSpy->count() >= 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 3);
     QCOMPARE(mPlayList->rowCount(), 3);
 
     validateTracks(mPlayList,
@@ -600,9 +534,6 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), changedSignalsBeforeSecondInsert);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 5);
     QCOMPARE(mPlayList->rowCount(), 5);
 
     QTRY_VERIFY(rowsResolved(2, 2));
@@ -614,9 +545,6 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QVERIFY(mDataChangedSpy->count() > changedSignalsBeforeSecondInsert);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 5);
     QCOMPARE(mPlayList->rowCount(), 5);
 
     validateTracks(mPlayList,
@@ -642,9 +570,6 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), changedSignalsBeforeThirdInsert);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 7);
     QCOMPARE(mPlayList->rowCount(), 7);
 
     QTRY_VERIFY(rowsResolved(5, 2));
@@ -656,9 +581,6 @@ void MediaPlayListTest::enqueueAtIndex()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QVERIFY(mDataChangedSpy->count() > changedSignalsBeforeThirdInsert);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 7);
     QCOMPARE(mPlayList->rowCount(), 7);
 
     validateTracks(mPlayList,
@@ -690,8 +612,6 @@ void MediaPlayListTest::removeFirstTrackOfAlbum()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     mPlayList->removeRows(0, 1);
 
@@ -702,8 +622,6 @@ void MediaPlayListTest::removeFirstTrackOfAlbum()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 }
 
 void MediaPlayListTest::testTrackBeenRemoved()
@@ -717,8 +635,6 @@ void MediaPlayListTest::testTrackBeenRemoved()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mRowsAboutToBeInsertedSpy->wait(), true);
 
@@ -729,8 +645,6 @@ void MediaPlayListTest::testTrackBeenRemoved()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->rowCount(), 7);
 
@@ -802,8 +716,6 @@ void MediaPlayListTest::testTrackBeenRemoved()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->rowCount(), 7);
 
@@ -871,8 +783,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -883,8 +793,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
 
@@ -899,8 +807,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -911,8 +817,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
@@ -928,8 +832,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -940,8 +842,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
@@ -956,8 +856,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
     QCOMPARE(mPlayList->data(mPlayList->index(1, 0), MediaPlayList::ColumnsRoles::IsPlayingRole).toBool(), false);
@@ -972,8 +870,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mPlayList->setData(mPlayList->index(4, 0), true, MediaPlayList::ColumnsRoles::TitleRole), false);
 
@@ -984,8 +880,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mPlayList->setData({}, true, MediaPlayList::ColumnsRoles::TitleRole), false);
 
@@ -996,8 +890,6 @@ void MediaPlayListTest::testSetData()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 }
 
 void MediaPlayListTest::testHasHeader()
@@ -1013,8 +905,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1025,8 +915,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album1"), 1, 1);
@@ -1039,8 +927,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1051,8 +937,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -1065,8 +949,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1077,8 +959,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("album2"), 3, 1);
@@ -1091,8 +971,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1103,8 +981,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->removeRows(2, 1);
 
@@ -1115,8 +991,6 @@ void MediaPlayListTest::testHasHeader()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::testHasHeaderWithRemove()
@@ -1132,8 +1006,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1144,8 +1016,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -1158,8 +1028,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1170,8 +1038,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album1"), 1, 1);
@@ -1184,8 +1050,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1196,8 +1060,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("album2"), 3, 1);
@@ -1210,8 +1072,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1222,8 +1082,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->removeRows(2, 1);
 
@@ -1234,8 +1092,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->removeRows(0, 1);
 
@@ -1246,8 +1102,6 @@ void MediaPlayListTest::testHasHeaderWithRemove()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::testHasHeaderWithRestore()
@@ -1267,8 +1121,6 @@ void MediaPlayListTest::testHasHeaderWithRestore()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 4);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
@@ -1288,8 +1140,6 @@ void MediaPlayListTest::testHasHeaderWithRestore()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QVERIFY(mDataChangedSpy->count() >= 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 4);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track1"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("album2"));
@@ -1330,8 +1180,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1342,8 +1190,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -1356,8 +1202,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1368,8 +1212,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("album2"), 3, 1);
@@ -1382,8 +1224,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1394,8 +1234,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("album2"), 4, 1);
@@ -1408,8 +1246,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1420,8 +1256,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->moveRows({}, 0, 1, {}, 3);
 
@@ -1432,8 +1266,6 @@ void MediaPlayListTest::testHasHeaderMoveFirst()
     QCOMPARE(mRowsMovedSpy->count(), 1);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::testHasHeaderMoveAnother()
@@ -1449,8 +1281,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1461,8 +1291,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -1475,8 +1303,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1487,8 +1313,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("album2"), 3, 1);
@@ -1501,8 +1325,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1513,8 +1335,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("album2"), 4, 1);
@@ -1527,8 +1347,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1539,8 +1357,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->moveRows({}, 3, 1, {}, 0);
 
@@ -1551,8 +1367,6 @@ void MediaPlayListTest::testHasHeaderMoveAnother()
     QCOMPARE(mRowsMovedSpy->count(), 1);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::restoreMultipleIdenticalTracks()
@@ -1572,8 +1386,6 @@ void MediaPlayListTest::restoreMultipleIdenticalTracks()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 4);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mDatabaseContent->insertTracksList(mNewTracks);
 
@@ -1588,8 +1400,6 @@ void MediaPlayListTest::restoreMultipleIdenticalTracks()
     QCOMPARE(mDataChangedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->at(0).at(0).value<QModelIndex>().row(), 0);
     QCOMPARE(mDataChangedSpy->at(0).at(1).value<QModelIndex>().row(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 4);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track3"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("album1"));
@@ -1720,8 +1530,6 @@ void MediaPlayListTest::restoreTrackWithoutAlbum()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 0);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     mPlayList->enqueueRestoredEntries(QVariantList({QStringList(
         {QStringLiteral("0"), QStringLiteral("track19"), QStringLiteral("artist2"), {}, {}, {}, QString::number(ElisaUtils::PlayListEntryType::Unknown)})}));
@@ -1733,8 +1541,6 @@ void MediaPlayListTest::restoreTrackWithoutAlbum()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 1);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1745,8 +1551,6 @@ void MediaPlayListTest::restoreTrackWithoutAlbum()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 1);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("track19"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::AlbumRole).toString(), QString());
@@ -1775,8 +1579,6 @@ void MediaPlayListTest::restoreLocalTrack()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1787,8 +1589,6 @@ void MediaPlayListTest::restoreLocalTrack()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::TitleRole).toString(), QStringLiteral("Title"));
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::AlbumRole).toString(), QStringLiteral("Test"));
@@ -1822,14 +1622,6 @@ void MediaPlayListTest::restoreRadioStreams()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
-
-    QCOMPARE(mNewUrlInListSpy->at(0).at(0).toUrl(), firstStreamUrl);
-    QCOMPARE(mNewUrlInListSpy->at(0).at(1).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::Radio);
-    QCOMPARE(mNewUrlInListSpy->at(1).at(0).toUrl(), secondStreamUrl);
-    QCOMPARE(mNewUrlInListSpy->at(1).at(1).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::FileName);
 
     QTRY_VERIFY(mPlayList->trackAt(0)->isAvailable() && mPlayList->trackAt(1)->isAvailable());
     QVERIFY(mDataChangedSpy->count() >= 1);
@@ -1840,9 +1632,6 @@ void MediaPlayListTest::restoreRadioStreams()
     QCOMPARE(mRowsRemovedSpy->count(), 0);
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 0);
-    QCOMPARE(mNewUrlInListSpy->count(), 2);
 
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::IsValidRole).toBool(), true);
     QCOMPARE(mPlayList->data(mPlayList->index(0, 0), MediaPlayList::ElementTypeRole).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::Radio);
@@ -1874,12 +1663,6 @@ void MediaPlayListTest::restoreExistingRadioWithChangedUrl()
         {QStringList({QString::number(radioId), {}, {}, {}, {}, {}, QString::number(ElisaUtils::PlayListEntryType::Radio), oldStreamUrl.toString()})}));
 
     QCOMPARE(mRowsInsertedSpy->count(), 1);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
-    QCOMPARE(mNewUrlInListSpy->count(), 0);
-
-    QCOMPARE(mNewEntryInListSpy->at(0).at(0).toULongLong(), radioId);
-    QCOMPARE(mNewEntryInListSpy->at(0).at(1).toString(), QString());
-    QCOMPARE(mNewEntryInListSpy->at(0).at(2).value<ElisaUtils::PlayListEntryType>(), ElisaUtils::Radio);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1902,8 +1685,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1914,8 +1695,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album1"), 1, 1);
@@ -1928,8 +1707,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1940,8 +1717,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist2"), QStringLiteral("album3"), 2, 1);
@@ -1954,8 +1729,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1966,8 +1739,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist2"), QStringLiteral("album3"), 3, 1);
@@ -1980,8 +1751,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -1992,8 +1761,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     auto fithTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track9"), QStringLiteral("artist2"), QStringLiteral("album3"), 9, 1);
@@ -2006,8 +1773,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 5);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 5);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2018,8 +1783,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 5);
     QCOMPARE(mDataChangedSpy->count(), 5);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 5);
 
     auto sixthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist7"), QStringLiteral("album3"), 1, 1);
@@ -2032,8 +1795,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 6);
     QCOMPARE(mDataChangedSpy->count(), 5);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 6);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2044,8 +1805,6 @@ void MediaPlayListTest::testHasHeaderAlbumWithSameTitle()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 6);
     QCOMPARE(mDataChangedSpy->count(), 6);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 6);
 }
 
 void MediaPlayListTest::testAlbumGroupKeyWithDatabaseId()
@@ -2201,8 +1960,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2213,8 +1970,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -2227,8 +1982,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2239,8 +1992,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("album2"), 3, 1);
@@ -2253,8 +2004,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2265,8 +2014,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("album2"), 4, 1);
@@ -2279,8 +2026,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2291,8 +2036,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->moveRows({}, 0, 1, {}, 3);
 
@@ -2303,8 +2046,6 @@ void MediaPlayListTest::testHasHeaderMoveFirstLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 1);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::crashOnEnqueue()
@@ -2320,8 +2061,6 @@ void MediaPlayListTest::crashOnEnqueue()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2332,8 +2071,6 @@ void MediaPlayListTest::crashOnEnqueue()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 }
 
 void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
@@ -2349,8 +2086,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2361,8 +2096,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -2375,8 +2108,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2387,8 +2118,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track3"), QStringLiteral("artist1"), QStringLiteral("album2"), 3, 1);
@@ -2401,8 +2130,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2413,8 +2140,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("album2"), 4, 1);
@@ -2427,8 +2152,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2439,8 +2162,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->moveRows({}, 3, 1, {}, 0);
 
@@ -2451,8 +2172,6 @@ void MediaPlayListTest::testHasHeaderMoveAnotherLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 1);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
@@ -2468,8 +2187,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 0);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2480,8 +2197,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 1);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 1);
 
     auto secondTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track2"), QStringLiteral("artist1"), QStringLiteral("album2"), 2, 1);
@@ -2494,8 +2209,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 1);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2506,8 +2219,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 2);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 2);
 
     auto thirdTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track1"), QStringLiteral("artist1"), QStringLiteral("album1"), 1, 1);
@@ -2520,8 +2231,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 2);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2532,8 +2241,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 3);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 3);
 
     auto fourthTrackId =
         mDatabaseContent->trackIdFromTitleAlbumTrackDiscNumber(QStringLiteral("track4"), QStringLiteral("artist1"), QStringLiteral("album2"), 4, 1);
@@ -2546,8 +2253,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 3);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     QCOMPARE(mDataChangedSpy->wait(), true);
 
@@ -2558,8 +2263,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 0);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->moveRows({}, 0, 1, {}, 2);
 
@@ -2570,8 +2273,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 1);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 
     mPlayList->moveRows({}, 2, 1, {}, 0);
 
@@ -2582,8 +2283,6 @@ void MediaPlayListTest::testHasHeaderYetAnotherMoveLikeQml()
     QCOMPARE(mRowsMovedSpy->count(), 2);
     QCOMPARE(mRowsInsertedSpy->count(), 4);
     QCOMPARE(mDataChangedSpy->count(), 4);
-    QCOMPARE(mNewTrackByNameInListSpy->count(), 0);
-    QCOMPARE(mNewEntryInListSpy->count(), 4);
 }
 
 void MediaPlayListTest::moveRowsBackwardMultipleRows()

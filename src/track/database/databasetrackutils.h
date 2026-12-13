@@ -10,11 +10,10 @@
 #include "elisautils.h"
 #include "trackprovider.h"
 
+#include <QString>
 #include <QStringView>
 
 #include <optional>
-#include <type_traits>
-#include <variant>
 
 namespace DatabaseTrackUtils
 {
@@ -28,26 +27,13 @@ namespace DatabaseTrackUtils
     return ok ? value : 0;
 }
 
-[[nodiscard]] inline qulonglong parseNumericRestoreId(const std::variant<qulonglong, QString> &restoreId)
-{
-    return std::visit(
-        [](const auto &value) -> qulonglong {
-            if constexpr (std::is_same_v<std::decay_t<decltype(value)>, qulonglong>) {
-                return value;
-            } else {
-                return parsePositiveId(value);
-            }
-        },
-        restoreId);
-}
-
 [[nodiscard]] inline std::optional<TrackLookupKey> numericProviderIdKey(ElisaUtils::PlayListEntryType entryType, QStringView restoreId)
 {
     const qulonglong numericId = parsePositiveId(restoreId);
     if (numericId == 0) {
         return std::nullopt;
     }
-    return TrackLookupKey{TrackProviderIdKey{.entryType = entryType, .providerRestoreId = numericId}};
+    return TrackLookupKey{TrackProviderIdKey{.entryType = entryType, .providerRestoreId = QString::number(numericId)}};
 }
 
 [[nodiscard]] inline std::optional<TrackLookupKey> databaseIdKeyForEntry(const DataTypes::EntryData &entry, ElisaUtils::PlayListEntryType expectedType)
@@ -59,6 +45,6 @@ namespace DatabaseTrackUtils
     if (id == 0) {
         return std::nullopt;
     }
-    return TrackLookupKey{TrackProviderIdKey{.entryType = expectedType, .providerRestoreId = id}};
+    return TrackLookupKey{TrackProviderIdKey{.entryType = expectedType, .providerRestoreId = QString::number(id)}};
 }
 } // namespace DatabaseTrackUtils

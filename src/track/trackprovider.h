@@ -54,13 +54,7 @@ struct ELISALIB_EXPORT TrackProviderIdKey {
     bool operator==(const TrackProviderIdKey &) const = default;
 };
 
-struct ELISALIB_EXPORT TrackUrlKey {
-    QUrl url;
-
-    bool operator==(const TrackUrlKey &) const = default;
-};
-
-using TrackLookupKey = std::variant<TrackProviderIdKey, TrackUrlKey, TrackMatchCriteria>;
+using TrackLookupKey = std::variant<TrackProviderIdKey, QUrl, TrackMatchCriteria>;
 
 struct NotHandled { };
 

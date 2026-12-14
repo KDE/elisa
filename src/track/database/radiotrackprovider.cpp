@@ -67,7 +67,7 @@ ResolveDecision RadioTrackProvider::resolveRestore(const TrackRestoreData &data)
     }
 
     if (data.resourceUrl.isValid() && ElisaUtils::isStreamUrl(data.resourceUrl)) {
-        candidates.append(TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}});
+        candidates.append(TrackLookupKey{data.resourceUrl});
     }
 
     if (!candidates.isEmpty()) {
@@ -103,12 +103,12 @@ QCoro::Task<LookupResult> RadioTrackProvider::lookupTrack(TrackLookupKey key)
         co_return TrackPtr{self->cachedOrNewById(resolvedId, std::move(*data))};
     }
 
-    if (const auto *urlKey = std::get_if<TrackUrlKey>(&key)) {
-        if (!urlKey->url.isValid() || !ElisaUtils::isStreamUrl(urlKey->url)) {
+    if (const auto *urlKey = std::get_if<QUrl>(&key)) {
+        if (!urlKey->isValid() || !ElisaUtils::isStreamUrl(*urlKey)) {
             co_return std::unexpected(ResolveError::NotFound);
         }
         if (mBridge) {
-            auto data = co_await mBridge->lookupRadioByUrl(urlKey->url);
+            auto data = co_await mBridge->lookupRadioByUrl(*urlKey);
             if (!self) {
                 co_return std::unexpected(ResolveError::Cancelled);
             }
@@ -117,8 +117,8 @@ QCoro::Task<LookupResult> RadioTrackProvider::lookupTrack(TrackLookupKey key)
             }
         }
         DataTypes::TrackDataType meta;
-        meta[DataTypes::ResourceRole] = urlKey->url;
-        co_return TrackPtr{self->cachedOrNewAdHoc(urlKey->url, std::move(meta), false)};
+        meta[DataTypes::ResourceRole] = *urlKey;
+        co_return TrackPtr{self->cachedOrNewAdHoc(*urlKey, std::move(meta), false)};
     }
 
     co_return std::unexpected(ResolveError::NotFound);

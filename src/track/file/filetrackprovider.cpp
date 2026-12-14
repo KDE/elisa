@@ -63,7 +63,7 @@ ResolveDecision FileTrackProvider::resolveEntry(const DataTypes::EntryData &entr
 
     // Local/schemeless URLs defer through TrackResolver so DatabaseTrackProvider gets first crack at indexed files.
     if (url.isLocalFile() || url.scheme().isEmpty()) {
-        return DeferredLookup{.candidates = {TrackLookupKey{TrackUrlKey{.url = url}}}};
+        return DeferredLookup{.candidates = {TrackLookupKey{url}}};
     }
 
     const QString titleHint = !entry.title.isEmpty() ? entry.title : entry.musicData[DataTypes::TitleRole].toString();
@@ -78,17 +78,17 @@ ResolveDecision FileTrackProvider::resolveRestore(const TrackRestoreData &data)
         return NotHandled{};
     }
 
-    return DeferredLookup{.candidates = {TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}}}};
+    return DeferredLookup{.candidates = {TrackLookupKey{data.resourceUrl}}};
 }
 
 QCoro::Task<LookupResult> FileTrackProvider::lookupTrack(TrackLookupKey key)
 {
-    const auto *urlKey = std::get_if<TrackUrlKey>(&key);
-    if (!urlKey || !urlKey->url.isValid() || ElisaUtils::isStreamUrl(urlKey->url)) {
+    const auto *urlKey = std::get_if<QUrl>(&key);
+    if (!urlKey || !urlKey->isValid() || ElisaUtils::isStreamUrl(*urlKey)) {
         co_return std::unexpected(ResolveError::NotFound);
     }
 
-    const QUrl url = urlKey->url;
+    const QUrl url = *urlKey;
     if (auto existing = mCache.find(url)) {
         co_return TrackPtr{std::move(existing)};
     }

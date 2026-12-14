@@ -101,9 +101,10 @@ FocusScope {
             "source": (image === "" || image === Qt.url("") || image === undefined || image === null) ? fallbackBackground : image,
             "opacity": 0,
         });
+        const fallbackIcon = Qt.resolvedUrl('image://icon/media-default-album');
         images.pendingImageIncubator = mainIconComponent.incubateObject(images, {
             //Kirigami.Icon resolves an empty url as truthy, so it loads nothing for some reason. So load some garbage data instead
-            "source": (image === "" || image === Qt.url("") || image === undefined || image === null) ? "not-an-icon" : image,
+            "source": (image === "" || image === Qt.url("") || image === undefined || image === null) ? fallbackIcon : image,
             "opacity": 0,
         });
     }
@@ -369,13 +370,14 @@ FocusScope {
             Component {
                 id: mainIconComponent
 
-                Kirigami.Icon {
-                    width: parent ? parent.width : 0
-                    height: parent ? parent.height : 0
+                Image {
+                    fillMode: Image.PreserveAspectFit
+                    
+                    sourceSize {
+                        width: headerBar.imageSourceSize * Screen.devicePixelRatio
+                        height: headerBar.imageSourceSize * Screen.devicePixelRatio
+                    }
 
-                    fallback: Theme.defaultAlbumImage
-                    roundToIconSize: false
-                    smooth: true
 
                     Component.onCompleted: {
                         if (status === Kirigami.Icon.Loading) {

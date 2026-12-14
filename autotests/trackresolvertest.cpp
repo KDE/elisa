@@ -201,7 +201,7 @@ public:
         TrackMatchCriteria primary;
         primary.title = data.title.isEmpty() ? u"shared-primary"_s : data.title;
         candidates.append(primary);
-        candidates.append(TrackUrlKey{.url = data.resourceUrl});
+        candidates.append(data.resourceUrl);
         return DeferredLookup{.candidates = std::move(candidates)};
     }
 
@@ -660,8 +660,8 @@ private Q_SLOTS:
         provider.completeRequest(0, std::unexpected(ResolveError::NotFound));
         provider.completeRequest(1, std::unexpected(ResolveError::NotFound));
         QTRY_COMPARE(provider.requestCount(), 4);
-        QVERIFY(provider.requestKey(2) == TrackLookupKey{TrackUrlKey{.url = firstUrl}});
-        QVERIFY(provider.requestKey(3) == TrackLookupKey{TrackUrlKey{.url = secondUrl}});
+        QVERIFY(provider.requestKey(2) == TrackLookupKey{firstUrl});
+        QVERIFY(provider.requestKey(3) == TrackLookupKey{secondUrl});
 
         auto firstResolved = std::make_shared<TestTrack>(u"first"_s, &resolver.notifier());
         auto secondResolved = std::make_shared<TestTrack>(u"second"_s, &resolver.notifier());

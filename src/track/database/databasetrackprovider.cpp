@@ -66,7 +66,7 @@ ResolveDecision DatabaseTrackProvider::resolveRestore(const TrackRestoreData &da
     }
 
     if (data.resourceUrl.isValid() && !ElisaUtils::isStreamUrl(data.resourceUrl)) {
-        candidates.append(TrackLookupKey{TrackUrlKey{.url = data.resourceUrl}});
+        candidates.append(TrackLookupKey{data.resourceUrl});
     }
 
     TrackMatchCriteria criteria{
@@ -114,11 +114,11 @@ QCoro::Task<LookupResult> DatabaseTrackProvider::lookupTrack(TrackLookupKey key)
         co_return TrackPtr{self->cachedOrNew(resolvedId, std::move(*data))};
     }
 
-    if (const auto *urlKey = std::get_if<TrackUrlKey>(&key)) {
-        if (!urlKey->url.isValid() || ElisaUtils::isStreamUrl(urlKey->url)) {
+    if (const auto *urlKey = std::get_if<QUrl>(&key)) {
+        if (!urlKey->isValid() || ElisaUtils::isStreamUrl(*urlKey)) {
             co_return std::unexpected(ResolveError::NotFound);
         }
-        auto data = co_await mBridge->lookupTrackByUrl(urlKey->url);
+        auto data = co_await mBridge->lookupTrackByUrl(*urlKey);
         if (!self) {
             co_return std::unexpected(ResolveError::Cancelled);
         }

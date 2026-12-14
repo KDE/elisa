@@ -2,7 +2,6 @@
 # Copyright (C) 2026 KDE Community
 # This file is distributed under the same license as the package.
 # SPDX-FileCopyrightText: 2026 Mirzobek Idiyev <idiyevmh@gmail.com>
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"

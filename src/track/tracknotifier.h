@@ -30,6 +30,11 @@ struct ELISALIB_EXPORT TrackReplacement {
     TrackPtr newTrack;
 };
 
+// allows Tracks and the TrackResolver to manage changes and the lifetime of Tracks
+// a batching mechanism allows many changes to come in at once, which is better for
+// the Model View framework.
+// lifetime of tracks - loading, ejected - is typically done by replacing them outright
+// TrackChange is for when attributes are changed
 class ELISALIB_EXPORT TrackNotifier : public QObject
 {
     Q_OBJECT

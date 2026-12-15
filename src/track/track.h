@@ -26,6 +26,11 @@ class Track;
 using TrackPtr = std::shared_ptr<Track>;
 using WeakTrackPtr = std::weak_ptr<Track>;
 
+// contains TrackDataType, which has the actual details about the track
+// Track and its subtypes are used to control the lifetime of track - loading, loaded, unavailable etc -
+// and to contain the complexity and attributes of different sources
+
+// to avoid the overhead of being a QObject, emitChanged calls methods on the TrackNotifier
 class ELISALIB_EXPORT Track : public std::enable_shared_from_this<Track>
 {
     Q_DISABLE_COPY_MOVE(Track)

@@ -4,12 +4,13 @@
    SPDX-License-Identifier: LGPL-3.0-or-later
  */
 
+#include "track/track.h"
+
 #include "track/abstracttrackresolver.h"
 #include "track/database/databasetrack.h"
 #include "track/database/radiotrack.h"
 #include "track/file/filetrack.h"
 #include "track/pendingcontainertrack.h"
-#include "track/track.h"
 #include "track/tracknotifier.h"
 #include "track/trackprovider.h"
 #include "track/trackrestoredata.h"
@@ -241,7 +242,9 @@ private Q_SLOTS:
         // Empty batch emits nothing
         changeEmissions.clear();
         replacementEmissions.clear();
-        notifier.runBatched([] { });
+        notifier.runBatched([] {
+            // no-op
+        });
         QCOMPARE(changeEmissions.size(), 0);
         QCOMPARE(replacementEmissions.size(), 0);
 

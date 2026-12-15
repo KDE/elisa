@@ -35,16 +35,4 @@ namespace DatabaseTrackUtils
     }
     return TrackLookupKey{TrackProviderIdKey{.entryType = entryType, .providerRestoreId = QString::number(numericId)}};
 }
-
-[[nodiscard]] inline std::optional<TrackLookupKey> databaseIdKeyForEntry(const DataTypes::EntryData &entry, ElisaUtils::PlayListEntryType expectedType)
-{
-    if (!entry.musicData.hasElementType() || entry.musicData.elementType() != expectedType) {
-        return std::nullopt;
-    }
-    const qulonglong id = entry.musicData.databaseId();
-    if (id == 0) {
-        return std::nullopt;
-    }
-    return TrackLookupKey{TrackProviderIdKey{.entryType = expectedType, .providerRestoreId = QString::number(id)}};
-}
 } // namespace DatabaseTrackUtils

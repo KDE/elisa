@@ -34,8 +34,7 @@ ResolveDecision DatabaseTrackProvider::resolveEntry(const DataTypes::EntryData &
 {
     const QUrl url = entry.url.isValid() ? entry.url : entry.musicData[DataTypes::ResourceRole].toUrl();
     const qulonglong id = entry.musicData.databaseId();
-    const ElisaUtils::PlayListEntryType entryType =
-        entry.musicData.hasElementType() ? entry.musicData.elementType() : (id == 0 && url.isValid() ? ElisaUtils::FileName : ElisaUtils::Unknown);
+    const auto entryType = entryTypeOf(entry);
 
     if (isContainerType(entryType)) {
         const QString title = !entry.title.isEmpty() ? entry.title : entry.musicData[DataTypes::TitleRole].toString();
@@ -43,12 +42,11 @@ ResolveDecision DatabaseTrackProvider::resolveEntry(const DataTypes::EntryData &
         return TrackPtr{std::make_shared<PendingContainerTrack>(entryType, title, providerRestoreId, url, notifier())};
     }
 
-    if (entryType == ElisaUtils::Track && id != 0 && url.isValid()) {
-        return TrackPtr{cachedOrNew(id, trackDataFromEntry(entry))};
-    }
-
-    if (const auto key = DatabaseTrackUtils::databaseIdKeyForEntry(entry, ElisaUtils::Track); key.has_value()) {
-        return DeferredLookup{.candidates = {*key}};
+    if (entryType == ElisaUtils::Track && id != 0) {
+        if (url.isValid()) {
+            return TrackPtr{cachedOrNew(id, trackDataFromEntry(entry))};
+        }
+        return DeferredLookup{.candidates = {TrackLookupKey{TrackProviderIdKey{.entryType = ElisaUtils::Track, .providerRestoreId = QString::number(id)}}}};
     }
 
     return NotHandled{};

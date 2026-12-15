@@ -396,12 +396,13 @@ QCoro::Task<void> TrackResolver::recheckPendingWithProvider(QPointer<TrackProvid
         pendingRecords.append(pending);
     }
 
+    const QList<QPointer<TrackProvider>> providers{provider};
     QList<ReadyResult> resolvedBatch;
     for (const auto &pending : pendingRecords) {
         if (!self || !provider) {
             co_return;
         }
-        auto resolved = co_await self->resolvePendingAsync(pending, {provider});
+        auto resolved = co_await self->resolvePendingAsync(pending, providers);
         if (!self || !provider) {
             co_return;
         }

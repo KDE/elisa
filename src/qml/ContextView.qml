@@ -95,35 +95,31 @@ Kirigami.Page {
                 implicitHeight: Theme.toolBarHeaderMinimumHeight
             }
 
-            ButtonGroup {
-                id: nowPlayingButtons
-                onCheckedButtonChanged: {
-                    persistentSettings.nowPlayingPreferLyric = nowPlayingButtons.checkedButton === showLyricButton
+            Kirigami.SegmentedControl {
+                exclusive: true
+                Kirigami.Action {
+                    id: showMetaDataButton
+
+                    readonly property alias item: allMetaDataScroll
+
+                    checkable: true
+                    checked: !persistentSettings.nowPlayingPreferLyric
+                    displayHint: topItem.isWidescreen ? Kirigami.DisplayHint.TextBesideIcon : Kirigami.DisplayHint.IconOnly
+                    icon.name: "documentinfo"
+                    text: KI18n.i18nc("@option:radio One of the 'now playing' views", "Metadata")
+                    visible: !contentLayout.wideMode
                 }
-            }
-            FlatButtonWithToolTip {
-                id: showMetaDataButton
-                ButtonGroup.group: nowPlayingButtons
+                Kirigami.Action {
+                    id: showLyricButton
 
-                readonly property alias item: allMetaDataScroll
-
-                checkable: true
-                checked: !persistentSettings.nowPlayingPreferLyric
-                display: topItem.isWidescreen ? AbstractButton.TextBesideIcon : AbstractButton.IconOnly
-                icon.name: "documentinfo"
-                text: KI18n.i18nc("@option:radio One of the 'now playing' views", "Metadata")
-                visible: !contentLayout.wideMode
-            }
-            FlatButtonWithToolTip {
-                id: showLyricButton
-                ButtonGroup.group: nowPlayingButtons
-
-                checkable: true
-                checked: persistentSettings.nowPlayingPreferLyric
-                display: topItem.isWidescreen ? AbstractButton.TextBesideIcon : AbstractButton.IconOnly
-                icon.name: "view-media-lyrics"
-                text: KI18n.i18nc("@option:radio One of the 'now playing' views", "Lyrics")
-                visible: !contentLayout.wideMode
+                    checkable: true
+                    checked: persistentSettings.nowPlayingPreferLyric
+                    displayHint: topItem.isWidescreen ? Kirigami.DisplayHint.TextBesideIcon : Kirigami.DisplayHint.IconOnly
+                    icon.name: "view-media-lyrics"
+                    text: KI18n.i18nc("@option:radio One of the 'now playing' views", "Lyrics")
+                    visible: !contentLayout.wideMode
+                    onCheckedChanged: persistentSettings.nowPlayingPreferLyric = checked
+                }
             }
 
             FlatButtonWithToolTip {

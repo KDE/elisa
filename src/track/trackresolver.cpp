@@ -142,9 +142,7 @@ TrackPtr TrackResolver::trackForEntry(const DataTypes::EntryData &entry)
         return immediate;
     }
 
-    const QUrl url = entry.url.isValid() ? entry.url : entry.musicData[DataTypes::ResourceRole].toUrl();
-    const ElisaUtils::PlayListEntryType entryType =
-        entry.musicData.hasElementType() ? entry.musicData.elementType() : (url.isValid() ? ElisaUtils::FileName : ElisaUtils::Unknown);
+    const auto entryType = entryTypeOf(entry);
 
     if (!deferredCandidates.isEmpty()) {
         auto unresolved =

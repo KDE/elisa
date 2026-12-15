@@ -50,6 +50,24 @@ DataTypes::TrackDataType trackDataFromEntry(const DataTypes::EntryData &entry)
     return normalizeTrackData(std::move(data));
 }
 
+ElisaUtils::PlayListEntryType entryTypeOf(const DataTypes::EntryData &entry)
+{
+    if (entry.musicData.hasElementType()) {
+        return entry.musicData.elementType();
+    }
+
+    QUrl url = entry.musicData[DataTypes::ResourceRole].toUrl();
+    if (entry.url.isValid()) {
+        url = entry.url;
+    }
+
+    if (entry.musicData.databaseId() == 0 && url.isValid()) {
+        return ElisaUtils::FileName;
+    }
+
+    return ElisaUtils::Unknown;
+}
+
 ChangedRoles diffTrackDataRoles(const DataTypes::TrackDataType &before, const DataTypes::TrackDataType &after)
 {
     ChangedRoles roles;

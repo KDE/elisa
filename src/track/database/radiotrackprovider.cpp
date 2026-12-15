@@ -33,8 +33,10 @@ ResolveDecision RadioTrackProvider::resolveEntry(const DataTypes::EntryData &ent
 {
     const QUrl url = entry.url.isValid() ? entry.url : entry.musicData[DataTypes::ResourceRole].toUrl();
     const qulonglong id = entry.musicData.databaseId();
-    const bool explicitRadio = entry.musicData.hasElementType() && entry.musicData.elementType() == ElisaUtils::Radio;
-    const bool implicitStream = !entry.musicData.hasElementType() && id == 0 && url.isValid() && ElisaUtils::isStreamUrl(url);
+    const auto entryType = entryTypeOf(entry);
+
+    const bool explicitRadio = entryType == ElisaUtils::Radio;
+    const bool implicitStream = entryType == ElisaUtils::FileName && ElisaUtils::isStreamUrl(url);
 
     if (!explicitRadio && !implicitStream) {
         return NotHandled{};

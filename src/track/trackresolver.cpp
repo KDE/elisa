@@ -81,7 +81,9 @@ TrackPtr resolveProvidersSync(const QList<QPointer<TrackProvider>> &providers, Q
         }
         TrackPtr immediate;
         std::visit(Overloaded{
-                       [](NotHandled) { },
+                       [](NotHandled) {
+                           // no-op
+                       },
                        [&immediate](TrackPtr resolved) {
                            immediate = std::move(resolved);
                        },

@@ -57,7 +57,9 @@ struct ELISALIB_EXPORT TrackProviderIdKey {
 // contains the information necessary for the resolver to route the track to a specific provider
 using TrackLookupKey = std::variant<TrackProviderIdKey, QUrl, TrackMatchCriteria>;
 
-struct NotHandled { };
+struct NotHandled {
+    // tag type
+};
 
 struct DeferredLookup {
     QList<TrackLookupKey> candidates;

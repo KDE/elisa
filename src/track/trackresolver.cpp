@@ -104,6 +104,7 @@ TrackResolver::TrackResolver(QObject *parent)
     connect(&mNotifier, &TrackNotifier::tracksReplaced, this, &TrackResolver::onTracksReplaced);
 }
 
+// Lookup order is determined simply by the order they are added below, currently.
 TrackResolver *TrackResolver::create(DatabaseInterface &database, AudioWrapper &audioWrapper, QObject *parent)
 {
     auto *resolver = new TrackResolver(parent);

@@ -14,6 +14,7 @@
 #include <chrono>
 #include <optional>
 
+// for a track that is either still being loaded, or failed to load
 class ELISALIB_EXPORT UnresolvedTrack : public Track
 {
 public:

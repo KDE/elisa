@@ -15,6 +15,7 @@
 
 #include <optional>
 
+// used for Elisa state-saving
 struct ELISALIB_EXPORT TrackRestoreData {
     QString providerRestoreId;
     QString title;

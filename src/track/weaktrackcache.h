@@ -12,6 +12,12 @@
 
 #include <memory>
 
+// This class is used to keep track of all tracks of the given type by various resolvers
+// it is "weak" since it contains weak_ptr's but also it legitimately doesn't manage the lifetime
+// itself of the tracks, like a QCache would.
+
+// It's used for deduplication and for pushing updates to the tracks being used in the playlist etc.
+
 template<typename Key, typename TrackT>
 class WeakTrackCache
 {

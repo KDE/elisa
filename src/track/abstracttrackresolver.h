@@ -16,6 +16,8 @@
 
 class TrackNotifier;
 
+// This interface exists for easy mocking for autotests; everything in production
+// should inherit from TrackResolver
 class ELISALIB_EXPORT AbstractTrackResolver : public QObject
 {
     Q_OBJECT

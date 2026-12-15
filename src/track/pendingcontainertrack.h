@@ -12,6 +12,8 @@
 #include <QString>
 #include <QUrl>
 
+// DatabaseTrackProvider::resolveEntry returns a PendingContainerTrack, which users of the API (like MediaPlaylist)
+// can use to load the album, artist etc using TrackResolver::expandContainer
 class ELISALIB_EXPORT PendingContainerTrack : public Track
 {
 public:

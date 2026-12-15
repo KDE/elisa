@@ -20,6 +20,8 @@ class UnresolvedTrack;
 class AudioWrapper;
 class DatabaseInterface;
 
+// the main entrypoint & controller for the the entire Track subsystem
+// As the providers are still all hardcoded, but just in the factory.
 class ELISALIB_EXPORT TrackResolver : public AbstractTrackResolver
 {
     Q_OBJECT

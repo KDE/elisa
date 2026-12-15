@@ -44,10 +44,7 @@ ResolveDecision RadioTrackProvider::resolveEntry(const DataTypes::EntryData &ent
         if (url.isValid()) {
             return TrackPtr{cachedOrNewById(id, trackDataFromEntry(entry))};
         }
-        if (const auto key = DatabaseTrackUtils::databaseIdKeyForEntry(entry, ElisaUtils::Radio); key.has_value()) {
-            return DeferredLookup{.candidates = {*key}};
-        }
-        return NotHandled{};
+        return DeferredLookup{.candidates = {TrackProviderIdKey{ElisaUtils::Radio, QString::number(id)}}};
     }
 
     if (!url.isValid()) {
@@ -99,7 +96,7 @@ QCoro::Task<LookupResult> RadioTrackProvider::lookupTrack(TrackLookupKey key)
         if (!data.has_value()) {
             co_return std::unexpected(data.error());
         }
-        const qulonglong resolvedId = data->databaseId() != 0 ? data->databaseId() : id;
+        const qulonglong resolvedId = data->databaseId();
         co_return TrackPtr{self->cachedOrNewById(resolvedId, std::move(*data))};
     }
 
@@ -112,8 +109,9 @@ QCoro::Task<LookupResult> RadioTrackProvider::lookupTrack(TrackLookupKey key)
             if (!self) {
                 co_return std::unexpected(ResolveError::Cancelled);
             }
-            if (data.has_value() && data->databaseId() != 0) {
-                co_return TrackPtr{self->cachedOrNewById(data->databaseId(), std::move(*data))};
+            if (data.has_value()) {
+                const qulonglong id = data->databaseId();
+                co_return TrackPtr{self->cachedOrNewById(id, std::move(*data))};
             }
         }
         DataTypes::TrackDataType meta;
@@ -285,9 +283,6 @@ QCoro::Task<void> RadioTrackProvider::tryAdoptSavedRadioAsync(QUrl url, std::wea
     }
 
     const qulonglong radioId = data->databaseId();
-    if (radioId == 0) {
-        co_return;
-    }
 
     auto track = weakTrack.lock();
     if (!track) {

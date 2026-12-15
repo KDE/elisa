@@ -110,7 +110,7 @@ QCoro::Task<LookupResult> DatabaseTrackProvider::lookupTrack(TrackLookupKey key)
         if (!data.has_value()) {
             co_return std::unexpected(data.error());
         }
-        const qulonglong resolvedId = data->databaseId() != 0 ? data->databaseId() : id;
+        const qulonglong resolvedId = data->databaseId();
         co_return TrackPtr{self->cachedOrNew(resolvedId, std::move(*data))};
     }
 
@@ -126,9 +126,6 @@ QCoro::Task<LookupResult> DatabaseTrackProvider::lookupTrack(TrackLookupKey key)
             co_return std::unexpected(data.error());
         }
         const qulonglong id = data->databaseId();
-        if (id == 0) {
-            co_return std::unexpected(ResolveError::NotFound);
-        }
         co_return TrackPtr{self->cachedOrNew(id, std::move(*data))};
     }
 
@@ -144,9 +141,6 @@ QCoro::Task<LookupResult> DatabaseTrackProvider::lookupTrack(TrackLookupKey key)
             co_return std::unexpected(data.error());
         }
         const qulonglong id = data->databaseId();
-        if (id == 0) {
-            co_return std::unexpected(ResolveError::NotFound);
-        }
         co_return TrackPtr{self->cachedOrNew(id, std::move(*data))};
     }
 
@@ -203,9 +197,7 @@ QCoro::Task<ExpansionResult> DatabaseTrackProvider::expandContainer(TrackRestore
     result.reserve(rows->size());
     for (auto &row : *rows) {
         const qulonglong id = row.databaseId();
-        if (id != 0) {
-            result.append(self->cachedOrNew(id, std::move(row)));
-        }
+        result.append(self->cachedOrNew(id, std::move(row)));
     }
     co_return result;
 }

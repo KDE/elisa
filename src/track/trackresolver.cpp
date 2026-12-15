@@ -254,7 +254,7 @@ int TrackResolver::pendingKeyCount() const
 {
     QList<TrackLookupKey> primaryKeys;
     for (const auto &pending : mPending) {
-        if (!pending->candidates.isEmpty() && !primaryKeys.contains(pending->candidates.constFirst())) {
+        if (!primaryKeys.contains(pending->candidates.constFirst())) {
             primaryKeys.append(pending->candidates.constFirst());
         }
     }
@@ -265,9 +265,6 @@ void TrackResolver::enqueuePending(QList<TrackLookupKey> candidates, const std::
 {
     QList<TrackLookupKey> uniqueCandidates;
     appendUniqueCandidates(uniqueCandidates, candidates);
-    if (uniqueCandidates.isEmpty()) {
-        return;
-    }
     auto pending = std::make_shared<PendingEntry>(PendingEntry{.candidates = std::move(uniqueCandidates), .unresolved = unresolved});
     mPending.append(pending);
 
@@ -275,7 +272,7 @@ void TrackResolver::enqueuePending(QList<TrackLookupKey> candidates, const std::
         this,
         [this, weakPending = std::weak_ptr<PendingEntry>(pending)]() {
             const auto record = weakPending.lock();
-            if (!record || !mPending.contains(record) || record->candidates.isEmpty()) {
+            if (!record || !mPending.contains(record)) {
                 return;
             }
             resolveInitialPendingAsync(weakPending, mProviders);
@@ -309,9 +306,6 @@ QCoro::Task<TrackPtr> TrackResolver::resolvePendingAsync(std::weak_ptr<PendingEn
 
     for (const auto &candidate : candidates) {
         for (const auto &provider : providers) {
-            if (!self) {
-                co_return {};
-            }
             if (!provider) {
                 continue;
             }
@@ -428,15 +422,9 @@ QCoro::Task<void> TrackResolver::recheckPendingWithProvider(QPointer<TrackProvid
 
 void TrackResolver::replacePendingTrack(const PendingRecord &pending, const TrackPtr &resolved)
 {
-    if (!mPending.removeOne(pending)) {
-        return;
-    }
+    mPending.removeOne(pending);
 
     auto unresolved = pending->unresolved.lock();
-    if (!unresolved) {
-        return;
-    }
-
     unresolved->replayBufferedCalls(*resolved);
     mNotifier.notifyReplaced(std::move(unresolved), resolved);
 }

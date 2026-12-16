@@ -22,6 +22,7 @@
 
 class QIcon;
 class QAction;
+class AbstractTrackResolver;
 class MusicListenersManager;
 class MediaPlayList;
 class MediaPlayListProxyModel;
@@ -44,6 +45,8 @@ class ELISALIB_EXPORT ElisaApplication : public QObject
     Q_PROPERTY(ElisaUtils::PlayListEntryType embeddedView READ embeddedView NOTIFY embeddedViewChanged)
 
     Q_PROPERTY(MusicListenersManager *musicManager READ musicManager NOTIFY musicManagerChanged)
+
+    Q_PROPERTY(AbstractTrackResolver *trackResolver READ trackResolver NOTIFY trackResolverChanged)
 
     Q_PROPERTY(MediaPlayList *mediaPlayList READ mediaPlayList NOTIFY mediaPlayListChanged)
 
@@ -84,6 +87,8 @@ public:
 
     [[nodiscard]] MusicListenersManager *musicManager() const;
 
+    [[nodiscard]] AbstractTrackResolver *trackResolver() const;
+
     [[nodiscard]] MediaPlayList *mediaPlayList() const;
 
     [[nodiscard]] MediaPlayListProxyModel *mediaPlayListProxyModel() const;
@@ -116,6 +121,8 @@ public:
 Q_SIGNALS:
 
     void musicManagerChanged();
+
+    void trackResolverChanged();
 
     void mediaPlayListChanged();
 

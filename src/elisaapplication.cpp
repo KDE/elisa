@@ -392,6 +392,7 @@ void ElisaApplication::initializeModels()
     Q_EMIT audioPlayerChanged();
 
     d->mTrackResolver = std::unique_ptr<TrackResolver>(TrackResolver::create(*d->mMusicManager->viewDatabase(), *d->mAudioWrapper));
+    Q_EMIT trackResolverChanged();
 
     d->mMediaPlayList = std::make_unique<MediaPlayList>(*d->mTrackResolver);
     Q_EMIT mediaPlayListChanged();
@@ -554,6 +555,11 @@ void ElisaApplication::showInFolder(const QUrl &filePath)
 MusicListenersManager *ElisaApplication::musicManager() const
 {
     return d->mMusicManager.get();
+}
+
+AbstractTrackResolver *ElisaApplication::trackResolver() const
+{
+    return d->mTrackResolver.get();
 }
 
 MediaPlayList *ElisaApplication::mediaPlayList() const

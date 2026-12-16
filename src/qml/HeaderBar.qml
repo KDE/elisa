@@ -50,12 +50,12 @@ FocusScope {
     TrackContextMetaDataModel {
         id: metaDataModel
         onLyricsChanged: lyricsView.model.setLyric(lyrics)
-        manager: ElisaApplication.musicManager
+        trackResolver: ElisaApplication.trackResolver
     }
 
     //Required for TrackContextMetaDataModel to work properly
     function initializeMetaDataModel() {
-        if (ElisaApplication.musicManager && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
+        if (ElisaApplication.trackResolver && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
             metaDataModel.initializeByUrl(trackType, fileUrl);
         }
     }
@@ -67,7 +67,7 @@ FocusScope {
     Connections {
         target: ElisaApplication
 
-        function onMusicManagerChanged() {
+        function onTrackResolverChanged() {
             headerBar.initializeMetaDataModel();
         }
     }

@@ -41,6 +41,7 @@ Window {
         id: realModel
 
         manager: ElisaApplication.musicManager
+        trackResolver: ElisaApplication.trackResolver
     }
 
     modality: Qt.NonModal
@@ -182,22 +183,18 @@ Window {
     Connections {
         target: ElisaApplication
 
-        function onMusicManagerChanged() {
-            if (trackMetadata.isCreating) {
-                realModel.initializeForNewRadio()
-            } else {
+        function onTrackResolverChanged() {
+            if (!trackMetadata.isCreating && ElisaApplication.trackResolver) {
                 realModel.initializeByUrl(trackMetadata.modelType, trackMetadata.fileName)
             }
         }
     }
 
     Component.onCompleted: {
-        if (ElisaApplication.musicManager) {
-            if (isCreating) {
-                realModel.initializeForNewRadio()
-            } else {
-                realModel.initializeByUrl(modelType, fileName)
-            }
+        if (isCreating) {
+            realModel.initializeForNewRadio()
+        } else if (ElisaApplication.trackResolver) {
+            realModel.initializeByUrl(modelType, fileName)
         }
     }
 }

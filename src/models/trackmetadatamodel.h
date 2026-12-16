@@ -13,10 +13,12 @@
 #include "elisautils.h"
 #include "filescanner.h"
 #include "modeldataloader.h"
+#include "track/abstracttrackresolver.h"
 
 #include <QAbstractListModel>
 #include <QFutureWatcher>
 #include <QMutex>
+#include <QPointer>
 #include <QQmlEngine>
 #include <QUrl>
 
@@ -36,7 +38,19 @@ class ELISALIB_EXPORT TrackMetadataModel : public QAbstractListModel
 
     Q_PROPERTY(MusicListenersManager *manager READ manager WRITE setManager NOTIFY managerChanged)
 
+    Q_PROPERTY(AbstractTrackResolver *trackResolver READ trackResolver WRITE setTrackResolver NOTIFY trackResolverChanged)
+
     Q_PROPERTY(QString lyrics READ lyrics NOTIFY lyricsChanged)
+
+    Q_PROPERTY(bool canModifyMetadata READ canModifyMetadata NOTIFY trackCapabilitiesChanged)
+
+    Q_PROPERTY(bool hasLocalFile READ hasLocalFile NOTIFY trackCapabilitiesChanged)
+
+    Q_PROPERTY(bool canAddMoreMetadata READ canAddMoreMetadata NOTIFY trackCapabilitiesChanged)
+
+    Q_PROPERTY(bool showFormImage READ showFormImage NOTIFY trackCapabilitiesChanged)
+
+    Q_PROPERTY(bool canDelete READ canDelete NOTIFY trackCapabilitiesChanged)
 
 public:
     enum ColumnRoles {
@@ -79,16 +93,24 @@ public:
 
     MusicListenersManager *manager() const;
 
+    AbstractTrackResolver *trackResolver() const;
+
     QString lyrics() const;
     QString lyricsLocation() const;
 
     qulonglong databaseId() const;
 
+    [[nodiscard]] bool canModifyMetadata() const;
+
+    [[nodiscard]] bool hasLocalFile() const;
+
+    [[nodiscard]] bool canAddMoreMetadata() const;
+
+    [[nodiscard]] bool showFormImage() const;
+
+    [[nodiscard]] bool canDelete() const;
+
 Q_SIGNALS:
-
-    void needDataByDatabaseIdAndUrl(ElisaUtils::PlayListEntryType dataType, qulonglong databaseId, const QUrl &url);
-
-    void needDataByUrl(ElisaUtils::PlayListEntryType dataType, const QUrl &fileName);
 
     void coverUrlChanged();
 
@@ -96,13 +118,17 @@ Q_SIGNALS:
 
     void managerChanged();
 
+    void trackResolverChanged();
+
     void lyricsChanged();
 
     void databaseIdChanged();
 
+    void trackCapabilitiesChanged();
+
 public Q_SLOTS:
 
-    void trackData(const TrackMetadataModel::TrackDataType &trackData);
+    void initializeWithTrack(const TrackPtr &track);
 
     void initializeByIdAndUrl(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url);
 
@@ -112,20 +138,20 @@ public Q_SLOTS:
 
     void setManager(MusicListenersManager *newManager);
 
-    void setDatabase(DatabaseInterface *trackDatabase);
-
-    void radioData(const TrackMetadataModel::TrackDataType &radiosData);
+    void setTrackResolver(AbstractTrackResolver *resolver);
 
 protected:
     void saveChanges();
 
     void undoChanges();
 
-    virtual void fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData);
-
-    virtual void fillDataForNewRadio();
-
     virtual void filterDataFromTrackData();
+
+    virtual void onCurrentTrackUpdated();
+
+    virtual void onModelCleared();
+
+    [[nodiscard]] const TrackPtr &track() const;
 
     void removeMetaData(DataTypes::ColumnsRoles metaData);
 
@@ -151,11 +177,25 @@ protected:
 
     bool metadataExists(DataTypes::ColumnsRoles metadataRole) const;
 
+    virtual void fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData);
+
+    virtual void fillDataForNewRadio();
+
 private Q_SLOTS:
 
     void lyricsValueIsReady();
 
+    void onTracksChanged(const QList<TrackChange> &changes);
+
+    void onTracksReplaced(const QList<TrackReplacement> &replacements);
+
 private:
+    void clearModelData();
+
+    void resolveTrack(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url);
+
+    void populateFromTrack(const TrackPtr &track);
+
     void fetchLyrics();
 
     void resetDisplayData();
@@ -175,6 +215,10 @@ private:
     ModelDataLoader mDataLoader;
 
     MusicListenersManager *mManager = nullptr;
+
+    QPointer<AbstractTrackResolver> mTrackResolver;
+
+    TrackPtr mTrack;
 
     // Bumped whenever the model is re-initialized or a new lyrics lookup starts;
     // a lookup result is only applied if it was started at the current generation.

@@ -8,6 +8,8 @@
 #include "trackmetadatamodel.h"
 
 #include "musiclistenersmanager.h"
+#include "track/database/databasetrack.h"
+#include "track/database/radiotrack.h"
 
 #include "lyricsLogging.h"
 
@@ -24,23 +26,6 @@
 #include <QStringDecoder>
 
 using namespace Qt::Literals::StringLiterals;
-
-QList<DataTypes::ColumnsRoles> displayFields(const ElisaUtils::PlayListEntryType dataType)
-{
-    switch (dataType) {
-    case ElisaUtils::Track:
-        return {
-            DataTypes::TitleRole,      DataTypes::ArtistRole,  DataTypes::AlbumRole,    DataTypes::AlbumArtistRole, DataTypes::TrackNumberRole,
-            DataTypes::DiscNumberRole, DataTypes::RatingRole,  DataTypes::GenreRole,    DataTypes::LyricistRole,    DataTypes::ComposerRole,
-            DataTypes::CommentRole,    DataTypes::YearRole,    DataTypes::ChannelsRole, DataTypes::BitRateRole,     DataTypes::SampleRateRole,
-            DataTypes::LastPlayDate,   DataTypes::PlayCounter, DataTypes::DurationRole, DataTypes::LyricsRole,
-        };
-    case ElisaUtils::Radio:
-        return {DataTypes::TitleRole, DataTypes::ResourceRole, DataTypes::CommentRole, DataTypes::ImageUrlRole};
-    default:
-        return {};
-    }
-}
 
 TrackMetadataModel::TrackMetadataModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -61,6 +46,10 @@ int TrackMetadataModel::rowCount(const QModelIndex &parent) const
 
 QVariant TrackMetadataModel::data(const QModelIndex &index, int role) const
 {
+    if (!index.isValid() || index.row() < 0 || index.row() >= mDisplayKeys.size()) {
+        return {};
+    }
+
     auto result = QVariant{};
     QLocale locale;
 
@@ -295,6 +284,11 @@ MusicListenersManager *TrackMetadataModel::manager() const
     return mManager;
 }
 
+AbstractTrackResolver *TrackMetadataModel::trackResolver() const
+{
+    return mTrackResolver;
+}
+
 QString TrackMetadataModel::lyrics() const
 {
     return mFullData[TrackDataType::key_type::LyricsRole].toString();
@@ -310,33 +304,112 @@ qulonglong TrackMetadataModel::databaseId() const
     return mDatabaseId;
 }
 
-void TrackMetadataModel::trackData(const TrackMetadataModel::TrackDataType &trackData)
+bool TrackMetadataModel::canModifyMetadata() const
 {
-    if (!mFileUrl.isEmpty() && trackData.resourceURI() != mFileUrl) {
+    return mTrack ? mTrack->canModifyMetadata() : false;
+}
+
+bool TrackMetadataModel::hasLocalFile() const
+{
+    return mTrack ? mTrack->hasLocalFile() : mFileUrl.isLocalFile();
+}
+
+bool TrackMetadataModel::canAddMoreMetadata() const
+{
+    return mTrack ? mTrack->canAddMoreMetadata() : false;
+}
+
+bool TrackMetadataModel::showFormImage() const
+{
+    return mTrack ? !mTrack->metadataFields().contains(DataTypes::ImageUrlRole) : true;
+}
+
+bool TrackMetadataModel::canDelete() const
+{
+    return mTrack ? mTrack->canDelete() : false;
+}
+
+const TrackPtr &TrackMetadataModel::track() const
+{
+    return mTrack;
+}
+
+void TrackMetadataModel::onCurrentTrackUpdated()
+{
+    if (mTrack && mTrack->isAvailable()) {
+        populateFromTrack(mTrack);
+    }
+}
+
+void TrackMetadataModel::onModelCleared()
+{
+}
+
+namespace
+{
+// TODO: Remove this helper and TrackMetadataModel::databaseId once track deletion
+// moves into TrackProvider (so MediaTrackMetadataForm no longer passes
+// metadataModel.databaseId to MusicListenersManager::deleteElementById).
+qulonglong databaseIdForTrack(const TrackPtr &track)
+{
+    if (const auto *dbTrack = dynamic_cast<const DatabaseTrack *>(track.get())) {
+        return dbTrack->databaseId().value_or(0);
+    }
+    if (const auto *radioTrack = dynamic_cast<const RadioTrack *>(track.get())) {
+        return radioTrack->databaseId().value_or(0);
+    }
+    return 0;
+}
+} // namespace
+
+void TrackMetadataModel::initializeWithTrack(const TrackPtr &track)
+{
+    ++mLyricsGeneration;
+
+    clearModelData();
+
+    if (!track) {
+        if (mDatabaseId != 0) {
+            mDatabaseId = 0;
+            Q_EMIT databaseIdChanged();
+        }
+        Q_EMIT trackCapabilitiesChanged();
         return;
     }
 
-    fillDataFromTrackData(trackData);
+    mTrack = track;
+    if (mTrack->isAvailable()) {
+        populateFromTrack(mTrack);
+    } else {
+        const qulonglong id = databaseIdForTrack(mTrack);
+        if (mDatabaseId != id) {
+            mDatabaseId = id;
+            Q_EMIT databaseIdChanged();
+        }
+        mFileUrl = mTrack->metadata().resourceURI();
+        Q_EMIT fileUrlChanged();
+        Q_EMIT trackCapabilitiesChanged();
+    }
 }
 
 void TrackMetadataModel::fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData)
 {
     mFullData = trackData;
-    if (!mFullData.hasElementType()) {
-        mFullData[DataTypes::ElementTypeRole] = ElisaUtils::Track;
-    }
     resetDisplayData();
 
     const auto rawFileUrl = trackData[DataTypes::ResourceRole].toUrl();
 
-    if (trackData.hasDatabaseId() || rawFileUrl.isLocalFile()) {
+    if (mTrack ? mTrack->hasLocalFile() : rawFileUrl.isLocalFile()) {
         fetchLyrics();
     } else {
         Q_EMIT lyricsChanged();
     }
 
-    mDatabaseId = trackData[DataTypes::DatabaseIdRole].toULongLong();
-    Q_EMIT databaseIdChanged();
+    const qulonglong newDatabaseId = mTrack ? databaseIdForTrack(mTrack) : trackData[DataTypes::DatabaseIdRole].toULongLong();
+    if (mDatabaseId != newDatabaseId) {
+        mDatabaseId = newDatabaseId;
+        Q_EMIT databaseIdChanged();
+    }
 
     mCoverImage = trackData[DataTypes::ImageUrlRole].toUrl();
     Q_EMIT coverUrlChanged();
@@ -349,7 +422,7 @@ void TrackMetadataModel::resetDisplayData()
 {
     beginResetModel();
     mDisplayData.clear();
-    mDisplayKeys = displayFields(mFullData.elementType());
+    mDisplayKeys = mTrack ? mTrack->metadataFields() : QList<DataTypes::ColumnsRoles>{};
 
     for (DataTypes::ColumnsRoles role : std::as_const(mDisplayKeys)) {
         if (mFullData.constFind(role) != mFullData.constEnd()) {
@@ -385,9 +458,11 @@ void TrackMetadataModel::fillLyricsDataFromTrack()
     const auto result = mLyricsValueWatcher.result();
     mDisplayData[DataTypes::LyricsRole] = result.content;
     mDisplayData[DataTypes::LyricsLocationRole] = result.location;
-    // This is safe as long as we keep the lyrics as the final tag
-    const auto lyricsIndex = index(mDisplayKeys.size() - 1);
-    Q_EMIT dataChanged(lyricsIndex, lyricsIndex);
+    const auto lyricsRow = mDisplayKeys.indexOf(DataTypes::LyricsRole);
+    if (lyricsRow >= 0) {
+        const auto lyricsIndex = index(lyricsRow);
+        Q_EMIT dataChanged(lyricsIndex, lyricsIndex);
+    }
 }
 
 const TrackMetadataModel::TrackDataType &TrackMetadataModel::allTrackData() const
@@ -416,25 +491,118 @@ void TrackMetadataModel::lyricsValueIsReady()
     }
 }
 
-void TrackMetadataModel::initializeByIdAndUrl(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url)
+void TrackMetadataModel::clearModelData()
 {
-    ++mLyricsGeneration;
-
-    if (!mFullData.isEmpty()) {
+    mTrack.reset();
+    if (!mFullData.isEmpty() || !mDisplayKeys.isEmpty()) {
         beginResetModel();
         mFullData.clear();
         mDisplayData.clear();
+        mDisplayKeys.clear();
         mCoverImage.clear();
         mFileUrl.clear();
         endResetModel();
 
+        Q_EMIT coverUrlChanged();
+        Q_EMIT fileUrlChanged();
         Q_EMIT lyricsChanged();
     }
+    onModelCleared();
+}
+
+void TrackMetadataModel::resolveTrack(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url)
+{
+    if (!mTrackResolver) {
+        Q_EMIT trackCapabilitiesChanged();
+        return;
+    }
+
+    TrackRestoreData restore;
+    restore.entryType = type;
+    restore.resourceUrl = url;
+    if (databaseId != 0) {
+        restore.providerRestoreId = QString::number(databaseId);
+    }
+
+    mTrack = mTrackResolver->trackForRestore(restore);
+    if (mTrack && mTrack->isAvailable()) {
+        populateFromTrack(mTrack);
+    } else {
+        Q_EMIT trackCapabilitiesChanged();
+    }
+}
+
+void TrackMetadataModel::populateFromTrack(const TrackPtr &track)
+{
+    if (!track) {
+        return;
+    }
+
+    DataTypes::TrackDataType data = track->metadata();
+    const QString title = track->effectiveTitle();
+    if (!title.isEmpty()) {
+        data[DataTypes::TitleRole] = title;
+    }
+    const QString artist = track->effectiveArtist();
+    if (!artist.isEmpty()) {
+        data[DataTypes::ArtistRole] = artist;
+    }
+    if (const auto duration = track->effectiveDuration(); duration.has_value()) {
+        data[DataTypes::DurationRole] = QTime::fromMSecsSinceStartOfDay(static_cast<int>(duration->count()));
+    }
+    data[DataTypes::ElementTypeRole] = QVariant::fromValue(track->entryType());
+
+    fillDataFromTrackData(data);
+    Q_EMIT trackCapabilitiesChanged();
+}
+
+void TrackMetadataModel::onTracksChanged(const QList<TrackChange> &changes)
+{
+    if (!mTrack) {
+        return;
+    }
+    for (const auto &change : changes) {
+        if (change.track == mTrack) {
+            if (mTrack->isAvailable()) {
+                onCurrentTrackUpdated();
+            } else {
+                Q_EMIT trackCapabilitiesChanged();
+            }
+            return;
+        }
+    }
+}
+
+void TrackMetadataModel::onTracksReplaced(const QList<TrackReplacement> &replacements)
+{
+    if (!mTrack) {
+        return;
+    }
+    for (const auto &replacement : replacements) {
+        if (replacement.oldTrack == mTrack && replacement.newTrack) {
+            mTrack = replacement.newTrack;
+            Q_EMIT trackCapabilitiesChanged();
+            if (mTrack->isAvailable()) {
+                onCurrentTrackUpdated();
+            }
+            return;
+        }
+    }
+}
+
+void TrackMetadataModel::initializeByIdAndUrl(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url)
+{
+    ++mLyricsGeneration;
+
+    clearModelData();
 
     mFileUrl = url;
-    mDatabaseId = databaseId;
+    if (mDatabaseId != databaseId) {
+        mDatabaseId = databaseId;
+        Q_EMIT databaseIdChanged();
+    }
 
-    Q_EMIT needDataByDatabaseIdAndUrl(type, databaseId, url);
+    resolveTrack(type, databaseId, url);
 }
 
 void TrackMetadataModel::initialize(MusicListenersManager *newManager, DatabaseInterface *trackDatabase)
@@ -451,14 +619,6 @@ void TrackMetadataModel::initialize(MusicListenersManager *newManager, DatabaseI
     if (mManager) {
         mManager->connectModel(&mDataLoader);
     }
-
-    connect(this, &TrackMetadataModel::needDataByDatabaseIdAndUrl, &mDataLoader, &ModelDataLoader::loadDataByDatabaseIdAndUrl);
-    connect(this, &TrackMetadataModel::needDataByUrl, &mDataLoader, &ModelDataLoader::loadDataByUrl);
-    connect(&mDataLoader, &ModelDataLoader::trackModified, this, &TrackMetadataModel::trackData);
-    connect(&mDataLoader, &ModelDataLoader::allTrackData, this, &TrackMetadataModel::trackData);
-    connect(&mDataLoader, &ModelDataLoader::allRadioData, this, &TrackMetadataModel::radioData);
-    connect(&mDataLoader, &ModelDataLoader::radioAdded, this, &TrackMetadataModel::radioData);
-    connect(&mDataLoader, &ModelDataLoader::radioModified, this, &TrackMetadataModel::radioData);
 }
 
 ModelDataLoader &TrackMetadataModel::modelDataLoader()
@@ -683,10 +843,16 @@ void TrackMetadataModel::initializeForNewRadio()
 {
     ++mLyricsGeneration;
 
-    mFullData.clear();
-    mDisplayData.clear();
+    clearModelData();
 
+    if (mDatabaseId != 0) {
+        mDatabaseId = 0;
+        Q_EMIT databaseIdChanged();
+    }
+
+    mTrack = std::make_shared<RadioTrack>(DataTypes::TrackDataType{}, std::nullopt);
     fillDataForNewRadio();
+    Q_EMIT trackCapabilitiesChanged();
 }
 
 void TrackMetadataModel::fillDataForNewRadio()
@@ -694,17 +860,10 @@ void TrackMetadataModel::fillDataForNewRadio()
     beginResetModel();
     mFullData.clear();
     mDisplayData.clear();
-    mDisplayKeys.clear();
+    mDisplayKeys = mTrack ? mTrack->metadataFields() : QList<DataTypes::ColumnsRoles>{};
 
-    auto allRoles = {DataTypes::TitleRole, DataTypes::ResourceRole, DataTypes::CommentRole, DataTypes::ImageUrlRole};
-
-    for (auto role : allRoles) {
-        mDisplayKeys.push_back(role);
-        if (role == DataTypes::DatabaseIdRole) {
-            mFullData[role] = -1;
-        } else {
-            mFullData[role] = QString();
-        }
+    for (const auto role : std::as_const(mDisplayKeys)) {
+        mFullData[role] = QString();
     }
     mDisplayData = mFullData;
     mFullData[DataTypes::ElementTypeRole] = ElisaUtils::Radio;
@@ -716,16 +875,7 @@ void TrackMetadataModel::initializeByUrl(ElisaUtils::PlayListEntryType type, con
 {
     ++mLyricsGeneration;
 
-    if (!mFullData.isEmpty()) {
-        beginResetModel();
-        mFullData.clear();
-        mDisplayData.clear();
-        mCoverImage.clear();
-        mFileUrl.clear();
-        endResetModel();
-
-        Q_EMIT lyricsChanged();
-    }
+    clearModelData();
 
     if (mDatabaseId != 0) {
         mDatabaseId = 0;
@@ -734,7 +884,7 @@ void TrackMetadataModel::initializeByUrl(ElisaUtils::PlayListEntryType type, con
 
     mFileUrl = url;
 
-    Q_EMIT needDataByUrl(type, url);
+    resolveTrack(type, 0, url);
 }
 
 void TrackMetadataModel::setManager(MusicListenersManager *newManager)
@@ -742,18 +892,25 @@ void TrackMetadataModel::setManager(MusicListenersManager *newManager)
     initialize(newManager, nullptr);
 }
 
-void TrackMetadataModel::setDatabase(DatabaseInterface *trackDatabase)
+void TrackMetadataModel::setTrackResolver(AbstractTrackResolver *resolver)
 {
-    initialize(nullptr, trackDatabase);
-}
-
-void TrackMetadataModel::radioData(const TrackDataType &radiosData)
-{
-    if (!mFullData.isEmpty() && mFullData[DataTypes::DatabaseIdRole].toInt() != -1 && mFullData.databaseId() != radiosData.databaseId()) {
+    if (mTrackResolver == resolver) {
         return;
     }
 
-    fillDataFromTrackData(radiosData);
+    if (mTrackResolver) {
+        disconnect(&mTrackResolver->notifier(), nullptr, this, nullptr);
+    }
+
+    mTrackResolver = resolver;
+
+    if (mTrackResolver) {
+        auto &notifier = mTrackResolver->notifier();
+        connect(&notifier, &TrackNotifier::tracksChanged, this, &TrackMetadataModel::onTracksChanged);
+        connect(&notifier, &TrackNotifier::tracksReplaced, this, &TrackMetadataModel::onTracksReplaced);
+    }
+
+    Q_EMIT trackResolverChanged();
 }
 
 #include "moc_trackmetadatamodel.cpp"

@@ -5,9 +5,17 @@
  */
 
 #include "models/trackmetadatamodel.h"
+#include "models/editabletrackmetadatamodel.h"
 #include "models/trackmetadataproxymodel.h"
 
 #include "databasetestdata.h"
+#include "faketrackresolver.h"
+#include "track/database/databasetrack.h"
+#include "track/database/databasetrackbridge.h"
+#include "track/database/databasetrackprovider.h"
+#include "track/database/radiotrack.h"
+#include "track/file/filetrack.h"
+#include "track/trackresolver.h"
 
 #include <QAbstractItemModelTester>
 #include <QDebug>
@@ -29,6 +37,38 @@
 
 #include <QSignalSpy>
 #include <QTest>
+
+class TestTrackMetadataModel : public TrackMetadataModel
+{
+public:
+    using TrackMetadataModel::TrackMetadataModel;
+
+    [[nodiscard]] int rowForRole(DataTypes::ColumnsRoles role) const
+    {
+        for (int row = 0; row < rowCount(); ++row) {
+            if (trackKey(row) == role) {
+                return row;
+            }
+        }
+        return -1;
+    }
+};
+
+class TestEditableTrackMetadataModel : public EditableTrackMetadataModel
+{
+public:
+    using EditableTrackMetadataModel::EditableTrackMetadataModel;
+
+    [[nodiscard]] int rowForRole(DataTypes::ColumnsRoles role) const
+    {
+        for (int row = 0; row < rowCount(); ++row) {
+            if (trackKey(row) == role) {
+                return row;
+            }
+        }
+        return -1;
+    }
+};
 
 constexpr auto trackRowCount = 19;
 
@@ -74,10 +114,8 @@ private Q_SLOTS:
         QCOMPARE(myModel.rowCount(), 0);
         QCOMPARE(proxyModel.rowCount(), 0);
 
-        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::DatabaseIdRole, 1},
-                                                           {DataTypes::TitleRole, QStringLiteral("title")},
-                                                           {DataTypes::AlbumRole, QStringLiteral("album")}};
-        myModel.trackData(trackData);
+        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::TitleRole, QStringLiteral("title")}, {DataTypes::AlbumRole, QStringLiteral("album")}};
+        myModel.initializeWithTrack(std::make_shared<DatabaseTrack>(1, trackData));
 
         QCOMPARE(beginResetSpy.count(), 1);
         QCOMPARE(endResetSpy.count(), 1);
@@ -106,7 +144,12 @@ private Q_SLOTS:
 
         musicDb.insertTracksList(mNewTracks);
 
-        TrackMetadataModel myModel;
+        TrackResolver resolver;
+        DatabaseTrackBridge bridge(&musicDb);
+        auto *dbProvider = new DatabaseTrackProvider(&bridge, &resolver.notifier(), &resolver);
+        resolver.registerProvider(dbProvider);
+
+        TestTrackMetadataModel myModel;
         TrackMetadataProxyModel proxyModel;
         proxyModel.setSourceModel(&myModel);
         QAbstractItemModelTester testModel(&myModel);
@@ -130,13 +173,13 @@ private Q_SLOTS:
         QCOMPARE(myModel.rowCount(), 0);
         QCOMPARE(proxyModel.rowCount(), 0);
 
-        myModel.setDatabase(&musicDb);
+        myModel.setTrackResolver(&resolver);
 
         auto trackId = musicDb.trackIdFromFileName(QUrl::fromLocalFile(QStringLiteral("/$1")));
 
         myModel.initializeByIdAndUrl(ElisaUtils::Track, trackId, QUrl::fromLocalFile(QStringLiteral("/$1")));
 
-        QCOMPARE(beginResetSpy.count(), 1);
+        QTRY_COMPARE(beginResetSpy.count(), 1);
         QCOMPARE(endResetSpy.count(), 1);
         QCOMPARE(beginInsertRowsSpy.count(), 0);
         QCOMPARE(endInsertRowsSpy.count(), 0);
@@ -144,13 +187,53 @@ private Q_SLOTS:
         QCOMPARE(beginRemovedRowsSpy.count(), 0);
         QCOMPARE(endRemovedRowsSpy.count(), 0);
         QCOMPARE(myModel.rowCount(), trackRowCount);
-        QCOMPARE(proxyModel.rowCount(), 12);
+        QCOMPARE(myModel.databaseId(), trackId);
+
+        const QList<DataTypes::ColumnsRoles> populatedRoles = {
+            DataTypes::TitleRole,
+            DataTypes::ArtistRole,
+            DataTypes::AlbumRole,
+            DataTypes::AlbumArtistRole,
+            DataTypes::TrackNumberRole,
+            DataTypes::DiscNumberRole,
+            DataTypes::RatingRole,
+            DataTypes::GenreRole,
+            DataTypes::LyricistRole,
+            DataTypes::ComposerRole,
+            DataTypes::PlayCounter,
+        };
+        // Zero/unknown duration is intentionally omitted from populated fields
+        const QList<DataTypes::ColumnsRoles> emptyRoles = {
+            DataTypes::DurationRole,
+            DataTypes::CommentRole,
+            DataTypes::YearRole,
+            DataTypes::ChannelsRole,
+            DataTypes::BitRateRole,
+            DataTypes::SampleRateRole,
+            DataTypes::LastPlayDate,
+            DataTypes::LyricsRole,
+        };
+        auto verifyFieldPresence = [&]() {
+            QCOMPARE(proxyModel.rowCount(), populatedRoles.size());
+            for (const auto role : populatedRoles) {
+                const int row = myModel.rowForRole(role);
+                QVERIFY2(row >= 0, qPrintable(QString::number(static_cast<int>(role))));
+                QVERIFY2(myModel.data(myModel.index(row, 0), TrackMetadataModel::HasDataRole).toBool(), qPrintable(QString::number(static_cast<int>(role))));
+            }
+            for (const auto role : emptyRoles) {
+                const int row = myModel.rowForRole(role);
+                QVERIFY2(row >= 0, qPrintable(QString::number(static_cast<int>(role))));
+                QVERIFY2(!myModel.data(myModel.index(row, 0), TrackMetadataModel::HasDataRole).toBool(), qPrintable(QString::number(static_cast<int>(role))));
+            }
+        };
+        verifyFieldPresence();
 
         proxyModel.setShowTagsWithNoData(true);
         QCOMPARE(proxyModel.rowCount(), trackRowCount);
         proxyModel.setShowTagsWithNoData(false);
 
         musicDb.trackHasStartedPlaying(QUrl::fromLocalFile(QStringLiteral("/$2")), QDateTime::currentDateTime());
+        QCoreApplication::processEvents();
 
         QCOMPARE(beginResetSpy.count(), 1);
         QCOMPARE(endResetSpy.count(), 1);
@@ -160,7 +243,7 @@ private Q_SLOTS:
         QCOMPARE(beginRemovedRowsSpy.count(), 0);
         QCOMPARE(endRemovedRowsSpy.count(), 0);
         QCOMPARE(myModel.rowCount(), trackRowCount);
-        QCOMPARE(proxyModel.rowCount(), 12);
+        verifyFieldPresence();
 
         proxyModel.setShowTagsWithNoData(true);
         QCOMPARE(proxyModel.rowCount(), trackRowCount);
@@ -168,7 +251,9 @@ private Q_SLOTS:
 
     void initializeByUrlResetsModelAndClearsDatabaseId()
     {
+        FakeTrackResolver resolver;
         TrackMetadataModel myModel;
+        myModel.setTrackResolver(&resolver);
         TrackMetadataProxyModel proxyModel;
         proxyModel.setSourceModel(&myModel);
         QAbstractItemModelTester testModel(&myModel);
@@ -177,12 +262,10 @@ private Q_SLOTS:
         QSignalSpy beginResetSpy(&myModel, &TrackMetadataModel::modelAboutToBeReset);
         QSignalSpy endResetSpy(&myModel, &TrackMetadataModel::modelReset);
         QSignalSpy databaseIdChangedSpy(&myModel, &TrackMetadataModel::databaseIdChanged);
-        QSignalSpy needDataByUrlSpy(&myModel, &TrackMetadataModel::needDataByUrl);
 
-        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::DatabaseIdRole, 84},
-                                                           {DataTypes::TitleRole, QStringLiteral("Duvet")},
+        auto trackData = TrackMetadataModel::TrackDataType{{DataTypes::TitleRole, QStringLiteral("Duvet")},
                                                            {DataTypes::AlbumRole, QStringLiteral("The Race of a Thousand Camels")}};
-        myModel.trackData(trackData);
+        myModel.initializeWithTrack(std::make_shared<DatabaseTrack>(84, trackData));
 
         QCOMPARE(myModel.databaseId(), 84);
         QCOMPARE(beginResetSpy.count(), 1);
@@ -198,7 +281,6 @@ private Q_SLOTS:
         QCOMPARE(endResetSpy.count(), 2);
         QCOMPARE(databaseIdChangedSpy.count(), 2);
         QCOMPARE(proxyModel.rowCount(), 0);
-        QCOMPARE(needDataByUrlSpy.count(), 1);
 
         // Calling initializeByUrl again while empty must not emit another reset or databaseIdChanged
         const auto thirdUrl = QUrl::fromLocalFile(QStringLiteral("/third.mp3"));
@@ -208,7 +290,6 @@ private Q_SLOTS:
         QCOMPARE(beginResetSpy.count(), 2);
         QCOMPARE(endResetSpy.count(), 2);
         QCOMPARE(databaseIdChangedSpy.count(), 2);
-        QCOMPARE(needDataByUrlSpy.count(), 2);
     }
 
     void fetchesSidecarLyricsForNonIndexedLocalFile()
@@ -229,11 +310,7 @@ private Q_SLOTS:
         QAbstractItemModelTester testModel(&myModel);
         QSignalSpy lyricsChangedSpy(&myModel, &TrackMetadataModel::lyricsChanged);
 
-        const auto trackData = TrackMetadataModel::TrackDataType{
-            {DataTypes::ResourceRole, localAudioUrl},
-            {DataTypes::TitleRole, QStringLiteral("Sample")},
-        };
-        myModel.trackData(trackData);
+        myModel.initializeWithTrack(std::make_shared<FileTrack>(localAudioUrl, QStringLiteral("Sample")));
 
         QTRY_COMPARE(lyricsChangedSpy.count(), 1);
         QCOMPARE(myModel.lyrics(), QString::fromLocal8Bit(lyrics));
@@ -256,7 +333,7 @@ private Q_SLOTS:
 
         const QUrl localAudioUrl = QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sample.mp3")));
         auto myModel = std::make_unique<TrackMetadataModel>();
-        myModel->trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, localAudioUrl}, { DataTypes::TitleRole, QStringLiteral("Sample") }});
+        myModel->initializeWithTrack(std::make_shared<FileTrack>(localAudioUrl, QStringLiteral("Sample")));
 
         // Give the pool worker a moment to enter readAll() so the future is running.
         QTest::qWait(50);
@@ -298,8 +375,7 @@ private Q_SLOTS:
         lrcFile.close();
 
         TrackMetadataModel myModel;
-        myModel.trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sample.mp3")))},
-                                                            {DataTypes::TitleRole, QStringLiteral("Sample")}});
+        myModel.initializeWithTrack(std::make_shared<FileTrack>(QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sample.mp3"))), QStringLiteral("Sample")));
         // switch to another track before the lookup result is delivered
         myModel.initializeByUrl(ElisaUtils::Track, QUrl::fromLocalFile(QStringLiteral("/other.mp3")));
 
@@ -323,9 +399,7 @@ private Q_SLOTS:
         QVERIFY(fifoFd >= 0);
 
         TrackMetadataModel myModel;
-        myModel.trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(dirA.filePath(QStringLiteral("sample.mp3")))},
-                                                            { DataTypes::TitleRole,
-                                                              QStringLiteral("A") }});
+        myModel.initializeWithTrack(std::make_shared<FileTrack>(QUrl::fromLocalFile(dirA.filePath(QStringLiteral("sample.mp3"))), QStringLiteral("A")));
 
         // Give the pool worker a moment to enter readAll() so the first lookup is in flight.
         QTest::qWait(50);
@@ -339,9 +413,7 @@ private Q_SLOTS:
         lrcFile.close();
 
         myModel.initializeByUrl(ElisaUtils::Track, QUrl::fromLocalFile(dirB.filePath(QStringLiteral("sample.mp3"))));
-        myModel.trackData(TrackMetadataModel::TrackDataType{{DataTypes::ResourceRole, QUrl::fromLocalFile(dirB.filePath(QStringLiteral("sample.mp3")))},
-                                                            { DataTypes::TitleRole,
-                                                              QStringLiteral("B") }});
+        myModel.initializeWithTrack(std::make_shared<FileTrack>(QUrl::fromLocalFile(dirB.filePath(QStringLiteral("sample.mp3"))), QStringLiteral("B")));
 
         QTRY_COMPARE(myModel.lyrics(), QStringLiteral("[00:01.00]Second\n"));
 
@@ -355,6 +427,61 @@ private Q_SLOTS:
 #else
         QSKIP("Requires POSIX FIFO");
 #endif
+    }
+
+    void tracksChangedAndReplacedUpdateModel()
+    {
+        class CapturingResolver : public FakeTrackResolver
+        {
+        public:
+            TrackPtr pendingTrack;
+
+            [[nodiscard]] TrackPtr trackForRestore(const TrackRestoreData &data) override
+            {
+                pendingTrack = FakeTrackResolver::trackForRestore(data);
+                return pendingTrack;
+            }
+        };
+
+        CapturingResolver resolver;
+        TrackMetadataModel myModel;
+        myModel.setTrackResolver(&resolver);
+        QAbstractItemModelTester testModel(&myModel);
+
+        const QUrl url = QUrl::fromLocalFile(QStringLiteral("/live-track.ogg"));
+        myModel.initializeByUrl(ElisaUtils::Track, url);
+        QVERIFY(resolver.pendingTrack != nullptr);
+        QCOMPARE(myModel.rowCount(), 0);
+
+        auto resolved = std::make_shared<FileTrack>(url, QStringLiteral("Initial Title"), &resolver.notifier());
+        resolver.notifier().notifyReplaced(resolver.pendingTrack, resolved);
+        QCOMPARE(myModel.rowCount(), trackRowCount);
+        QCOMPARE(myModel.data(myModel.index(0, 0), Qt::DisplayRole).toString(), QStringLiteral("Initial Title"));
+        QCOMPARE(myModel.canModifyMetadata(), true);
+        QCOMPARE(myModel.hasLocalFile(), true);
+        QCOMPARE(myModel.canAddMoreMetadata(), true);
+        QCOMPARE(myModel.showFormImage(), true);
+        QCOMPARE(myModel.canDelete(), false);
+
+        DataTypes::TrackDataType updated;
+        updated[DataTypes::ResourceRole] = url;
+        updated[DataTypes::TitleRole] = QStringLiteral("Updated Title");
+        resolved->setMetadata(updated);
+        QCOMPARE(myModel.data(myModel.index(0, 0), Qt::DisplayRole).toString(), QStringLiteral("Updated Title"));
+
+        // Radio track reports stream capabilities (editable & deletable, no local file/form-image/add-tags)
+        const QUrl radioUrl(QStringLiteral("https://example.com/stream"));
+        myModel.initializeByUrl(ElisaUtils::Radio, radioUrl);
+        DataTypes::TrackDataType radioMeta;
+        radioMeta[DataTypes::ResourceRole] = radioUrl;
+        radioMeta[DataTypes::TitleRole] = QStringLiteral("Station");
+        auto radio = std::make_shared<RadioTrack>(radioMeta, 7, &resolver.notifier());
+        resolver.notifier().notifyReplaced(resolver.pendingTrack, radio);
+        QCOMPARE(myModel.canModifyMetadata(), true);
+        QCOMPARE(myModel.hasLocalFile(), false);
+        QCOMPARE(myModel.canAddMoreMetadata(), false);
+        QCOMPARE(myModel.showFormImage(), false);
+        QCOMPARE(myModel.canDelete(), true);
     }
 };
 

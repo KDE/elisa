@@ -31,6 +31,40 @@ bool RadioTrack::canModifyMetadata() const
     return true;
 }
 
+bool RadioTrack::canDelete() const
+{
+    return databaseId().has_value();
+}
+
+QList<DataTypes::ColumnsRoles> RadioTrack::metadataFields() const
+{
+    return {
+        DataTypes::TitleRole,
+        DataTypes::ResourceRole,
+        DataTypes::CommentRole,
+        DataTypes::ImageUrlRole,
+    };
+}
+
+bool RadioTrack::isMetadataFieldReadOnly(DataTypes::ColumnsRoles role) const
+{
+    switch (role) {
+    case DataTypes::TitleRole:
+    case DataTypes::ResourceRole:
+    case DataTypes::CommentRole:
+    case DataTypes::ImageUrlRole:
+        return false;
+    default:
+        return true;
+    }
+}
+
+bool RadioTrack::isMetadataFieldRemovable(DataTypes::ColumnsRoles role) const
+{
+    Q_UNUSED(role)
+    return false;
+}
+
 QString RadioTrack::effectiveTitle() const
 {
     if (mLiveMetadata.has_value() && !mLiveMetadata->title.isEmpty()) {
@@ -107,8 +141,8 @@ void RadioTrack::setRuntimeDuration(std::chrono::milliseconds runtimeDuration)
 TrackRestoreData RadioTrack::toRestoreData() const
 {
     auto data = Track::toRestoreData();
-    if (mDatabaseId.has_value() && *mDatabaseId != 0) {
-        data.providerRestoreId = QString::number(*mDatabaseId);
+    if (const auto id = databaseId(); id.has_value()) {
+        data.providerRestoreId = QString::number(*id);
     }
     return data;
 }
@@ -120,13 +154,13 @@ std::optional<RadioTrack::LiveStreamMetadata> RadioTrack::liveStreamMetadata() c
 
 void RadioTrack::adoptDatabaseIdentity(qulonglong databaseId, DataTypes::TrackDataType metadata)
 {
-    mDatabaseId = databaseId;
+    mDatabaseId = databaseId != 0 ? std::optional<qulonglong>{databaseId} : std::nullopt;
     setMetadata(std::move(metadata));
 }
 
 void RadioTrack::adoptFallbackMetadata(const DataTypes::TrackDataType &fallback)
 {
-    if (mDatabaseId.has_value() && *mDatabaseId != 0) {
+    if (databaseId().has_value()) {
         return;
     }
 
@@ -147,5 +181,8 @@ void RadioTrack::adoptFallbackMetadata(const DataTypes::TrackDataType &fallback)
 
 std::optional<qulonglong> RadioTrack::databaseId() const
 {
+    if (!mDatabaseId.has_value() || *mDatabaseId == 0) {
+        return std::nullopt;
+    }
     return mDatabaseId;
 }

@@ -29,8 +29,14 @@ public:
     ~RadioTrack() override;
 
     [[nodiscard]] ElisaUtils::PlayListEntryType entryType() const override;
+    [[nodiscard]] std::optional<qulonglong> databaseId() const;
     [[nodiscard]] bool isLiveStream() const override;
     [[nodiscard]] bool canModifyMetadata() const override;
+    [[nodiscard]] bool canDelete() const override;
+
+    [[nodiscard]] QList<DataTypes::ColumnsRoles> metadataFields() const override;
+    [[nodiscard]] bool isMetadataFieldReadOnly(DataTypes::ColumnsRoles role) const override;
+    [[nodiscard]] bool isMetadataFieldRemovable(DataTypes::ColumnsRoles role) const override;
 
     [[nodiscard]] QString effectiveTitle() const override;
     [[nodiscard]] QString effectiveArtist() const override;
@@ -49,8 +55,6 @@ public:
 
 private:
     friend class RadioTrackProvider;
-
-    [[nodiscard]] std::optional<qulonglong> databaseId() const;
 
     std::optional<qulonglong> mDatabaseId;
     std::optional<LiveStreamMetadata> mLiveMetadata;

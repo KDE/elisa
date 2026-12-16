@@ -16,6 +16,7 @@ public:
     ~DatabaseTrack() override;
 
     [[nodiscard]] ElisaUtils::PlayListEntryType entryType() const override;
+    [[nodiscard]] std::optional<qulonglong> databaseId() const;
     [[nodiscard]] bool canModifyMetadata() const override;
     [[nodiscard]] TrackRestoreData toRestoreData() const override;
 

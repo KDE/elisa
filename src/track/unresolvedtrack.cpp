@@ -27,6 +27,11 @@ bool UnresolvedTrack::isLiveStream() const
     return mEntryType == ElisaUtils::Radio;
 }
 
+QList<DataTypes::ColumnsRoles> UnresolvedTrack::metadataFields() const
+{
+    return {};
+}
+
 TrackRestoreData UnresolvedTrack::toRestoreData() const
 {
     auto data = Track::toRestoreData();

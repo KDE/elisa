@@ -548,6 +548,129 @@ private Q_SLOTS:
         emptyCriteria.title = u"Track 1"_s;
         QVERIFY(!emptyCriteria.isEmpty());
     }
+
+    void testMetadataSchemaValidationAndCapabilities()
+    {
+        // Local DatabaseTrack
+        auto dbTrack = std::make_shared<DatabaseTrack>(42, makeMeta(u"FLAC Song"_s, QUrl::fromLocalFile(u"/music/song.flac"_s)), nullptr);
+        QCOMPARE(dbTrack->databaseId(), std::optional<qulonglong>{42});
+        QCOMPARE(dbTrack->metadataFields().size(), 19);
+        QVERIFY(dbTrack->metadataFields().contains(DataTypes::TitleRole));
+        QVERIFY(dbTrack->metadataFields().contains(DataTypes::LyricsRole));
+        QVERIFY(!dbTrack->metadataFields().contains(DataTypes::ResourceRole));
+        QVERIFY(dbTrack->canModifyMetadata());
+        QVERIFY(!dbTrack->canDelete());
+        QVERIFY(dbTrack->canAddMoreMetadata());
+        QVERIFY(dbTrack->hasLocalFile());
+        QVERIFY(!dbTrack->isMetadataFieldReadOnly(DataTypes::TitleRole));
+        QVERIFY(!dbTrack->isMetadataFieldReadOnly(DataTypes::ArtistRole));
+        QVERIFY(dbTrack->isMetadataFieldReadOnly(DataTypes::ResourceRole));
+        QVERIFY(dbTrack->isMetadataFieldReadOnly(DataTypes::DurationRole));
+        QVERIFY(dbTrack->isMetadataFieldReadOnly(DataTypes::BitRateRole));
+        QVERIFY(dbTrack->isMetadataFieldRemovable(DataTypes::TitleRole));
+        QVERIFY(dbTrack->isMetadataFieldRemovable(DataTypes::ArtistRole));
+        QVERIFY(!dbTrack->isMetadataFieldRemovable(DataTypes::DurationRole));
+        QVERIFY(!dbTrack->isMetadataFieldRemovable(DataTypes::ResourceRole));
+
+        DataTypes::TrackDataType validDraft;
+        validDraft[DataTypes::TitleRole] = u"Edited Title"_s;
+        QVERIFY(dbTrack->validateMetadata(validDraft).has_value());
+
+        DataTypes::TrackDataType emptyTitleDraft;
+        emptyTitleDraft[DataTypes::TitleRole] = QString{};
+        const auto emptyTitleRes = dbTrack->validateMetadata(emptyTitleDraft);
+        QVERIFY(!emptyTitleRes.has_value());
+        QVERIFY(!emptyTitleRes.error().isEmpty());
+
+        // Remote (non-local) DatabaseTrack is read-only
+        auto remoteDbTrack = std::make_shared<DatabaseTrack>(43, makeMeta(u"Remote Song"_s, QUrl(u"https://example.com/song.mp3"_s)), nullptr);
+        QVERIFY(!remoteDbTrack->canModifyMetadata());
+        QVERIFY(!remoteDbTrack->canAddMoreMetadata());
+        QVERIFY(!remoteDbTrack->hasLocalFile());
+        QVERIFY(remoteDbTrack->isMetadataFieldReadOnly(DataTypes::TitleRole));
+        QVERIFY(!remoteDbTrack->isMetadataFieldRemovable(DataTypes::TitleRole));
+
+        // FileTrack
+        auto fileTrack = std::make_shared<FileTrack>(QUrl::fromLocalFile(u"/tmp/unindexed.ogg"_s), u"Unindexed"_s, nullptr);
+        QCOMPARE(fileTrack->metadataFields().size(), 19);
+        QVERIFY(fileTrack->canModifyMetadata());
+        QVERIFY(!fileTrack->canDelete());
+        QVERIFY(fileTrack->canAddMoreMetadata());
+        QVERIFY(fileTrack->hasLocalFile());
+        QVERIFY(!fileTrack->isMetadataFieldReadOnly(DataTypes::TitleRole));
+        QVERIFY(fileTrack->isMetadataFieldRemovable(DataTypes::TitleRole));
+        QVERIFY(fileTrack->validateMetadata(validDraft).has_value());
+
+        DataTypes::TrackDataType validUrlDraft = validDraft;
+        validUrlDraft[DataTypes::ResourceRole] = QUrl::fromLocalFile(u"/tmp/edited.ogg"_s);
+        QVERIFY(fileTrack->validateMetadata(validUrlDraft).has_value());
+
+        DataTypes::TrackDataType badUrlDraft = validDraft;
+        badUrlDraft[DataTypes::ResourceRole] = QUrl(u"relative/path.ogg"_s);
+        const auto badFileUrl = fileTrack->validateMetadata(badUrlDraft);
+        QVERIFY(!badFileUrl.has_value());
+        QCOMPARE(badFileUrl.error(), u"Invalid URL."_s);
+
+        // Saved RadioTrack
+        auto savedRadio = std::make_shared<RadioTrack>(makeMeta(u"My Radio"_s, QUrl(u"http://radio.example.com/stream"_s)), qulonglong{7}, nullptr);
+        QCOMPARE(savedRadio->databaseId(), std::optional<qulonglong>{7});
+        const QList<DataTypes::ColumnsRoles> expectedRadioFields = {
+            DataTypes::TitleRole,
+            DataTypes::ResourceRole,
+            DataTypes::CommentRole,
+            DataTypes::ImageUrlRole,
+        };
+        QCOMPARE(savedRadio->metadataFields(), expectedRadioFields);
+        QVERIFY(savedRadio->canModifyMetadata());
+        QVERIFY(savedRadio->canDelete());
+        QVERIFY(!savedRadio->canAddMoreMetadata());
+        QVERIFY(!savedRadio->hasLocalFile());
+        QVERIFY(!savedRadio->isMetadataFieldReadOnly(DataTypes::TitleRole));
+        QVERIFY(!savedRadio->isMetadataFieldReadOnly(DataTypes::ResourceRole));
+        QVERIFY(!savedRadio->isMetadataFieldReadOnly(DataTypes::CommentRole));
+        QVERIFY(!savedRadio->isMetadataFieldReadOnly(DataTypes::ImageUrlRole));
+        QVERIFY(savedRadio->isMetadataFieldReadOnly(DataTypes::ArtistRole));
+        QVERIFY(!savedRadio->isMetadataFieldRemovable(DataTypes::TitleRole));
+        QVERIFY(!savedRadio->isMetadataFieldRemovable(DataTypes::ResourceRole));
+
+        DataTypes::TrackDataType radioDraft;
+        radioDraft[DataTypes::TitleRole] = u"Radio Name"_s;
+        radioDraft[DataTypes::ResourceRole] = QUrl(u"not-a-valid-url"_s);
+        const auto badRadioUrl = savedRadio->validateMetadata(radioDraft);
+        QVERIFY(!badRadioUrl.has_value());
+        QVERIFY(!badRadioUrl.error().isEmpty());
+
+        radioDraft[DataTypes::ResourceRole] = QUrl(u"https://stream.example.com/live"_s);
+        QVERIFY(savedRadio->validateMetadata(radioDraft).has_value());
+
+        radioDraft[DataTypes::TitleRole] = QString{};
+        const auto emptyRadioTitle = savedRadio->validateMetadata(radioDraft);
+        QVERIFY(!emptyRadioTitle.has_value());
+        QVERIFY(!emptyRadioTitle.error().isEmpty());
+
+        // Unsaved RadioTrack cannot be deleted
+        auto unsavedRadio = std::make_shared<RadioTrack>(DataTypes::TrackDataType{}, std::nullopt, nullptr);
+        QVERIFY(!unsavedRadio->databaseId().has_value());
+        QVERIFY(!unsavedRadio->canDelete());
+        QVERIFY(unsavedRadio->canModifyMetadata());
+        QCOMPARE(unsavedRadio->metadataFields(), expectedRadioFields);
+        QVERIFY(!unsavedRadio->validateMetadata(DataTypes::TrackDataType{}).has_value());
+
+        // RadioTrack with databaseId 0 normalizes to nullopt (matching DatabaseTrack)
+        auto zeroIdRadio = std::make_shared<RadioTrack>(makeMeta(u"Zero Radio"_s, QUrl(u"https://radio.example.com/zero"_s)), qulonglong{0}, nullptr);
+        QVERIFY(!zeroIdRadio->databaseId().has_value());
+        QVERIFY(!zeroIdRadio->canDelete());
+
+        // UnresolvedTrack
+        auto unresolved =
+            std::make_shared<UnresolvedTrack>(makeMeta(u"Loading"_s, QUrl::fromLocalFile(u"/tmp/loading.ogg"_s)), ElisaUtils::Track, u"1"_s, nullptr);
+        QVERIFY(unresolved->metadataFields().isEmpty());
+        QVERIFY(!unresolved->canModifyMetadata());
+        QVERIFY(!unresolved->canDelete());
+        QVERIFY(!unresolved->canAddMoreMetadata());
+        QVERIFY(unresolved->isMetadataFieldReadOnly(DataTypes::TitleRole));
+        QVERIFY(!unresolved->isMetadataFieldRemovable(DataTypes::TitleRole));
+    }
 };
 
 QTEST_APPLESS_MAIN(TrackTest)

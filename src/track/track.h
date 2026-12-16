@@ -13,11 +13,13 @@
 #include "trackrestoredata.h"
 #include "trackutils.h"
 
+#include <QList>
 #include <QPointer>
 #include <QString>
 #include <QUrl>
 
 #include <chrono>
+#include <expected>
 #include <memory>
 #include <optional>
 
@@ -52,6 +54,14 @@ public:
     [[nodiscard]] virtual std::optional<std::chrono::milliseconds> effectiveDuration() const;
     [[nodiscard]] virtual bool isLiveStream() const;
     [[nodiscard]] virtual bool canModifyMetadata() const;
+    [[nodiscard]] virtual bool canDelete() const;
+    [[nodiscard]] virtual bool canAddMoreMetadata() const;
+    [[nodiscard]] virtual bool hasLocalFile() const;
+
+    [[nodiscard]] virtual QList<DataTypes::ColumnsRoles> metadataFields() const;
+    [[nodiscard]] virtual bool isMetadataFieldReadOnly(DataTypes::ColumnsRoles role) const;
+    [[nodiscard]] virtual bool isMetadataFieldRemovable(DataTypes::ColumnsRoles role) const;
+    [[nodiscard]] virtual std::expected<void, QString> validateMetadata(const DataTypes::TrackDataType &draft) const;
 
     [[nodiscard]] virtual TrackRestoreData toRestoreData() const;
 

@@ -112,6 +112,109 @@ bool Track::canModifyMetadata() const
     return false;
 }
 
+bool Track::canDelete() const
+{
+    return false;
+}
+
+bool Track::canAddMoreMetadata() const
+{
+    return canModifyMetadata() && !isLiveStream();
+}
+
+bool Track::hasLocalFile() const
+{
+    return mMetadata.resourceURI().isLocalFile();
+}
+
+QList<DataTypes::ColumnsRoles> Track::metadataFields() const
+{
+    return {
+        DataTypes::TitleRole,      DataTypes::ArtistRole,  DataTypes::AlbumRole,    DataTypes::AlbumArtistRole, DataTypes::TrackNumberRole,
+        DataTypes::DiscNumberRole, DataTypes::RatingRole,  DataTypes::GenreRole,    DataTypes::LyricistRole,    DataTypes::ComposerRole,
+        DataTypes::CommentRole,    DataTypes::YearRole,    DataTypes::ChannelsRole, DataTypes::BitRateRole,     DataTypes::SampleRateRole,
+        DataTypes::LastPlayDate,   DataTypes::PlayCounter, DataTypes::DurationRole, DataTypes::LyricsRole,
+    };
+}
+
+bool Track::isMetadataFieldReadOnly(DataTypes::ColumnsRoles role) const
+{
+    if (!canModifyMetadata()) {
+        return true;
+    }
+
+    switch (role) {
+    case DataTypes::TitleRole:
+    case DataTypes::ArtistRole:
+    case DataTypes::AlbumRole:
+    case DataTypes::AlbumArtistRole:
+    case DataTypes::TrackNumberRole:
+    case DataTypes::DiscNumberRole:
+    case DataTypes::RatingRole:
+    case DataTypes::GenreRole:
+    case DataTypes::LyricistRole:
+    case DataTypes::ComposerRole:
+    case DataTypes::CommentRole:
+    case DataTypes::YearRole:
+    case DataTypes::LyricsRole:
+    case DataTypes::ImageUrlRole:
+        return false;
+    default:
+        return true;
+    }
+}
+
+bool Track::isMetadataFieldRemovable(DataTypes::ColumnsRoles role) const
+{
+    if (!canModifyMetadata()) {
+        return false;
+    }
+
+    switch (role) {
+    case DataTypes::TitleRole:
+    case DataTypes::ArtistRole:
+    case DataTypes::AlbumRole:
+    case DataTypes::AlbumArtistRole:
+    case DataTypes::TrackNumberRole:
+    case DataTypes::DiscNumberRole:
+    case DataTypes::RatingRole:
+    case DataTypes::GenreRole:
+    case DataTypes::LyricistRole:
+    case DataTypes::ComposerRole:
+    case DataTypes::CommentRole:
+    case DataTypes::YearRole:
+    case DataTypes::LyricsRole:
+    case DataTypes::BitRateRole:
+    case DataTypes::ChannelsRole:
+    case DataTypes::SampleRateRole:
+        return true;
+    default:
+        return false;
+    }
+}
+
+std::expected<void, QString> Track::validateMetadata(const DataTypes::TrackDataType &draft) const
+{
+    QUrl resourceUrl;
+    if (const auto it = draft.constFind(DataTypes::ResourceRole); it != draft.cend()) {
+        if (it->canConvert<QUrl>()) {
+            resourceUrl = it->toUrl();
+        }
+    } else {
+        resourceUrl = mMetadata.resourceURI();
+    }
+
+    if (resourceUrl.scheme().isEmpty() || !resourceUrl.isValid() || resourceUrl.isRelative()) {
+        return std::unexpected(i18nc("@info:status Error message when track URL is invalid", "Invalid URL."));
+    }
+
+    if (draft.value(DataTypes::TitleRole).toString().isEmpty()) {
+        return std::unexpected(i18nc("@info:status Error message when track title is empty", "Empty title."));
+    }
+
+    return {};
+}
+
 TrackRestoreData Track::toRestoreData() const
 {
     TrackRestoreData data;

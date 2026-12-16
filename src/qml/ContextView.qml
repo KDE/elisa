@@ -49,7 +49,7 @@ Kirigami.Page {
     TrackContextMetaDataModel {
         id: metaDataModel
         onLyricsChanged: lyricsView.model.setLyric(lyrics)
-        manager: ElisaApplication.musicManager
+        trackResolver: ElisaApplication.trackResolver
     }
 
     TrackMetadataProxyModel {
@@ -387,7 +387,7 @@ Kirigami.Page {
                     Kirigami.Action {
                         text: KI18n.i18nc("@action:button", "Show In Folder")
                         icon.name: 'document-open-folder'
-                        visible: metaDataModel.fileUrl.toString() !== "" && !metaDataModel.fileUrl.toString().startsWith("http") && !metaDataModel.fileUrl.toString().startsWith("rtsp")
+                        visible: metaDataModel.hasLocalFile
                         onTriggered: {
                             ElisaApplication.showInFolder(metaDataModel.fileUrl)
                         }
@@ -398,7 +398,7 @@ Kirigami.Page {
     }
 
     function initializeMetaDataModel() {
-        if (ElisaApplication.musicManager && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
+        if (ElisaApplication.trackResolver && trackType !== undefined && fileUrl !== undefined && fileUrl.toString().length !== 0) {
             metaDataModel.initializeByUrl(trackType, fileUrl)
         }
     }
@@ -410,7 +410,7 @@ Kirigami.Page {
     Connections {
         target: ElisaApplication
 
-        function onMusicManagerChanged() {
+        function onTrackResolverChanged() {
             topItem.initializeMetaDataModel()
         }
     }

@@ -76,12 +76,10 @@ Kirigami.ScrollablePage {
     ]
 
     Component.onCompleted: {
-        if (ElisaApplication.musicManager) {
-            if (isCreating) {
-                realModel.initializeForNewRadio()
-            } else {
-                realModel.initializeByUrl(modelType, fileName)
-            }
+        if (isCreating) {
+            realModel.initializeForNewRadio()
+        } else if (ElisaApplication.trackResolver) {
+            realModel.initializeByUrl(modelType, fileName)
         }
     }
 
@@ -92,10 +90,8 @@ Kirigami.ScrollablePage {
         Connections {
             target: ElisaApplication
 
-            function onMusicManagerChanged() {
-                if (trackMetadata.isCreating) {
-                    realModel.initializeForNewRadio()
-                } else {
+            function onTrackResolverChanged() {
+                if (!trackMetadata.isCreating && ElisaApplication.trackResolver) {
                     realModel.initializeByUrl(trackMetadata.modelType, trackMetadata.fileName)
                 }
             }
@@ -104,6 +100,7 @@ Kirigami.ScrollablePage {
         EditableTrackMetadataModel {
             id: realModel
             manager: ElisaApplication.musicManager
+            trackResolver: ElisaApplication.trackResolver
         }
 
         // file location

@@ -19,8 +19,16 @@
 #include "upnpssdpengine.h"
 #endif
 
+#include "track/abstracttrackresolver.h"
+
 #include <QAbstractProxyModel>
 #include <QQmlEngine>
+
+struct ForeignAbstractTrackResolver {
+    Q_GADGET
+    QML_FOREIGN(AbstractTrackResolver)
+    QML_ANONYMOUS
+};
 
 struct ForeignQAbstractItemModel {
     Q_GADGET

@@ -456,7 +456,7 @@ public:
 
     bool mInitFinished = false;
 
-    const DatabaseInterface::DatabaseVersion mLatestDatabaseVersion = DatabaseInterface::V18;
+    const DatabaseInterface::DatabaseVersion mLatestDatabaseVersion = DatabaseInterface::V19;
 
     struct TableSchema {
         QString name;
@@ -3610,6 +3610,27 @@ UPDATE Radios SET HttpAddress='https://direct.francemusique.fr/live/francemusiqu
     qCInfo(orgKdeElisaDatabase) << __FUNCTION__ << "finished update to v18 of database schema";
 }
 
+void DatabaseInterface::upgradeDatabaseV19()
+{
+    qCInfo(orgKdeElisaDatabase) << __FUNCTION__ << "begin update to v19 of database schema";
+
+    {
+        QSqlQuery sqlQuery(d->mTracksDatabase);
+
+        const bool result = sqlQuery.exec(
+            uR"(UPDATE Radios SET HttpAddress='https://c64radio.com/listen/the_sid_station/radio.mp3', ImageAddress='https://c64radio.com/assets/c64.jpg' WHERE HttpAddress IN ('http://ams1.reliastream.com:8054/stream', 'https://solid24.streamupsolutions.com/proxy/icfablwz/stream'))"_s);
+
+        if (!result) {
+            qCWarning(orgKdeElisaDatabase) << __FUNCTION__ << sqlQuery.lastQuery();
+            qCWarning(orgKdeElisaDatabase) << __FUNCTION__ << sqlQuery.lastError();
+
+            Q_EMIT databaseError();
+        }
+    }
+
+    qCInfo(orgKdeElisaDatabase) << __FUNCTION__ << "finished update to v19 of database schema";
+}
+
 DatabaseInterface::DatabaseState DatabaseInterface::checkDatabaseSchema() const
 {
     const auto tables = d->mExpectedTableNamesAndFields;
@@ -3844,6 +3865,9 @@ void DatabaseInterface::callUpgradeFunctionForVersion(DatabaseVersion databaseVe
         break;
     case DatabaseInterface::V18:
         upgradeDatabaseV18();
+        break;
+    case DatabaseInterface::V19:
+        upgradeDatabaseV19();
         break;
     }
 }

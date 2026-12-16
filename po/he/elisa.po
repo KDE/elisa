@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-12 01:02+0000\n"
-"PO-Revision-Date: 2026-11-24 08:50+0200\n"
+"PO-Revision-Date: 2026-12-15 09:27+0200\n"
 "Last-Translator: Yaron Shahrabani <sh.yaron@gmail.com>\n"
 "Language-Team: Hebrew <kde-l10n-he@kde.org>\n"
 "Language: he\n"
@@ -593,14 +593,10 @@ msgid "Undo"
 msgstr "הסגה"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
-msgstr "טעינת חלק מהרצועות נכשלה. נא לוודא שלא הוסרו או ששמן השתנה."
+msgstr "לא ניתן לנגן את „%1”, נא לוודא שלא נמחק או ששמו השתנה"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format

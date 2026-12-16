@@ -1986,7 +1986,3 @@ msgstr "Файлове"
 msgctxt "@title:window Title of the file radios browser view"
 msgid "Radio Stations"
 msgstr "Радиостанции"
-
-#~ msgctxt "@info:status"
-#~ msgid "\"%1\" could not be played"
-#~ msgstr "„%1“ не може да се изпълни"

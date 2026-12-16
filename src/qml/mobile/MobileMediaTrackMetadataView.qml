@@ -21,15 +21,12 @@ Kirigami.ScrollablePage {
     id: trackMetadata
 
     property url fileName
-    property bool editableMetadata
-    property bool showTrackFileName
+    readonly property bool editableMetadata: isCreating || realModel.canModifyMetadata
+    readonly property bool showTrackFileName: !isCreating && realModel.hasLocalFile
 
     property alias modelType: metadataForm.modelType
     property alias isModifying: metadataForm.isModifying
     property alias isCreating: metadataForm.isCreating
-    property alias canAddMoreMetadata: metadataForm.canAddMoreMetadata
-    property alias showImage: metadataForm.showImage
-    property alias showDeleteButton: metadataForm.showDeleteButton
 
     globalToolBarStyle: Kirigami.ApplicationHeaderStyle.Titles
 
@@ -53,7 +50,7 @@ Kirigami.ScrollablePage {
             icon.name: 'document-edit'
             text: KI18n.i18nc("@action:button", "Modify")
             onTriggered: metadataForm.isModifying = true
-            visible: !metadataForm.isModifying && !metadataForm.isCreating
+            visible: trackMetadata.editableMetadata && !metadataForm.isModifying && !metadataForm.isCreating
         },
         Kirigami.Action {
             icon.name: "dialog-ok-apply"
@@ -133,6 +130,9 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
 
             metadataModel: realModel
+            canAddMoreMetadata: !trackMetadata.isCreating && realModel.canAddMoreMetadata
+            showImage: !trackMetadata.isCreating && realModel.showFormImage
+            showDeleteButton: !trackMetadata.isCreating && realModel.canDelete
             onClose: mainWindow.pageStack.layers.pop()
         }
     }

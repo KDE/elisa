@@ -19,15 +19,12 @@ Window {
     id: trackMetadata
 
     property url fileName
-    property bool editableMetadata
-    property bool showTrackFileName
+    readonly property bool editableMetadata: isCreating || realModel.canModifyMetadata
+    readonly property bool showTrackFileName: !isCreating && realModel.hasLocalFile
 
     property alias modelType: metadataForm.modelType
     property alias isModifying: metadataForm.isModifying
     property alias isCreating: metadataForm.isCreating
-    property alias canAddMoreMetadata: metadataForm.canAddMoreMetadata
-    property alias showImage: metadataForm.showImage
-    property alias showDeleteButton: metadataForm.showDeleteButton
 
     signal rejected()
 
@@ -73,6 +70,9 @@ Window {
             id: metadataForm
 
             metadataModel: realModel
+            canAddMoreMetadata: !trackMetadata.isCreating && realModel.canAddMoreMetadata
+            showImage: !trackMetadata.isCreating && realModel.showFormImage
+            showDeleteButton: !trackMetadata.isCreating && realModel.canDelete
             imageItem.anchors.horizontalCenter: horizontalCenter
 
             onClose: trackMetadata.close()
@@ -124,7 +124,7 @@ Window {
                     Layout.minimumHeight: implicitHeight
                     alignment: Qt.AlignLeft
 
-                    visible: trackMetadata.showDeleteButton && !trackMetadata.isCreating
+                    visible: metadataForm.showDeleteButton && !trackMetadata.isCreating
 
                     Button {
                         text: KI18n.i18nc("@action:button", "Delete")
@@ -145,6 +145,7 @@ Window {
                     onAccepted: metadataForm.close()
 
                     Button {
+                        visible: trackMetadata.editableMetadata
                         text: KI18n.i18nc("@action:button", "Modify")
                         icon.name: 'document-edit'
                         DialogButtonBox.buttonRole: DialogButtonBox.ActionRole

@@ -77,12 +77,7 @@ BasePlayListDelegate {
 
             sourceComponent: MediaTrackMetadataView {
                 fileName: playListEntry.fileName
-                showImage: playListEntry.entryType !== ElisaUtils.Radio
                 modelType: playListEntry.entryType
-                showTrackFileName: playListEntry.entryType !== ElisaUtils.Radio
-                showDeleteButton: playListEntry.entryType === ElisaUtils.Radio
-                editableMetadata: playListEntry.metadataModifiableRole
-                canAddMoreMetadata: playListEntry.entryType !== ElisaUtils.Radio
 
                 onRejected: metadataLoader.active = false
             }

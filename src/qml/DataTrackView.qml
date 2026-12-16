@@ -26,11 +26,6 @@ AbstractDataView {
             {
                 fileName: url,
                 modelType: entryType,
-                showImage: entryType !== ElisaUtils.Radio,
-                showTrackFileName: entryType !== ElisaUtils.Radio,
-                showDeleteButton: entryType === ElisaUtils.Radio,
-                editableMetadata: true,
-                canAddMoreMetadata: entryType !== ElisaUtils.Radio,
             });
         metadataLoader.active = true;
     }
@@ -40,11 +35,6 @@ AbstractDataView {
             {
                 modelType: ElisaUtils.Radio,
                 isCreating: true,
-                showImage: false,
-                showTrackFileName: false,
-                showDeleteButton: true,
-                editableMetadata: true,
-                canAddMoreMetadata: false,
             });
         metadataLoader.active = true;
     }

@@ -15,163 +15,22 @@ EditableTrackMetadataModel::EditableTrackMetadataModel(QObject *parent)
 
 QVariant EditableTrackMetadataModel::data(const QModelIndex &index, int role) const
 {
+    if (!index.isValid() || index.row() < 0 || index.row() >= rowCount()) {
+        return {};
+    }
+
     auto result = QVariant{};
 
     const auto currentKey = trackKey(index.row());
 
     switch (role) {
-    case ReadOnlyRole:
-        switch (currentKey) {
-        case DataTypes::TitleRole:
-            result = false;
-            break;
-        case DataTypes::ResourceRole:
-            switch (allTrackData().elementType()) {
-            case ElisaUtils::Track:
-                result = true;
-                break;
-            case ElisaUtils::Radio:
-                result = false;
-                break;
-            case ElisaUtils::PlayList:
-                result = false;
-                break;
-            case ElisaUtils::Album:
-            case ElisaUtils::Artist:
-            case ElisaUtils::Composer:
-            case ElisaUtils::Container:
-            case ElisaUtils::FileName:
-            case ElisaUtils::Genre:
-            case ElisaUtils::Lyricist:
-            case ElisaUtils::Unknown:
-                result = true;
-                break;
-            }
-            break;
-        case DataTypes::LyricsRole:
-            result = !lyricsLocation().isEmpty();
-            break;
-        case DataTypes::ImageUrlRole:
-        case DataTypes::ArtistRole:
-        case DataTypes::AlbumRole:
-        case DataTypes::AlbumArtistRole:
-        case DataTypes::TrackNumberRole:
-        case DataTypes::DiscNumberRole:
-        case DataTypes::RatingRole:
-        case DataTypes::GenreRole:
-        case DataTypes::LyricistRole:
-        case DataTypes::ComposerRole:
-        case DataTypes::CommentRole:
-        case DataTypes::YearRole:
-            result = false;
-            break;
-        case DataTypes::LastPlayDate:
-        case DataTypes::PlayCounter:
-        case DataTypes::DurationRole:
-        case DataTypes::SampleRateRole:
-        case DataTypes::BitRateRole:
-        case DataTypes::ChannelsRole:
-        case DataTypes::FirstPlayDate:
-            result = true;
-            break;
-        case DataTypes::SecondaryTextRole:
-        case DataTypes::ShadowForImageRole:
-        case DataTypes::ChildModelRole:
-        case DataTypes::StringDurationRole:
-        case DataTypes::IsValidAlbumArtistRole:
-        case DataTypes::AllArtistsRole:
-        case DataTypes::HighestTrackRating:
-        case DataTypes::IdRole:
-        case DataTypes::ParentIdRole:
-        case DataTypes::DatabaseIdRole:
-        case DataTypes::IsSingleDiscAlbumRole:
-        case DataTypes::ContainerDataRole:
-        case DataTypes::IsPartialDataRole:
-        case DataTypes::AlbumIdRole:
-        case DataTypes::HasEmbeddedCover:
-        case DataTypes::FileModificationTime:
-        case DataTypes::ElementTypeRole:
-        case DataTypes::FullDataRole:
-        case DataTypes::IsDirectoryRole:
-        case DataTypes::IsPlayListRole:
-        case DataTypes::FilePathRole:
-        case DataTypes::HasChildrenRole:
-        case DataTypes::MultipleImageUrlsRole:
-        case DataTypes::LyricsLocationRole:
-        case DataTypes::TracksCountRole:
-            break;
-        }
+    case ReadOnlyRole: {
+        const bool trackReadOnly = !track() || track()->isMetadataFieldReadOnly(currentKey);
+        result = trackReadOnly || (currentKey == DataTypes::LyricsRole && !lyricsLocation().isEmpty());
         break;
+    }
     case RemovableFieldRole:
-        switch (allTrackData().elementType()) {
-        case ElisaUtils::Track:
-            switch (currentKey) {
-            case DataTypes::TitleRole:
-            case DataTypes::BitRateRole:
-            case DataTypes::ChannelsRole:
-            case DataTypes::ArtistRole:
-            case DataTypes::AlbumRole:
-            case DataTypes::AlbumArtistRole:
-            case DataTypes::TrackNumberRole:
-            case DataTypes::DiscNumberRole:
-            case DataTypes::RatingRole:
-            case DataTypes::GenreRole:
-            case DataTypes::LyricistRole:
-            case DataTypes::ComposerRole:
-            case DataTypes::CommentRole:
-            case DataTypes::YearRole:
-            case DataTypes::LyricsRole:
-            case DataTypes::SampleRateRole:
-                result = true;
-                break;
-            case DataTypes::LastPlayDate:
-            case DataTypes::PlayCounter:
-            case DataTypes::ImageUrlRole:
-            case DataTypes::DurationRole:
-            case DataTypes::SecondaryTextRole:
-            case DataTypes::ShadowForImageRole:
-            case DataTypes::ChildModelRole:
-            case DataTypes::StringDurationRole:
-            case DataTypes::IsValidAlbumArtistRole:
-            case DataTypes::AllArtistsRole:
-            case DataTypes::HighestTrackRating:
-            case DataTypes::IdRole:
-            case DataTypes::ParentIdRole:
-            case DataTypes::DatabaseIdRole:
-            case DataTypes::IsSingleDiscAlbumRole:
-            case DataTypes::ContainerDataRole:
-            case DataTypes::IsPartialDataRole:
-            case DataTypes::AlbumIdRole:
-            case DataTypes::HasEmbeddedCover:
-            case DataTypes::FileModificationTime:
-            case DataTypes::FirstPlayDate:
-            case DataTypes::ElementTypeRole:
-            case DataTypes::FullDataRole:
-            case DataTypes::IsDirectoryRole:
-            case DataTypes::IsPlayListRole:
-            case DataTypes::FilePathRole:
-            case DataTypes::ResourceRole:
-            case DataTypes::HasChildrenRole:
-            case DataTypes::MultipleImageUrlsRole:
-            case DataTypes::LyricsLocationRole:
-            case DataTypes::TracksCountRole:
-                result = false;
-                break;
-            }
-            break;
-        case ElisaUtils::Radio:
-        case ElisaUtils::Album:
-        case ElisaUtils::Artist:
-        case ElisaUtils::Composer:
-        case ElisaUtils::Container:
-        case ElisaUtils::FileName:
-        case ElisaUtils::Genre:
-        case ElisaUtils::Lyricist:
-        case ElisaUtils::Unknown:
-        case ElisaUtils::PlayList:
-            result = false;
-            break;
-        }
+        result = track() ? track()->isMetadataFieldRemovable(currentKey) : false;
         break;
     default:
         result = TrackMetadataModel::data(index, role);
@@ -204,10 +63,16 @@ bool EditableTrackMetadataModel::setData(const QModelIndex &index, const QVarian
 
 void EditableTrackMetadataModel::saveData()
 {
+    validData();
+    if (!mIsDataValid) {
+        return;
+    }
+
     saveChanges();
-    mIsNewRadio = false;
-    mIsDirty = false;
-    Q_EMIT isDirtyChanged();
+    if (mIsDirty) {
+        mIsDirty = false;
+        Q_EMIT isDirtyChanged();
+    }
 
     auto newTrackData = allTrackData();
 
@@ -225,8 +90,10 @@ void EditableTrackMetadataModel::saveData()
 void EditableTrackMetadataModel::resetData()
 {
     undoChanges();
-    mIsDirty = false;
-    Q_EMIT isDirtyChanged();
+    if (mIsDirty) {
+        mIsDirty = false;
+        Q_EMIT isDirtyChanged();
+    }
 }
 
 void EditableTrackMetadataModel::deleteRadio()
@@ -254,15 +121,6 @@ void EditableTrackMetadataModel::addData(int index)
     validData();
 }
 
-void EditableTrackMetadataModel::fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData)
-{
-    if (mIsNewRadio) {
-        return;
-    }
-
-    TrackMetadataModel::fillDataFromTrackData(trackData);
-}
-
 void EditableTrackMetadataModel::filterDataFromTrackData()
 {
     TrackMetadataModel::filterDataFromTrackData();
@@ -275,10 +133,29 @@ void EditableTrackMetadataModel::fillLyricsDataFromTrack()
     validData();
 }
 
-void EditableTrackMetadataModel::fillDataForNewRadio()
+void EditableTrackMetadataModel::onCurrentTrackUpdated()
 {
-    mIsNewRadio = true;
-    TrackMetadataModel::fillDataForNewRadio();
+    if (mIsDirty) {
+        Q_EMIT trackCapabilitiesChanged();
+        return;
+    }
+    TrackMetadataModel::onCurrentTrackUpdated();
+}
+
+void EditableTrackMetadataModel::onModelCleared()
+{
+    if (mIsDirty) {
+        mIsDirty = false;
+        Q_EMIT isDirtyChanged();
+    }
+    if (!mErrorMessage.isEmpty()) {
+        mErrorMessage.clear();
+        Q_EMIT errorMessageChanged();
+    }
+    if (mIsDataValid) {
+        mIsDataValid = false;
+        Q_EMIT isDataValidChanged();
+    }
 }
 
 void EditableTrackMetadataModel::initialize(MusicListenersManager *newManager, DatabaseInterface *trackDatabase)
@@ -291,36 +168,19 @@ void EditableTrackMetadataModel::initialize(MusicListenersManager *newManager, D
 
 void EditableTrackMetadataModel::validData()
 {
-    bool newValidState = true;
+    const auto result = track() ? track()->validateMetadata(displayedTrackData())
+                                : std::expected<void, QString>{std::unexpected(i18nc("@info:status Error message when track URL is invalid", "Invalid URL."))};
 
-    const auto &resourceData = dataFromType(TrackDataType::key_type::ResourceRole);
-    if (resourceData.canConvert<QUrl>()) {
-        const auto resourceUrl = resourceData.toUrl();
+    const bool newValidState = result.has_value();
+    const QString newErrorMessage = newValidState ? QString{} : result.error();
 
-        newValidState = !resourceUrl.scheme().isEmpty() && resourceUrl.isValid() && !resourceUrl.isRelative();
-    } else {
-        newValidState = false;
-    }
-
-    if (!newValidState) {
-        mErrorMessage = i18nc("@info:status Error message when track URL is invalid", "Invalid URL.");
+    if (mErrorMessage != newErrorMessage) {
+        mErrorMessage = newErrorMessage;
         Q_EMIT errorMessageChanged();
-    }
-
-    if (newValidState) {
-        const auto &titleData = dataFromType(TrackDataType::key_type::TitleRole);
-
-        newValidState = newValidState && !titleData.toString().isEmpty();
-
-        if (!newValidState) {
-            mErrorMessage = i18nc("@info:status Error message when track title is empty", "Empty title.");
-            Q_EMIT errorMessageChanged();
-        }
     }
 
     if (mIsDataValid != newValidState) {
         mIsDataValid = newValidState;
-
         Q_EMIT isDataValidChanged();
     }
 }

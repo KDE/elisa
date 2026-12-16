@@ -483,6 +483,199 @@ private Q_SLOTS:
         QCOMPARE(myModel.showFormImage(), false);
         QCOMPARE(myModel.canDelete(), true);
     }
+
+    void editableTrackValidation()
+    {
+        FakeTrackResolver resolver;
+        TestEditableTrackMetadataModel model;
+        model.setTrackResolver(&resolver);
+        QAbstractItemModelTester testModel(&model);
+
+        // Local FLAC DatabaseTrack: editing title stays valid (no bogus "Invalid URL.")
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        const QUrl flacUrl = QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("song.flac")));
+        DataTypes::TrackDataType trackMeta;
+        trackMeta[DataTypes::ResourceRole] = flacUrl;
+        trackMeta[DataTypes::TitleRole] = QStringLiteral("Original Title");
+        trackMeta[DataTypes::ArtistRole] = QStringLiteral("Artist");
+        auto dbTrack = std::make_shared<DatabaseTrack>(10, trackMeta, &resolver.notifier());
+
+        model.initializeWithTrack(dbTrack);
+        const int titleRow = model.rowForRole(DataTypes::TitleRole);
+        const int durationRow = model.rowForRole(DataTypes::DurationRole);
+        QVERIFY(titleRow >= 0);
+        QVERIFY(durationRow >= 0);
+        QVERIFY(model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+        QCOMPARE(model.data(model.index(titleRow, 0), EditableTrackMetadataModel::ReadOnlyRole).toBool(), false);
+        QCOMPARE(model.data(model.index(titleRow, 0), EditableTrackMetadataModel::RemovableFieldRole).toBool(), true);
+        // Duration is read-only and non-removable
+        QCOMPARE(model.data(model.index(durationRow, 0), EditableTrackMetadataModel::ReadOnlyRole).toBool(), true);
+        QCOMPARE(model.data(model.index(durationRow, 0), EditableTrackMetadataModel::RemovableFieldRole).toBool(), false);
+
+        QVERIFY(model.setData(model.index(titleRow, 0), QStringLiteral("Edited Title"), Qt::EditRole));
+        QVERIFY(model.isDirty());
+        QVERIFY(model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+
+        // Background tracksChanged while dirty must NOT clobber unsaved edits
+        DataTypes::TrackDataType bgUpdate = trackMeta;
+        bgUpdate[DataTypes::TitleRole] = QStringLiteral("Background Rescan Title");
+        dbTrack->setMetadata(bgUpdate);
+        QCOMPARE(model.data(model.index(titleRow, 0), Qt::DisplayRole).toString(), QStringLiteral("Edited Title"));
+
+        // Invalid index must safely return an empty QVariant
+        QVERIFY(!model.data(QModelIndex{}, EditableTrackMetadataModel::ReadOnlyRole).isValid());
+        QVERIFY(!model.data(QModelIndex{}, Qt::DisplayRole).isValid());
+
+        // Clearing title reports "Empty title." and saveData() refuses to persist invalid data
+        QSignalSpy saveSpy(&model, &EditableTrackMetadataModel::saveTrackModified);
+        QVERIFY(model.setData(model.index(titleRow, 0), QString{}, Qt::EditRole));
+        QVERIFY(!model.isDataValid());
+        QCOMPARE(model.errorMessage(), QStringLiteral("Empty title."));
+        model.saveData();
+        QCOMPARE(saveSpy.count(), 0);
+        QVERIFY(model.isDirty());
+
+        QVERIFY(model.setData(model.index(titleRow, 0), QStringLiteral("Restored Title"), Qt::EditRole));
+        QVERIFY(model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+
+        // Re-initializing the model must clear isDirty so new tracks aren't stuck dirty
+        QFile lrcFile(tempDir.filePath(QStringLiteral("sidecar.lrc")));
+        QVERIFY(lrcFile.open(QIODevice::WriteOnly | QIODevice::Text));
+        lrcFile.write("[00:01.00]Lyrics\n");
+        lrcFile.close();
+        auto fileTrack = std::make_shared<FileTrack>(QUrl::fromLocalFile(tempDir.filePath(QStringLiteral("sidecar.mp3"))), QStringLiteral("Sidecar"));
+        model.initializeWithTrack(fileTrack);
+        QVERIFY(!model.isDirty());
+        const int lyricsRow = model.rowForRole(DataTypes::LyricsRole);
+        QVERIFY(lyricsRow >= 0);
+        QTRY_COMPARE(model.lyricsLocation(), QStringLiteral("sidecar.lrc"));
+        QCOMPARE(model.data(model.index(lyricsRow, 0), EditableTrackMetadataModel::ReadOnlyRole).toBool(), true);
+
+        // New radio: unsaved RadioTrack, canDelete == false, validates URL and title
+        model.initializeForNewRadio();
+        const int radioTitleRow = model.rowForRole(DataTypes::TitleRole);
+        const int radioUrlRow = model.rowForRole(DataTypes::ResourceRole);
+        QVERIFY(radioTitleRow >= 0);
+        QVERIFY(radioUrlRow >= 0);
+        QCOMPARE(model.rowCount(), 4);
+        QCOMPARE(model.canDelete(), false);
+        QCOMPARE(model.canModifyMetadata(), true);
+        QVERIFY(!model.isDataValid());
+        QCOMPARE(model.errorMessage(), QStringLiteral("Invalid URL."));
+        QCOMPARE(model.data(model.index(radioTitleRow, 0), EditableTrackMetadataModel::ReadOnlyRole).toBool(), false);
+        QCOMPARE(model.data(model.index(radioTitleRow, 0), EditableTrackMetadataModel::RemovableFieldRole).toBool(), false);
+        QCOMPARE(model.data(model.index(radioUrlRow, 0), EditableTrackMetadataModel::ReadOnlyRole).toBool(), false);
+
+        // Setting only title still reports Invalid URL
+        QVERIFY(model.setData(model.index(radioTitleRow, 0), QStringLiteral("My Station"), Qt::EditRole));
+        QVERIFY(!model.isDataValid());
+        QCOMPARE(model.errorMessage(), QStringLiteral("Invalid URL."));
+
+        // Setting a valid stream URL makes it valid and allows saveData()
+        QVERIFY(model.setData(model.index(radioUrlRow, 0), QStringLiteral("https://radio.example.com/stream"), Qt::EditRole));
+        QVERIFY(model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+        model.saveData();
+        QCOMPARE(saveSpy.count(), 1);
+        QVERIFY(!model.isDirty());
+    }
+
+    void testStaleValidityClearedAndDirtyReplacementRefreshesCapabilities()
+    {
+        FakeTrackResolver resolver;
+        TestEditableTrackMetadataModel model;
+        model.setTrackResolver(&resolver);
+
+        DataTypes::TrackDataType trackMeta;
+        trackMeta[DataTypes::ResourceRole] = QUrl::fromLocalFile(QStringLiteral("/tmp/valid.flac"));
+        trackMeta[DataTypes::TitleRole] = QStringLiteral("Valid Title");
+        auto dbTrack = std::make_shared<DatabaseTrack>(42, trackMeta, &resolver.notifier());
+        model.initializeWithTrack(dbTrack);
+        QVERIFY(model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+
+        // Clearing the model (e.g. null track or unresolved track) resets validity and emits signals
+        QSignalSpy validSpy(&model, &EditableTrackMetadataModel::isDataValidChanged);
+        QSignalSpy errorSpy(&model, &EditableTrackMetadataModel::errorMessageChanged);
+        model.initializeWithTrack(nullptr);
+        QVERIFY(!model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+        QCOMPARE(validSpy.count(), 1);
+        QCOMPARE(errorSpy.count(), 0);
+
+        // Make an invalid edit on a track, then clear: errorMessage must reset and emit errorMessageChanged
+        model.initializeWithTrack(dbTrack);
+        const int titleRow = model.rowForRole(DataTypes::TitleRole);
+        QVERIFY(model.setData(model.index(titleRow, 0), QString{}, Qt::EditRole));
+        QVERIFY(!model.isDataValid());
+        QCOMPARE(model.errorMessage(), QStringLiteral("Empty title."));
+
+        validSpy.clear();
+        errorSpy.clear();
+        model.initializeWithTrack(nullptr);
+        QVERIFY(!model.isDataValid());
+        QVERIFY(model.errorMessage().isEmpty());
+        QCOMPARE(errorSpy.count(), 1);
+
+        // Replacement while dirty preserves draft and refreshes capabilities
+        DataTypes::TrackDataType radioMeta;
+        radioMeta[DataTypes::ResourceRole] = QUrl(QStringLiteral("https://radio.example.com/live"));
+        radioMeta[DataTypes::TitleRole] = QStringLiteral("Ad-hoc Radio");
+        auto unsavedRadio = std::make_shared<RadioTrack>(radioMeta, std::nullopt, &resolver.notifier());
+        auto savedRadio = std::make_shared<RadioTrack>(radioMeta, qulonglong{99}, &resolver.notifier());
+
+        model.initializeWithTrack(unsavedRadio);
+        QCOMPARE(model.canDelete(), false);
+        const int radioTitleRow = model.rowForRole(DataTypes::TitleRole);
+        QVERIFY(model.setData(model.index(radioTitleRow, 0), QStringLiteral("Unsaved User Edit"), Qt::EditRole));
+        QVERIFY(model.isDirty());
+
+        QSignalSpy capSpy(&model, &TrackMetadataModel::trackCapabilitiesChanged);
+        resolver.notifier().notifyReplaced(unsavedRadio, savedRadio);
+        QVERIFY(model.isDirty());
+        QCOMPARE(model.data(model.index(radioTitleRow, 0), Qt::DisplayRole).toString(), QStringLiteral("Unsaved User Edit"));
+        QCOMPARE(model.canDelete(), true);
+        QVERIFY(capSpy.count() >= 1);
+    }
+
+    void testRemoteDatabaseTrackReadOnlyAndOtherTrackUpdatesIgnored()
+    {
+        FakeTrackResolver resolver;
+        TestEditableTrackMetadataModel model;
+        model.setTrackResolver(&resolver);
+
+        DataTypes::TrackDataType remoteMeta;
+        remoteMeta[DataTypes::ResourceRole] = QUrl(QStringLiteral("smb://nas.local/music/song.flac"));
+        remoteMeta[DataTypes::TitleRole] = QStringLiteral("Remote Song");
+        auto remoteTrack = std::make_shared<DatabaseTrack>(50, remoteMeta, &resolver.notifier());
+
+        model.initializeWithTrack(remoteTrack);
+        QCOMPARE(model.canModifyMetadata(), false);
+        QCOMPARE(model.canAddMoreMetadata(), false);
+        QCOMPARE(model.hasLocalFile(), false);
+        const int titleRow = model.rowForRole(DataTypes::TitleRole);
+        QVERIFY(titleRow >= 0);
+        QCOMPARE(model.data(model.index(titleRow, 0), EditableTrackMetadataModel::ReadOnlyRole).toBool(), true);
+        QCOMPARE(model.data(model.index(titleRow, 0), EditableTrackMetadataModel::RemovableFieldRole).toBool(), false);
+
+        // Updates to a different track must not reset EditableTrackMetadataModel
+        DataTypes::TrackDataType otherMeta;
+        otherMeta[DataTypes::ResourceRole] = QUrl::fromLocalFile(QStringLiteral("/tmp/other.flac"));
+        otherMeta[DataTypes::TitleRole] = QStringLiteral("Other Song");
+        auto otherTrack = std::make_shared<DatabaseTrack>(51, otherMeta, &resolver.notifier());
+
+        QSignalSpy resetSpy(&model, &TrackMetadataModel::modelReset);
+        QSignalSpy dataChangedSpy(&model, &TrackMetadataModel::dataChanged);
+        otherMeta[DataTypes::TitleRole] = QStringLiteral("Other Song Renamed");
+        otherTrack->setMetadata(otherMeta);
+        QCOMPARE(resetSpy.count(), 0);
+        QCOMPARE(dataChangedSpy.count(), 0);
+        QCOMPARE(model.data(model.index(titleRow, 0), Qt::DisplayRole).toString(), QStringLiteral("Remote Song"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TrackMetadataModelTests)

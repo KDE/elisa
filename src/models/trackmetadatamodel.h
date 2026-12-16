@@ -177,10 +177,6 @@ protected:
 
     bool metadataExists(DataTypes::ColumnsRoles metadataRole) const;
 
-    virtual void fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData);
-
-    virtual void fillDataForNewRadio();
-
 private Q_SLOTS:
 
     void lyricsValueIsReady();
@@ -195,6 +191,10 @@ private:
     void resolveTrack(ElisaUtils::PlayListEntryType type, qulonglong databaseId, const QUrl &url);
 
     void populateFromTrack(const TrackPtr &track);
+
+    void fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData);
+
+    void fillDataForNewRadio();
 
     void fetchLyrics();
 

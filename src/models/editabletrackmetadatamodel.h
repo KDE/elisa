@@ -80,13 +80,13 @@ public Q_SLOTS:
     void addData(int index);
 
 protected:
-    void fillDataFromTrackData(const TrackMetadataModel::TrackDataType &trackData) override;
-
     void filterDataFromTrackData() override;
 
     void fillLyricsDataFromTrack() override;
 
-    void fillDataForNewRadio() override;
+    void onCurrentTrackUpdated() override;
+
+    void onModelCleared() override;
 
     void initialize(MusicListenersManager *newManager, DatabaseInterface *trackDatabase) override;
 
@@ -94,8 +94,6 @@ private:
     void validData();
 
     void modelHasBeenModified();
-
-    bool mIsNewRadio = false;
 
     bool mIsDataValid = false;
 

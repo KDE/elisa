@@ -47,6 +47,7 @@ public:
         V16 = 16,
         V17 = 17,
         V18 = 18,
+        V19 = 19,
     };
 
     explicit DatabaseInterface(QObject *parent = nullptr);
@@ -189,6 +190,8 @@ private:
     void upgradeDatabaseV17();
 
     void upgradeDatabaseV18();
+
+    void upgradeDatabaseV19();
 
     [[nodiscard]] DatabaseState checkDatabaseSchema() const;
 

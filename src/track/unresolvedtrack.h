@@ -26,6 +26,7 @@ public:
 
     [[nodiscard]] ElisaUtils::PlayListEntryType entryType() const override;
     [[nodiscard]] bool isLiveStream() const override;
+    [[nodiscard]] QList<DataTypes::ColumnsRoles> metadataFields() const override;
     [[nodiscard]] TrackRestoreData toRestoreData() const override;
 
     void setRuntimeDuration(std::chrono::milliseconds runtimeDuration) override;

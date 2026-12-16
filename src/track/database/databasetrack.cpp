@@ -23,6 +23,14 @@ ElisaUtils::PlayListEntryType DatabaseTrack::entryType() const
     return ElisaUtils::Track;
 }
 
+std::optional<qulonglong> DatabaseTrack::databaseId() const
+{
+    if (mDatabaseId == 0) {
+        return std::nullopt;
+    }
+    return mDatabaseId;
+}
+
 bool DatabaseTrack::canModifyMetadata() const
 {
     return metadata().resourceURI().isLocalFile();

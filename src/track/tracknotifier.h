@@ -25,6 +25,7 @@ struct ELISALIB_EXPORT TrackChange {
     ChangedRoles roles;
 };
 
+// for the same logical track changing state, from UnresolvedTrack to DatabaseTrack etc
 struct ELISALIB_EXPORT TrackReplacement {
     TrackPtr oldTrack;
     TrackPtr newTrack;

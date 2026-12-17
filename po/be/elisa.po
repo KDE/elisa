@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fc57ad16a28d02dea100ceb1c60de14e\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-12 01:02+0000\n"
+"POT-Creation-Date: 2026-12-17 00:59+0000\n"
 "PO-Revision-Date: 2024-11-11 19:00\n"
 "Last-Translator: Zmicier <zmicerturok@gmail.com>\n"
 "Language-Team: Belarusian\n"
@@ -715,14 +715,14 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Не ўдалося захаваць"
 
-#: qml/HeaderBar.qml:222 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:223 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Спіс прайгравання"
 
-#: qml/HeaderBar.qml:239
+#: qml/HeaderBar.qml:240
 #, fuzzy, kde-format
 #| msgctxt "@label:textbox Lyrics label for track metadata view"
 #| msgid "Lyrics"
@@ -730,13 +730,13 @@ msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Тэксты песень"
 
-#: qml/HeaderBar.qml:262
+#: qml/HeaderBar.qml:263
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Выйсці з поўнаэкраннага рэжыму"
 
-#: qml/HeaderBar.qml:263
+#: qml/HeaderBar.qml:264
 #, fuzzy, kde-format
 #| msgctxt "@action:inmenu"
 #| msgid "Enter Full Screen"

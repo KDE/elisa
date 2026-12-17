@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-12 01:02+0000\n"
+"POT-Creation-Date: 2026-12-17 00:59+0000\n"
 "PO-Revision-Date: 2024-12-25 19:37+0530\n"
 "Last-Translator: kali <shreekantkalwar@gmail.com>\n"
 "Language-Team: Sanskrit <kde-i18n-doc@kde.org>\n"
@@ -711,14 +711,14 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "रक्षणं विफलम् अभवत्"
 
-#: qml/HeaderBar.qml:222 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:223 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "वादनीयसूची"
 
-#: qml/HeaderBar.qml:239
+#: qml/HeaderBar.qml:240
 #, fuzzy, kde-format
 #| msgctxt "@label:textbox Lyrics label for track metadata view"
 #| msgid "Lyrics"
@@ -726,13 +726,13 @@ msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "गीतस्य पङ्क्तयः"
 
-#: qml/HeaderBar.qml:262
+#: qml/HeaderBar.qml:263
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "पूर्णपर्दे निर्गच्छन्तु"
 
-#: qml/HeaderBar.qml:263
+#: qml/HeaderBar.qml:264
 #, fuzzy, kde-format
 #| msgctxt "@action:inmenu"
 #| msgid "Enter Full Screen"

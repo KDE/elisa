@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-12 01:02+0000\n"
+"POT-Creation-Date: 2026-12-17 00:59+0000\n"
 "PO-Revision-Date: 2026-09-30 21:10+0200\n"
 "Last-Translator: Stefan Asserhäll <stefan.asserhall@gmail.com>\n"
 "Language-Team: Swedish <kde-i18n-doc@kde.org>\n"
@@ -682,26 +682,26 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Misslyckades spara"
 
-#: qml/HeaderBar.qml:222 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:223 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Spellista"
 
-#: qml/HeaderBar.qml:239
+#: qml/HeaderBar.qml:240
 #, kde-format
 msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Sångtexter"
 
-#: qml/HeaderBar.qml:262
+#: qml/HeaderBar.qml:263
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Avsluta fullskärm"
 
-#: qml/HeaderBar.qml:263
+#: qml/HeaderBar.qml:264
 #, kde-format
 msgctxt "@action:button"
 msgid "Enter Full Screen"

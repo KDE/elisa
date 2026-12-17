@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: desktop files\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-12 01:02+0000\n"
+"POT-Creation-Date: 2026-12-17 00:59+0000\n"
 "PO-Revision-Date: 2025-02-12 07:01+0100\n"
 "Last-Translator: Oliver Kellogg <olivermkellogg@gmail.com>\n"
 "Language-Team: Esperanto <kde-i18n-eo@kde.org>\n"
@@ -705,14 +705,14 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Konservado malsukcesis"
 
-#: qml/HeaderBar.qml:222 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:223 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Ludlisto"
 
-#: qml/HeaderBar.qml:239
+#: qml/HeaderBar.qml:240
 #, fuzzy, kde-format
 #| msgctxt "@label:textbox Lyrics label for track metadata view"
 #| msgid "Lyrics"
@@ -720,13 +720,13 @@ msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Kantotekstoj"
 
-#: qml/HeaderBar.qml:262
+#: qml/HeaderBar.qml:263
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Eliri Plenan Ekranon"
 
-#: qml/HeaderBar.qml:263
+#: qml/HeaderBar.qml:264
 #, fuzzy, kde-format
 #| msgctxt "@action:inmenu"
 #| msgid "Enter Full Screen"

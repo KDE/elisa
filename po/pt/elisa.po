@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-05 00:54+0000\n"
+"POT-Creation-Date: 2026-12-18 03:24+0000\n"
 "PO-Revision-Date: 2026-07-03 23:44+0100\n"
 "Last-Translator: César A. P. Cláudio <cesarapclaudio@gmail.com>\n"
 "Language-Team: Portuguese <kde-i18n-doc@kde.org>\n"
@@ -27,14 +27,14 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "cesarapclaudio@gmail.com, paulo12setembro@hotmail.com"
 
-#: databaseinterface.cpp:8097 databaseinterface.cpp:9212
-#: databaseinterface.cpp:9297
+#: databaseinterface.cpp:8121 databaseinterface.cpp:9236
+#: databaseinterface.cpp:9321
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"
 msgstr "Vários artistas"
 
-#: databaseinterface.cpp:8165
+#: databaseinterface.cpp:8189
 #, kde-format
 msgctxt "@item:intable"
 msgid "Radio Stations"
@@ -664,26 +664,26 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "A gravação falhou"
 
-#: qml/HeaderBar.qml:236 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:237 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Lista de reprodução"
 
-#: qml/HeaderBar.qml:253
+#: qml/HeaderBar.qml:254
 #, kde-format
 msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Letra"
 
-#: qml/HeaderBar.qml:276
+#: qml/HeaderBar.qml:277
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Sair do modo de ecrã inteiro"
 
-#: qml/HeaderBar.qml:277
+#: qml/HeaderBar.qml:278
 #, kde-format
 msgctxt "@action:button"
 msgid "Enter Full Screen"

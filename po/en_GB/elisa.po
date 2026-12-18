@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-05 00:54+0000\n"
+"POT-Creation-Date: 2026-12-18 03:24+0000\n"
 "PO-Revision-Date: 2024-11-01 14:06+0000\n"
 "Last-Translator: Steve Allewell <steve.allewell@gmail.com>\n"
 "Language-Team: British English\n"
@@ -27,14 +27,14 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "steve.allewell@gmail.com"
 
-#: databaseinterface.cpp:8097 databaseinterface.cpp:9212
-#: databaseinterface.cpp:9297
+#: databaseinterface.cpp:8121 databaseinterface.cpp:9236
+#: databaseinterface.cpp:9321
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"
 msgstr "Various Artists"
 
-#: databaseinterface.cpp:8165
+#: databaseinterface.cpp:8189
 #, kde-format
 msgctxt "@item:intable"
 msgid "Radio Stations"
@@ -690,14 +690,14 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Saving failed"
 
-#: qml/HeaderBar.qml:236 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:237 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Playlist"
 
-#: qml/HeaderBar.qml:253
+#: qml/HeaderBar.qml:254
 #, fuzzy, kde-format
 #| msgctxt "@label:textbox Lyrics label for track metadata view"
 #| msgid "Lyrics"
@@ -705,13 +705,13 @@ msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Lyrics"
 
-#: qml/HeaderBar.qml:276
+#: qml/HeaderBar.qml:277
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Exit Full Screen"
 
-#: qml/HeaderBar.qml:277
+#: qml/HeaderBar.qml:278
 #, fuzzy, kde-format
 #| msgctxt "@action:inmenu"
 #| msgid "Enter Full Screen"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-17 00:59+0000\n"
+"POT-Creation-Date: 2026-12-18 01:02+0000\n"
 "PO-Revision-Date: 2026-12-11 14:05+0100\n"
 "Last-Translator: Freek de Kruijf <freekdekruijf@kde.nl>\n"
 "Language-Team: \n"
@@ -27,8 +27,8 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "freekdekruijf@kde.nl"
 
-#: databaseinterface.cpp:8112 databaseinterface.cpp:9236
-#: databaseinterface.cpp:9323
+#: databaseinterface.cpp:8136 databaseinterface.cpp:9260
+#: databaseinterface.cpp:9347
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"

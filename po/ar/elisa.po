@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-17 00:59+0000\n"
-"PO-Revision-Date: 2026-12-03 09:11+0400\n"
+"POT-Creation-Date: 2026-12-18 01:02+0000\n"
+"PO-Revision-Date: 2026-12-17 10:46+0400\n"
 "Last-Translator: Zayed Al-Saidi <zayed.alsaidi@gmail.com>\n"
 "Language-Team: ar\n"
 "Language: ar\n"
@@ -29,8 +29,8 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "zayed.alsaidi@gmail.com,safaalfulaij@hotmail.com"
 
-#: databaseinterface.cpp:8112 databaseinterface.cpp:9236
-#: databaseinterface.cpp:9323
+#: databaseinterface.cpp:8136 databaseinterface.cpp:9260
+#: databaseinterface.cpp:9347
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"
@@ -596,14 +596,10 @@ msgid "Undo"
 msgstr "تراجع"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
-msgstr "فشل في تحميل بعض المسارات. تأكد من أنك لم تزلها أو غيرت اسمها."
+msgstr "تعذّر تشغيل «%1»؛ تأكد من أنه لم يُحذف أو يُعَد تسميته"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format

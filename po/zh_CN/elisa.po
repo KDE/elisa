@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeorg\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-17 00:59+0000\n"
+"POT-Creation-Date: 2026-12-18 01:02+0000\n"
 "PO-Revision-Date: 2024-04-22 15:58\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Simplified\n"
@@ -27,8 +27,8 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "kde-china@kde.org, EasternLi@kde.org, i@guoyunhe.me, tds00@qq.com"
 
-#: databaseinterface.cpp:8112 databaseinterface.cpp:9236
-#: databaseinterface.cpp:9323
+#: databaseinterface.cpp:8136 databaseinterface.cpp:9260
+#: databaseinterface.cpp:9347
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"

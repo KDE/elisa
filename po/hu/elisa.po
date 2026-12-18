@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-17 00:59+0000\n"
+"POT-Creation-Date: 2026-12-18 01:02+0000\n"
 "PO-Revision-Date: 2026-11-01 21:57+0100\n"
 "Last-Translator: Kristof Kiszel <ulysses@fsf.hu>\n"
 "Language-Team: Hungarian <kde-l10n-hu@kde.org>\n"
@@ -28,8 +28,8 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "ulysses@fsf.hu,majertamas@yahoo.com"
 
-#: databaseinterface.cpp:8112 databaseinterface.cpp:9236
-#: databaseinterface.cpp:9323
+#: databaseinterface.cpp:8136 databaseinterface.cpp:9260
+#: databaseinterface.cpp:9347
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"

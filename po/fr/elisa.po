@@ -12,8 +12,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-17 00:59+0000\n"
-"PO-Revision-Date: 2026-11-27 11:03+0100\n"
+"POT-Creation-Date: 2026-12-18 01:02+0000\n"
+"PO-Revision-Date: 2026-12-16 20:18+0100\n"
 "Last-Translator: Xavier Besnard <xavier.besnard@kde.org>\n"
 "Language-Team: fr\n"
 "Language: fr\n"
@@ -34,8 +34,8 @@ msgid "Your emails"
 msgstr ""
 "johan.claudebreuninger@gmail.com, sdepiets@gmail.com, xavier.besnard@kde.org"
 
-#: databaseinterface.cpp:8112 databaseinterface.cpp:9236
-#: databaseinterface.cpp:9323
+#: databaseinterface.cpp:8136 databaseinterface.cpp:9260
+#: databaseinterface.cpp:9347
 #, kde-format
 msgctxt "@item:intable"
 msgid "Various Artists"
@@ -600,16 +600,12 @@ msgid "Undo"
 msgstr "Annuler"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
 msgstr ""
-"Impossible de charger certaines pistes. Veuillez-vous assurer qu'ils n'ont "
-"pas été supprimés ou renommés."
+"Il est impossible de lire « %1 ». Veuillez-vous assurer qu'il n'a pas été "
+"supprimé ou renommé."
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format

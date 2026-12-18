@@ -91,7 +91,7 @@ FocusScope {
             changeBackgroundTransition.complete()
         }
 
-        loadImage();
+        Qt.callLater(loadImage);
 
         if (transitionsEnabled) {
             changeBackgroundTransition.start()

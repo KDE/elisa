@@ -99,38 +99,31 @@ FocusScope {
     }
 
     function loadImage() {
-        if (background.pendingImageIncubator) {
-            background.pendingImageIncubator.forceCompletion();
-        }
-
-        if (images.pendingImageIncubator) {
-            images.pendingImageIncubator.forceCompletion();
-        }
-
         background.doesSkipAnimation = background.currentItem == undefined || !headerBar.transitionsEnabled;
 
         //if the file does not have embedded cover images, fall back to generic
-        const fallbackBackground = Qt.resolvedUrl(Theme.defaultBackgroundImage);
-        background.pendingImageIncubator = backgroundComponent.incubateObject(background, {
-            "source": (image === "" || image === Qt.url("") || image === undefined || image === null) ? fallbackBackground : image,
-            "opacity": 0,
-        });
-        const fallbackIcon = Qt.resolvedUrl('image://icon/media-default-album');
-        images.pendingImageIncubator = mainIconComponent.incubateObject(images, {
-            //Kirigami.Icon resolves an empty url as truthy, so it loads nothing for some reason. So load some garbage data instead
-            "source": (image === "" || image === Qt.url("") || image === undefined || image === null) ? fallbackIcon : image,
-            "opacity": 0,
-        });
+        const hasImage = image !== "" && image !== Qt.url("") && image !== undefined && image !== null;
+        replaceStackImage(background, backgroundComponent, hasImage ? image : Qt.resolvedUrl(Theme.defaultBackgroundImage));
+        replaceStackImage(images, mainIconComponent, hasImage ? image : Qt.resolvedUrl('image://icon/media-default-album'));
     }
 
-    function replaceWhenLoaded(item) {
-        background.replace(item, {}, StackView.Transition);
-        background.pendingImageIncubator = undefined;
-    }
+    function replaceStackImage(stack, component, source) {
+        if (stack.pendingImage) {
+            stack.pendingImage.destroy();
+            stack.pendingImage = null;
+        }
 
-    function replaceIconWhenLoaded(item) {
-        images.replace(item, {}, StackView.Transition);
-        images.pendingImageIncubator = undefined;
+        const item = component.createObject(stack, {
+            "source": source,
+            "opacity": 0,
+        });
+
+        if (item.status === Image.Loading) {
+            stack.pendingImage = item;
+            item.statusChanged.connect(stack.replaceWhenLoaded);
+        } else {
+            stack.replace(item, {}, StackView.Transition);
+        }
     }
 
     StackView {
@@ -138,8 +131,18 @@ FocusScope {
 
         anchors.fill: parent
 
-        property var pendingImageIncubator
+        property Image pendingImage: null
         property bool doesSkipAnimation: true
+
+        function replaceWhenLoaded() {
+            if (!pendingImage || !(pendingImage.status === Image.Ready || pendingImage.status === Image.Error)) {
+                return;
+            }
+            const item = pendingImage;
+            item.statusChanged.disconnect(replaceWhenLoaded);
+            pendingImage = null;
+            replace(item, {}, StackView.Transition);
+        }
 
         replaceEnter: Transition {
             OpacityAnimator {
@@ -183,21 +186,16 @@ FocusScope {
         id: backgroundComponent
 
         Image {
+            asynchronous: true
             sourceSize.width: Screen.width
             fillMode: Image.PreserveAspectCrop
+
+            StackView.onRemoved: destroy()
 
             Rectangle {
                 anchors.fill: parent
                 color: Kirigami.Theme.backgroundColor
                 z: -1
-            }
-
-            Component.onCompleted: {
-                if (status === Image.Loading) {
-                    statusChanged.connect(() => { if (status === Image.Ready || status === Image.Error) { headerBar.replaceWhenLoaded(this) } });
-                } else {
-                    headerBar.replaceWhenLoaded(this);
-                }
             }
 
             Rectangle {
@@ -358,7 +356,17 @@ FocusScope {
                 id: images
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                 property double imageSize: Math.min(headerBar.smallerDimension * 0.9, headerBar.portrait ? gridLayoutContent.height/3 : gridLayoutContent.width/2)
-                property var pendingImageIncubator
+                property Image pendingImage: null
+
+                function replaceWhenLoaded() {
+                    if (!pendingImage || !(pendingImage.status === Image.Ready || pendingImage.status === Image.Error)) {
+                        return;
+                    }
+                    const item = pendingImage;
+                    item.statusChanged.disconnect(replaceWhenLoaded);
+                    pendingImage = null;
+                    replace(item, {}, StackView.Transition);
+                }
 
                 Layout.preferredHeight: imageSize
                 Layout.preferredWidth: imageSize
@@ -385,21 +393,15 @@ FocusScope {
                 id: mainIconComponent
 
                 Image {
+                    asynchronous: true
                     fillMode: Image.PreserveAspectFit
-                    
+
                     sourceSize {
                         width: headerBar.imageSourceSize * Screen.devicePixelRatio
                         height: headerBar.imageSourceSize * Screen.devicePixelRatio
                     }
 
-
-                    Component.onCompleted: {
-                        if (status === Kirigami.Icon.Loading) {
-                            statusChanged.connect(() => { if (status === Kirigami.Icon.Ready || status === Kirigami.Icon.Error) { headerBar.replaceIconWhenLoaded(this) } });
-                        } else {
-                            headerBar.replaceIconWhenLoaded(this);
-                        }
-                    }
+                    StackView.onRemoved: destroy()
                 }
             }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-18 01:02+0000\n"
+"POT-Creation-Date: 2026-12-22 01:01+0000\n"
 "PO-Revision-Date: 2026-12-13 01:27+0200\n"
 "Last-Translator: Moo <<>>\n"
 "Language-Team: lt\n"
@@ -679,26 +679,26 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Įrašymas nepavyko"
 
-#: qml/HeaderBar.qml:223 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:221 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Grojaraštis"
 
-#: qml/HeaderBar.qml:240
+#: qml/HeaderBar.qml:238
 #, kde-format
 msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Dainos žodžiai"
 
-#: qml/HeaderBar.qml:263
+#: qml/HeaderBar.qml:261
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Išeiti iš viso ekrano"
 
-#: qml/HeaderBar.qml:264
+#: qml/HeaderBar.qml:262
 #, kde-format
 msgctxt "@action:button"
 msgid "Enter Full Screen"

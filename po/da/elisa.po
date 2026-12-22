@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-18 01:02+0000\n"
+"POT-Creation-Date: 2026-12-22 01:01+0000\n"
 "PO-Revision-Date: 2025-07-31 11:52+0200\n"
 "Last-Translator: rasmus rosendahl-kaa <rasmus@rosendahl-kaa.name>\n"
 "Language-Team: Danish <kde-i18n-doc@kde.org>\n"
@@ -706,14 +706,14 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Kunne ikke gemme"
 
-#: qml/HeaderBar.qml:223 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:221 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Playliste"
 
-#: qml/HeaderBar.qml:240
+#: qml/HeaderBar.qml:238
 #, fuzzy, kde-format
 #| msgctxt "@label:textbox Lyrics label for track metadata view"
 #| msgid "Lyrics"
@@ -721,13 +721,13 @@ msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Sangtekst"
 
-#: qml/HeaderBar.qml:263
+#: qml/HeaderBar.qml:261
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Afslut fuld skærm"
 
-#: qml/HeaderBar.qml:264
+#: qml/HeaderBar.qml:262
 #, fuzzy, kde-format
 #| msgctxt "@action:inmenu"
 #| msgid "Enter Full Screen"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-18 03:24+0000\n"
+"POT-Creation-Date: 2026-12-22 03:00+0000\n"
 "PO-Revision-Date: 2020-10-07 20:40+0200\n"
 "Last-Translator: Mihkel Tõnnov <mihhkel@gmail.com>\n"
 "Language-Team: Estonian <>\n"
@@ -802,7 +802,7 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Salvestamine nurjus"
 
-#: qml/HeaderBar.qml:237 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:235 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, fuzzy, kde-format
 #| msgctxt "Title of the view of the playlist"
@@ -811,7 +811,7 @@ msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Esitusloend"
 
-#: qml/HeaderBar.qml:254
+#: qml/HeaderBar.qml:252
 #, fuzzy, kde-format
 #| msgctxt "Lyrics label for track metadata view"
 #| msgid "Lyrics"
@@ -819,13 +819,13 @@ msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Sõnad"
 
-#: qml/HeaderBar.qml:277
+#: qml/HeaderBar.qml:275
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr ""
 
-#: qml/HeaderBar.qml:278
+#: qml/HeaderBar.qml:276
 #, kde-format
 msgctxt "@action:button"
 msgid "Enter Full Screen"

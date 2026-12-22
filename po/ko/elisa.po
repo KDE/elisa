@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-18 03:24+0000\n"
+"POT-Creation-Date: 2026-12-22 03:00+0000\n"
 "PO-Revision-Date: 2026-10-03 23:08+0200\n"
 "Last-Translator: Shinjo Park <kde@peremen.name>\n"
 "Language-Team: Korean <kde-kr@kde.org>\n"
@@ -662,26 +662,26 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "저장 실패"
 
-#: qml/HeaderBar.qml:237 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:235 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "재생 목록"
 
-#: qml/HeaderBar.qml:254
+#: qml/HeaderBar.qml:252
 #, kde-format
 msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "가사"
 
-#: qml/HeaderBar.qml:277
+#: qml/HeaderBar.qml:275
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "전체 화면 나가기"
 
-#: qml/HeaderBar.qml:278
+#: qml/HeaderBar.qml:276
 #, kde-format
 msgctxt "@action:button"
 msgid "Enter Full Screen"

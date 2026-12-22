@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-18 03:24+0000\n"
+"POT-Creation-Date: 2026-12-22 03:00+0000\n"
 "PO-Revision-Date: 2026-11-11 22:56+0200\n"
 "Last-Translator: Alexander Yavorsky <kekcuha@gmail.com>\n"
 "Language-Team: Russian <kde-russian@lists.kde.ru>\n"
@@ -673,26 +673,26 @@ msgctxt "@label"
 msgid "Saving failed"
 msgstr "Ошибка сохранения"
 
-#: qml/HeaderBar.qml:237 qml/MediaPlayerControl.qml:270
+#: qml/HeaderBar.qml:235 qml/MediaPlayerControl.qml:270
 #: qml/mobile/MobileTrackPlayer.qml:289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
 msgstr "Список воспроизведения"
 
-#: qml/HeaderBar.qml:254
+#: qml/HeaderBar.qml:252
 #, kde-format
 msgctxt "@action:button"
 msgid "Lyrics"
 msgstr "Текст песни"
 
-#: qml/HeaderBar.qml:277
+#: qml/HeaderBar.qml:275
 #, kde-format
 msgctxt "@action:button"
 msgid "Exit Full Screen"
 msgstr "Вернуться в обычный режим"
 
-#: qml/HeaderBar.qml:278
+#: qml/HeaderBar.qml:276
 #, kde-format
 msgctxt "@action:button"
 msgid "Enter Full Screen"

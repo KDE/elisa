@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the elisa package.
 #
 # SPDX-FileCopyrightText: 2024-2026 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-22 01:01+0000\n"
-"PO-Revision-Date: 2026-11-12 14:08+0200\n"
-"Last-Translator: Toms Trasūns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-20 12:40+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -45,13 +46,13 @@ msgstr "Radiostacijas"
 #, kde-format
 msgctxt "@action"
 msgid "Toggle Playlist"
-msgstr "Ieslēgt/izslēgt repertuāru"
+msgstr "Rādīt/slēpt atskaņošanas sarakstu"
 
 #: elisaapplication.cpp:186
 #, kde-format
 msgctxt "@action"
 msgid "Clear Playlist"
-msgstr "Notīrīt repertuāru"
+msgstr "Notīrīt atskaņošanas sarakstu"
 
 #: elisaapplication.cpp:192
 #, kde-format
@@ -105,7 +106,7 @@ msgstr "Vienkāršs mūzikas atskaņotājs, ko ar mīlestību veidojusi KDE kopi
 #, kde-format
 msgctxt "@info"
 msgid "© 2015–2026, Elisa contributors"
-msgstr "© 2015—2026, „Elisa“ veidotāji"
+msgstr "© 2015–2026, „Elisa“ veidotāji"
 
 #: main.cpp:104 models/lyricsmodel.cpp:171
 #, kde-format
@@ -213,7 +214,7 @@ msgstr "%1: %2\n"
 #, kde-format
 msgctxt "bit/second"
 msgid "bit/s"
-msgstr "biti/sek."
+msgstr "biti/s"
 
 #: models/trackmetadatamodel.cpp:512
 #, kde-format
@@ -339,7 +340,7 @@ msgstr "Dziesmas vārdi"
 #, kde-format
 msgctxt "@label:textbox Radio HTTP address for radio metadata view"
 msgid "Stream HTTP address"
-msgstr "Straumēt HTTP adresi"
+msgstr "Straumes HTTP adrese"
 
 #: models/trackmetadatamodel.cpp:575
 #, kde-format
@@ -393,7 +394,7 @@ msgstr "%1:%2:%3"
 #, kde-format
 msgctxt "@action:button"
 msgid "Play now, replacing current playlist"
-msgstr "Atskaņot, aizvietojot pašreizējo repertuāru"
+msgstr "Atskaņot tūlīt, aizstājot pašreizējo atskaņošanas sarakstu"
 
 #: qml/AbstractBrowserDelegate.qml:49 qml/TrackBrowserDelegate.qml:87
 #, kde-format
@@ -405,7 +406,7 @@ msgstr "Atskaņot nākamo"
 #, kde-format
 msgctxt "@action:button"
 msgid "Add to playlist"
-msgstr "Pievienot repertuāram"
+msgstr "Pievienot atskaņošanas sarakstam"
 
 #: qml/AbstractBrowserDelegate.qml:63 qml/mobile/MobilePlayListDelegate.qml:171
 #: qml/TrackBrowserDelegate.qml:70
@@ -418,7 +419,7 @@ msgstr "Parādīt mapē"
 #, kde-format
 msgctxt "@action:button"
 msgid "Options"
-msgstr "Iespējas"
+msgstr "Opcijas"
 
 #: qml/AbstractDataView.qml:209
 #, kde-format
@@ -454,19 +455,19 @@ msgstr "Ieslēgt pilnekrāna režīmu"
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Hide Playlist"
-msgstr "Paslēpt repertuāru"
+msgstr "Paslēpt atskaņošanas sarakstu"
 
 #: qml/ApplicationMenu.qml:33 qml/NativeGlobalMenu.qml:72
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show Playlist"
-msgstr "Parādīt repertuāru"
+msgstr "Parādīt atskaņošanas sarakstu"
 
 #: qml/ApplicationMenu.qml:42 qml/NativeTrayMenu.qml:21
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Scan for New Music"
-msgstr "Skenēt mūzikas mapes"
+msgstr "Skenēt, vai ir jauna mūzika"
 
 #: qml/ApplicationMenu.qml:51 qml/NativeGlobalMenu.qml:37
 #: qml/NativeTrayMenu.qml:27
@@ -482,18 +483,16 @@ msgid "Color Scheme"
 msgstr "Krāsu shēma"
 
 #: qml/BasicPlayListAlbumHeader.qml:135
-#, fuzzy, kde-format
-#| msgctxt "@action:button Remove current track from play list"
-#| msgid "Remove"
+#, kde-format
 msgctxt "@action:button Remove album from play list"
 msgid "Remove Album"
-msgstr "Noņemt"
+msgstr "Noņemt albumu"
 
 #: qml/ConfigurationDialog.qml:22
 #, kde-format
 msgctxt "@title:window"
 msgid "Configure"
-msgstr "Pārvaldīt"
+msgstr "Konfigurēt"
 
 #: qml/ContextView.qml:40
 #, kde-format
@@ -526,7 +525,7 @@ msgstr "Dziesmu vārdi"
 #, kde-format
 msgctxt "@action:button"
 msgid "Show Playlist"
-msgstr "Parādīt repertuāru"
+msgstr "Parādīt atskaņošanas sarakstu"
 
 #: qml/ContextView.qml:354
 #, kde-format
@@ -579,13 +578,13 @@ msgstr "Ielādēšana neizdevās"
 #, kde-format
 msgctxt "@action:button"
 msgid "Retry"
-msgstr "Atkārtot"
+msgstr "Mēģināt vēlreiz"
 
 #: qml/ElisaMainWindow.qml:35
 #, kde-format
 msgctxt "@label"
 msgid "Playlist cleared"
-msgstr "Izveidots repertuārs"
+msgstr "Atskaņošanas saraksts notīrīts"
 
 #: qml/ElisaMainWindow.qml:35
 #, kde-format
@@ -594,28 +593,23 @@ msgid "Undo"
 msgstr "Atsaukt"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
 msgstr ""
-"Neizdevās ielādēt atsevišķus celiņus. Iespējams, tie ir noņemti vai "
-"pārsaukti."
+"„%1“ neizdevās atskaņot — pārliecinieties, ka tas nav dzēsts vai pārdēvēts"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format
 msgctxt "@action:button"
 msgid "Show playlist drawer"
-msgstr "Rādīt repertuāra atvilktni"
+msgstr "Rādīt atskaņošanas saraksta atvilktni"
 
 #: qml/ElisaMainWindow.qml:154
 #, kde-format
 msgctxt "@action:button"
 msgid "Hide playlist drawer"
-msgstr "Paslēpt repertuāra atvilktni"
+msgstr "Paslēpt atskaņošanas saraksta atvilktni"
 
 #: qml/ElisaMainWindow.qml:190 qml/ElisaMainWindow.qml:657
 #, kde-format
@@ -624,7 +618,7 @@ msgid ""
 "Could not load some files. Elisa can only open audio and playlist files."
 msgstr ""
 "Atsevišķas datnes ielādēt neizdevās. „Elisa“ var atvērt tikai audio un "
-"repertuāru (skaņdarbu sarakstu) datnes."
+"atskaņošanas sarakstu datnes."
 
 #: qml/ElisaMainWindow.qml:249 qml/mobile/MobileSidebar.qml:21
 #, kde-format
@@ -644,7 +638,7 @@ msgctxt ""
 "@option file type (mime type) for m3u, m3u8 playlist file formats; do not "
 "translate *.m3u*"
 msgid "m3u8, m3u Playlist File (*.m3u*)"
-msgstr "m3u8, m3u repertuāra datne (*.m3u*)"
+msgstr "m3u8, m3u atskaņošanas saraksta datne (*.m3u*)"
 
 #: qml/ElisaMainWindow.qml:317
 #, kde-format
@@ -652,7 +646,7 @@ msgctxt ""
 "@option file type (mime type) for pls playlist file formats; do not "
 "translate *.pls"
 msgid "pls Playlist File (*.pls)"
-msgstr "pls repertuāra datne (*.pls)"
+msgstr "pls atskaņošanas saraksta datne (*.pls)"
 
 #: qml/ElisaMainWindow.qml:328
 #, kde-format
@@ -660,7 +654,7 @@ msgctxt ""
 "@option Allow opening music and playlist files. %1 and %2 are lists of "
 "untranslated file extensions"
 msgid "Playlist files and music files (%1 %2) (%1 %2)"
-msgstr "Repertuāru datnes un mūzikas datnes (%1 %2) (%1 %2)"
+msgstr "Atskaņošanas sarakstu datnes un mūzikas datnes (%1 %2) (%1 %2)"
 
 #: qml/ElisaMainWindow.qml:329
 #, kde-format
@@ -668,7 +662,7 @@ msgctxt ""
 "@option Allow opening playlist files. %1 is an untranslated list of file "
 "extensions"
 msgid "Playlist files (%1) (%1)"
-msgstr "Repertuāru datnes (%1) (%1)"
+msgstr "Atskaņošanas sarakstu datnes (%1) (%1)"
 
 #: qml/ElisaMainWindow.qml:330
 #, kde-format
@@ -689,13 +683,13 @@ msgstr "Saglabāšana neizdevās"
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Playlist"
-msgstr "Repertuārs"
+msgstr "Atskaņošanas saraksts"
 
 #: qml/HeaderBar.qml:238
 #, kde-format
 msgctxt "@action:button"
 msgid "Lyrics"
-msgstr "Dziesmas teksti"
+msgstr "Dziesmas vārdi"
 
 #: qml/HeaderBar.qml:261
 #, kde-format
@@ -817,7 +811,7 @@ msgstr "Šobrīd: atkārto šo celiņu"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Current: Repeat all tracks in playlist"
-msgstr "Šobrīd: atkārto visus celiņus repertuārā"
+msgstr "Šobrīd: atkārto visus atskaņošanas saraksta celiņus"
 
 #: qml/MediaPlayerControl.qml:274 qml/mobile/MobileTrackPlayer.qml:293
 #, kde-format
@@ -837,7 +831,7 @@ msgctxt ""
 "@title:window Title of the view of the playlist; keep this string as short "
 "as possible because horizontal space is quite scarce"
 msgid "Playlist"
-msgstr "Repertuārs"
+msgstr "Saraksts"
 
 #: qml/MediaPlayListView.qml:146
 #, kde-format
@@ -867,7 +861,7 @@ msgstr "Atvērt…"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Open music files or saved playlists"
-msgstr "Atvērt mūzikas datnes vai saglabātos repertuārus"
+msgstr "Atvērt mūzikas datnes vai saglabātos atskaņošanas sarakstus"
 
 #: qml/MediaPlayListView.qml:203
 #, kde-format
@@ -876,20 +870,20 @@ msgid ""
 "Failed to load some tracks. Make sure that they have not been removed or "
 "renamed."
 msgstr ""
-"Neizdevās ielādēt atsevišķus celiņus. Iespējams, tie ir noņemti vai "
-"pārsaukti."
+"Neizdevās ielādēt atsevišķus celiņus. Pārliecinieties, ka tie nav noņemti "
+"vai pārdēvēti."
 
 #: qml/MediaPlayListView.qml:209
 #, kde-format
 msgctxt "@action:button"
 msgid "Edit Playlist File"
-msgstr "Rediģēt repertuāra datni"
+msgstr "Rediģēt atskaņošanas saraksta datni"
 
 #: qml/MediaPlayListView.qml:309
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Playlist is empty"
-msgstr "Repertuārs ir tukšs"
+msgstr "Atskaņošanas saraksts ir tukšs"
 
 #: qml/MediaPlayListView.qml:310
 #, kde-format
@@ -898,14 +892,14 @@ msgid ""
 "Add some songs to get started. You can browse your music using the views on "
 "the left."
 msgstr ""
-"Sāciet ar skaņdarbu pievienošanu. Varat pārlūkot mūziku, izmantojot kreisajā "
-"pusē redzamos."
+"Sāciet ar skaņdarbu pievienošanu. Mūziku varat pārlūkot, izmantojot skatus "
+"kreisajā pusē."
 
 #: qml/MediaPlayListView.qml:391
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Your playlist is empty."
-msgstr "Jūsu repertuārs ir tukšs."
+msgstr "Jūsu atskaņošanas saraksts ir tukšs."
 
 #: qml/MediaPlayListView.qml:470 qml/MediaPlayListView.qml:479
 #, kde-format
@@ -914,13 +908,13 @@ msgid "%1/%2 tracks remaining"
 msgid_plural "%1/%2 tracks remaining"
 msgstr[0] "Atlicis %1 celiņš no %2"
 msgstr[1] "Atlikuši %1 celiņi no %2"
-msgstr[2] "Atlikuši %1 celiņi no %2"
+msgstr[2] "Atlicis %1 celiņu no %2"
 
 #: qml/MediaPlayListView.qml:471
 #, kde-format
 msgctxt "@info:status %1 and %2 are formatted like hh:mm:ss or mm:ss"
 msgid "%1 remaining, %2 total"
-msgstr "%1 atlikuši, %2 kopā"
+msgstr "%1 atlicis, %2 kopā"
 
 #: qml/MediaPlayListView.qml:472 qml/MediaPlayListView.qml:481
 #: qml/MediaPlayListView.qml:490
@@ -944,7 +938,7 @@ msgid "%1/%2 tracks"
 msgid_plural "%1/%2 tracks"
 msgstr[0] "%1/%2 celiņi"
 msgstr[1] "%1/%2 celiņi"
-msgstr[2] "%1/%2 celiņi"
+msgstr[2] "%1/%2 celiņu"
 
 #: qml/MediaPlayListView.qml:497
 #, kde-format
@@ -1021,7 +1015,7 @@ msgstr "Pievienot birku"
 #, kde-format
 msgctxt "@title:window"
 msgid "Warning"
-msgstr "Uzmanību"
+msgstr "Brīdinājums"
 
 #: qml/MediaTrackMetadataForm.qml:96
 #, kde-format
@@ -1040,14 +1034,14 @@ msgstr "%1:"
 #, kde-format
 msgctxt "@title:window"
 msgid "Create a Radio"
-msgstr "Pievienot radiostaciju"
+msgstr "Izveidot radiostaciju"
 
 #: qml/MediaTrackMetadataView.qml:38
 #: qml/mobile/MobileMediaTrackMetadataView.qml:49
 #, kde-format
 msgctxt "@title:window"
 msgid "View details"
-msgstr "Skatīt informāciju"
+msgstr "Skatīt sīkāku informāciju"
 
 #: qml/MediaTrackMetadataView.qml:129
 #: qml/mobile/MobileMediaTrackMetadataView.qml:72
@@ -1109,7 +1103,7 @@ msgstr "Iet uz priekšu"
 #, kde-format
 msgctxt "@action:button"
 msgid "Track Options"
-msgstr "Celiņa iespējas"
+msgstr "Celiņa opcijas"
 
 #: qml/mobile/MobilePlayListDelegate.qml:149 qml/PlayListEntry.qml:367
 #, kde-format
@@ -1122,7 +1116,7 @@ msgstr "Radio opcijas"
 #, kde-format
 msgctxt "@action:button Show track metadata"
 msgid "View details"
-msgstr "Skatīt informāciju"
+msgstr "Skatīt sīkāku informāciju"
 
 #: qml/mobile/MobilePlayListDelegate.qml:190
 #, kde-format
@@ -1164,19 +1158,19 @@ msgstr "Datne"
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Save Playlist…"
-msgstr "Saglabāt repertuāru…"
+msgstr "Saglabāt atskaņošanas sarakstu…"
 
 #: qml/NativeGlobalMenu.qml:29
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Open Playlist…"
-msgstr "Atvērt repertuāru…"
+msgstr "Atvērt atskaņošanas sarakstu…"
 
 #: qml/NativeGlobalMenu.qml:57
 #, kde-format
 msgctxt "@title:menu"
 msgid "View"
-msgstr "Skatīt"
+msgstr "Skats"
 
 #: qml/NativeGlobalMenu.qml:60
 #, kde-format
@@ -1254,7 +1248,7 @@ msgstr "Atkārtot"
 #, kde-format
 msgctxt "@action:inmenu repeat all songs in this playlist"
 msgid "Playlist"
-msgstr "Repertuārs"
+msgstr "Atskaņošanas sarakstu"
 
 #: qml/NativeGlobalMenu.qml:145
 #, kde-format
@@ -1268,7 +1262,7 @@ msgctxt ""
 "@action:inmenu no repeat mode set; stop playback after last song in the "
 "playlist"
 msgid "None"
-msgstr "Nevienu"
+msgstr "Neko"
 
 #: qml/NativeGlobalMenu.qml:155
 #, kde-format
@@ -1304,25 +1298,25 @@ msgstr "Pievienot radiostaciju"
 #, kde-format
 msgctxt "@action:button"
 msgid "Add to Playlist"
-msgstr "Pievienot repertuāram"
+msgstr "Pievienot atskaņošanas sarakstam"
 
 #: qml/NavigationActionBar.qml:122
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Add to playlist"
-msgstr "Pievienot repertuāram"
+msgstr "Pievienot atskaņošanas sarakstam"
 
 #: qml/NavigationActionBar.qml:135
 #, kde-format
 msgctxt "@action:button"
 msgid "Play Now, Replacing Current Playlist"
-msgstr "Atskaņot, aizvietojot pašreizējo repertuāru"
+msgstr "Atskaņot tūlīt, aizstājot pašreizējo atskaņošanas sarakstu"
 
 #: qml/NavigationActionBar.qml:136
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Play now, replacing current playlist"
-msgstr "Atskaņot, aizvietojot pašreizējo repertuāru"
+msgstr "Atskaņot tūlīt, aizstājot pašreizējo atskaņošanas sarakstu"
 
 #: qml/NavigationActionBar.qml:148
 #, kde-format
@@ -1334,7 +1328,7 @@ msgstr "Atskaņot nākamo"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Play next in playlist"
-msgstr "Atskaņot nākamo repertuārā"
+msgstr "Atskaņot nākamo atskaņošanas sarakstā"
 
 #: qml/NavigationActionBar.qml:161
 #, kde-format
@@ -1352,7 +1346,7 @@ msgstr "Rādīt izpildītāju"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Show playlist"
-msgstr "Rādīt repertuāru"
+msgstr "Rādīt atskaņošanas sarakstu"
 
 #: qml/NavigationActionBar.qml:186
 #, kde-format
@@ -1402,7 +1396,7 @@ msgstr "Paslēpt meklēšanas un filtrēšanas rīkjoslu"
 #, kde-format
 msgctxt "@info:placeholder radio view filter"
 msgid "Search for radio station"
-msgstr "Meklēt radio stacijas"
+msgstr "Meklēt radiostaciju"
 
 #: qml/NavigationActionBar.qml:451
 #, kde-format
@@ -1426,7 +1420,7 @@ msgstr "Filtrēt pēc vērtējuma: "
 #, kde-format
 msgctxt "@action:button"
 msgid "Only Show Favorites"
-msgstr "Rādīt tikai iecienītākās"
+msgstr "Rādīt tikai iecienītos"
 
 #: qml/PlayListEntry.qml:109 qml/TrackBrowserDelegate.qml:97
 #, kde-format
@@ -1468,19 +1462,19 @@ msgstr "Rādīt progresu uzdevumu pārvaldniekā"
 #, kde-format
 msgctxt "@option:check"
 msgid "Keep running in system tray when main window is closed"
-msgstr "Aizverot logu, turpināt programmas darbību sistēmas ikonu joslā"
+msgstr "Aizverot galveno logu, turpināt darbību sistēmas ikonu joslā"
 
 #: qml/SettingsForm.qml:109
 #, kde-format
 msgctxt "@option:check"
 msgid "Start playing on startup"
-msgstr "Ieslēdzot sākt atskaņošanu"
+msgstr "Palaižot sākt atskaņošanu"
 
 #: qml/SettingsForm.qml:120
 #, kde-format
 msgctxt "@option:check"
 msgid "Scan for new music on startup"
-msgstr "Ieslēdzot skenēt mūzikas mapes"
+msgstr "Palaižot skenēt, vai ir jauna mūzika"
 
 #: qml/SettingsForm.qml:139
 #, kde-kuit-format
@@ -1491,10 +1485,10 @@ msgid ""
 "do this with the <interface>Scan for new music</interface> item in Elisa's "
 "hamburger menu."
 msgstr ""
-"Šī iespēja nozīmē, ka jums būs manuāli jāpārlādē mūzikas kolekcija, kad "
-"norādītajām mūzikas mapēm pievienosiet jaunas datnes. To varat darīt, "
-"spiežot uz <interface>Skenēt mūzikas mapes</interface> „Elisa“ hamburgera "
-"izvēlnē."
+"Izmantojot šo iestatījumu, jums būs manuāli jāatsvaidzina mūzikas kolekcija "
+"ikreiz, kad konfigurētajām mūzikas mapēm tiek pievienotas jaunas datnes. To "
+"var izdarīt ar vienumu <interface>Skenēt, vai ir jauna mūzika</interface> "
+"„Elisa“ hamburgera izvēlnē."
 
 #: qml/SettingsForm.qml:150
 #, kde-format
@@ -1506,7 +1500,7 @@ msgstr "Skaņdarba vērtējuma stils:"
 #, kde-format
 msgctxt "@option:radio"
 msgid "0-5 stars"
-msgstr "0—5 zvaigznītes"
+msgstr "0–5 zvaigznītes"
 
 #: qml/SettingsForm.qml:166
 #, kde-format
@@ -1524,13 +1518,13 @@ msgstr "Krāsu shēma:"
 #, kde-format
 msgctxt "@action:button"
 msgid "Scan for New Music"
-msgstr "Skenēt mūzikas mapes"
+msgstr "Skenēt, vai ir jauna mūzika"
 
 #: qml/SettingsForm.qml:224 qml/SettingsForm.qml:235
 #, kde-format
 msgctxt "@info"
 msgid "Started scanning for music"
-msgstr "Sāka skenēt mūzikas mapes"
+msgstr "Sākta jaunas mūzikas skenēšana"
 
 #: qml/SettingsForm.qml:230
 #, kde-format
@@ -1582,7 +1576,7 @@ msgstr "Žanri"
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Initial view on startup:"
-msgstr "Sākuma skats ieslēdzoties:"
+msgstr "Sākuma skats pēc palaišanas:"
 
 #: qml/SettingsForm.qml:289
 #, kde-format
@@ -1659,7 +1653,7 @@ msgstr "Izvēlēties mapi"
 #: qml/SettingsForm.qml:362
 #, kde-format
 msgid "When saving playlist files:"
-msgstr "Saglabājot repertuāra datnes:"
+msgstr "Saglabājot atskaņošanas sarakstu datnes:"
 
 #: qml/SettingsForm.qml:371
 #, kde-format
@@ -1681,9 +1675,9 @@ msgid ""
 "same folder as the playlist will be referred with only the filename. "
 "Absolute paths are used in other cases."
 msgstr ""
-"Atlasot <interface>Priekšroka relatīviem ceļiem</interface>, datnes vienā un "
-"tajā pašā mapē, kur atrodas repertuāri, tiks parādītas tikai ar datnes "
-"nosaukumu. Citos gadījumos parādīsies absolūts ceļš."
+"Ja ir atlasīts <interface>Priekšroka relatīviem ceļiem</interface>, uz "
+"datnēm, kas atrodas tajā pašā mapē, kur atskaņošanas saraksts, atsaucas "
+"tikai ar datnes nosaukumu. Citos gadījumos izmanto absolūtus ceļus."
 
 #: qml/SettingsForm.qml:398
 #, kde-format
@@ -1714,31 +1708,31 @@ msgstr "Kārtot pēc"
 #, kde-format
 msgctxt "@action:button"
 msgid "Play from here, replacing current playlist"
-msgstr "Atskaņot no šīs vietas, aizvietojot pašreizējo repertuāru"
+msgstr "Atskaņot no šīs vietas, aizstājot pašreizējo atskaņošanas sarakstu"
 
 #: qml/TrackBrowserDelegate.qml:198 qml/TrackBrowserDelegate.qml:214
 #, kde-format
 msgctxt "@item:intable %1: track number. %2: track title."
 msgid "%1 – %2"
-msgstr "%1 — %2"
+msgstr "%1 – %2"
 
 #: qml/TrackBrowserDelegate.qml:209
 #, kde-format
 msgctxt "@item:intable %1: track number. %2: track title. %3: artist name"
 msgid "%1 – %2 – %3"
-msgstr "%1 — %2 — %3"
+msgstr "%1 – %2 – %3"
 
 #: qml/TrackBrowserDelegate.qml:221
 #, kde-format
 msgctxt "@item:intable %1: track title. %2: artist name"
 msgid "%1 – %2"
-msgstr "%1 — %2"
+msgstr "%1 – %2"
 
 #: qml/TrackBrowserDelegate.qml:368
 #, kde-format
 msgctxt "@action:button"
 msgid "Song Options"
-msgstr "Skaņdarba iespējas"
+msgstr "Skaņdarba opcijas"
 
 #: qml/TrackImportNotification.qml:58 qml/TrackImportNotification.qml:76
 #, kde-format
@@ -1753,7 +1747,7 @@ msgstr[2] "Importēts %1 celiņu"
 #, kde-format
 msgctxt "@info:status"
 msgid "Scanning music"
-msgstr "Skenē mūzikas mapi"
+msgstr "Skenē mūziku"
 
 #: qml/TracksDiscHeader.qml:23
 #, kde-format
@@ -1808,7 +1802,7 @@ msgstr "Dilstoši"
 #, kde-format
 msgctxt "@item:inmenu"
 msgid "A–Z"
-msgstr "A—Z"
+msgstr "A–Z"
 
 #: viewmanager.cpp:44 viewmanager.cpp:58 viewmanager.cpp:74 viewmanager.cpp:76
 #: viewmanager.cpp:93 viewmanager.cpp:125 viewmanager.cpp:127
@@ -1821,7 +1815,7 @@ msgstr "A—Z"
 #, kde-format
 msgctxt "@item:inmenu"
 msgid "Z–A"
-msgstr "Z—A"
+msgstr "Z–A"
 
 #: viewmanager.cpp:56 viewmanager.cpp:91
 #, kde-format

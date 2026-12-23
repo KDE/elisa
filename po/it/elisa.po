@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-22 01:01+0000\n"
-"PO-Revision-Date: 2026-11-27 00:14+0100\n"
+"PO-Revision-Date: 2026-12-13 21:55+0100\n"
 "Last-Translator: Luigi Toscano <luigi.toscano@tiscali.it>\n"
 "Language-Team: Italian <kde-i18n-it@kde.org>\n"
 "Language: it\n"
@@ -594,16 +594,12 @@ msgid "Undo"
 msgstr "Annulla"
 
 #: qml/ElisaMainWindow.qml:42
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid ""
-#| "Failed to load some tracks. Make sure that they have not been removed or "
-#| "renamed."
+#, kde-format
 msgctxt "@info:status"
 msgid "“%1” could not be played; make sure it has not been deleted or renamed"
 msgstr ""
-"Impossibile caricare alcune tracce. Verifica che non siano state rimosse o "
-"rinominate."
+"Impossibile riprodurre «%1»; assicurarsi che non sia stato rimosso o "
+"rinominato"
 
 #: qml/ElisaMainWindow.qml:153
 #, kde-format

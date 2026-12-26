@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: elisa\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-22 01:01+0000\n"
-"PO-Revision-Date: 2026-12-20 12:40+0200\n"
+"PO-Revision-Date: 2026-12-23 10:47+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
 "2);\n"
-"X-Generator: Lokalize 26.08.2\n"
+"X-Generator: Poedit 3.10\n"
 
 #, kde-format
 msgctxt "NAME OF TRANSLATORS"
@@ -437,7 +437,7 @@ msgstr "Nav, ko parādīt"
 #, kde-format
 msgctxt "@title:menu"
 msgid "Application Menu"
-msgstr "Programmas izvēlne"
+msgstr "Lietotnes izvēlne"
 
 #: qml/ApplicationMenu.qml:22 qml/NativeGlobalMenu.qml:66
 #, kde-format
@@ -823,7 +823,7 @@ msgstr "Viens celiņš"
 #, kde-format
 msgctxt "@action:button displayed as @info:tooltip"
 msgid "Application menu"
-msgstr "Programmas izvēlne"
+msgstr "Lietotnes izvēlne"
 
 #: qml/MediaPlayListView.qml:29
 #, kde-format
@@ -1122,7 +1122,7 @@ msgstr "Skatīt sīkāku informāciju"
 #, kde-format
 msgctxt "@action:button"
 msgid "Remove from queue"
-msgstr "Izņemt no rindas"
+msgstr "Noņemt no rindas"
 
 #: qml/mobile/MobileSettingsPage.qml:25 qml/mobile/MobileSidebar.qml:37
 #, kde-format
@@ -2041,9 +2041,6 @@ msgstr "Radiostacijas"
 #~ msgstr "Z—A"
 
 #, fuzzy
-#~| msgctxt "@info:status %1 is the total number of tracks of the playlist"
-#~| msgid "%1 track"
-#~| msgid_plural "%1 tracks"
 #~ msgctxt "@item:intable %1 tracks"
 #~ msgid "%1 tracks"
 #~ msgstr "%1 celiņš"

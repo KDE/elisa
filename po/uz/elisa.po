@@ -722,7 +722,7 @@ msgstr "Ziyofat rejimiga kiriş"
 #, kde-format
 msgctxt "@action:button displayed as @info:tooltip"
 msgid "Skip backward"
-msgstr "Orqaga ötkaşiş"
+msgstr "Orqaga ötkaziş"
 
 #: qml/MediaPlayerControl.qml:109
 #, kde-format
@@ -741,7 +741,7 @@ msgstr "Ijro etiş"
 #, kde-format
 msgctxt "@action:button displayed as @info:tooltip skip forward in playlists"
 msgid "Skip forward"
-msgstr "Oldinga ötkaşiş"
+msgstr "Oldinga ötkaziş"
 
 #: qml/MediaPlayerControl.qml:147
 #, kde-format
@@ -1068,7 +1068,7 @@ msgstr "Bekor qiliş"
 #, kde-format
 msgctxt "@action:button"
 msgid "Skip Backward"
-msgstr "Orqaga ötkaşiş"
+msgstr "Orqaga ötkaziş"
 
 #: qml/mobile/MobileMinimizedPlayerControl.qml:229
 #: qml/mobile/MobileTrackPlayer.qml:361
@@ -1089,7 +1089,7 @@ msgstr "Ijro etiş"
 #, kde-format
 msgctxt "@action:button"
 msgid "Skip Forward"
-msgstr "Oldinga ötkaşiş"
+msgstr "Oldinga ötkaziş"
 
 #: qml/mobile/MobilePlayListDelegate.qml:149 qml/PlayListEntry.qml:367
 #, kde-format
@@ -1479,7 +1479,7 @@ msgid ""
 msgstr ""
 "Uşbu sozlama işlatilganda, sozlangan musiqa jildlariga yangi fayllar "
 "qöşilganida musiqa töplamini qölda yangilaşingiz kerak böladi. Buni "
-"Elisaʼning gamburger menyusidagi <interface>Yangi musiqalarni tekşiriş</"
+"Elisaning gamburger menyusidagi <interface>Yangi musiqalarni tekşiriş</"
 "interface> bandi orqali qilişingiz mumkin."
 
 #: qml/SettingsForm.qml:150
